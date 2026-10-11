@@ -1,0 +1,126 @@
+.editorconfig
+  s_40d2df4b74b719::t_387fafa246ef6f 15
+.gitattributes
+  s_40d2df4b74b719::t_452fdfe30082fa 1-2
+.gitignore
+  s_40d2df4b74b719::t_bc46e3d411dc25 36-39
+.mvn/jvm.config
+  s_40d2df4b74b719::t_62c24c985bb3fa 1
+.mvn/maven.config
+  s_40d2df4b74b719::t_15fcdbde3a1efb 1-2
+.mvn/settings.xml
+  s_40d2df4b74b719::t_4b0f81bc51ce26 1-21
+.mvn/wrapper/maven-wrapper.properties
+  s_40d2df4b74b719::t_e7415dce993da6 1-3
+README.md
+  s_40d2df4b74b719::t_149354a43b5ea4 14-21,24-32,44-59
+  s_40d2df4b74b719::t_c1182aaf152f2e 33-43
+api-rest/pom.xml
+  s_40d2df4b74b719::t_3d699b6d9b2eba 1-67,69,72-105,138-267
+  s_40d2df4b74b719::t_9f13a31ac9493c 68,70-71,106-137
+application/pom.xml
+  s_40d2df4b74b719::t_2fc436c5dd0c75 1-34,35-153
+application/src/main/kotlin/com/proactivedevs/lessoner/application/utils/searchs/SearchQuery.kt
+  s_40d2df4b74b719::t_585dc6167736eb 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/utils/searchs/SearchResult.kt
+  s_40d2df4b74b719::t_c446e09e1e2339 1-9
+application/src/main/kotlin/com/proactivedevs/lessoner/application/utils/searchs/SortDirection.kt
+  s_40d2df4b74b719::t_83bce7d289990a 1-6
+application/src/main/kotlin/com/proactivedevs/lessoner/application/utils/searchs/Sorter.kt
+  s_40d2df4b74b719::t_db6d1ef7daee0d 1-6
+boot/pom.xml
+  s_40d2df4b74b719::t_26ddbe5158648f 1-162
+boot/src/main/kotlin/com/proactivedevs/lessoner/MainApplication.kt
+  s_40d2df4b74b719::t_9f67ce0f56a05f 1-11
+boot/src/main/kotlin/com/proactivedevs/lessoner/auth/SecurityConfig.kt
+  s_40d2df4b74b719::t_5fda8e1a114d3d 1-30
+boot/src/main/resources/application.yml
+  s_40d2df4b74b719::t_ca93f14f9852d6 1-11,16-18,20-34
+  s_40d2df4b74b719::t_9f2c9794005f2e 12-15,19
+boot/src/test/kotlin/com/proactivedevs/lessoner/config/ItSecurityConfig.kt
+  s_40d2df4b74b719::t_395acd74704fe8 1-17
+boot/src/test/kotlin/com/proactivedevs/lessoner/config/TestContainersConfiguration.kt
+  s_40d2df4b74b719::t_9deef387df31d3 1-16,17
+boot/src/test/resources/compose/docker-compose.yml
+  s_40d2df4b74b719::t_d182a9a41f5410 1-15,16-18
+domain/pom.xml
+  s_40d2df4b74b719::t_7b66bd889f22cc 1-125
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/exceptions/ErrorCode.kt
+  s_40d2df4b74b719::t_e0333b6055290f 1-11
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/exceptions/FunctionalException.kt
+  s_40d2df4b74b719::t_e0c03f662a10fb 1-35
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/exceptions/ErrorCodeTest.kt
+  s_40d2df4b74b719::t_f05a911eb59e02 1-20
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/exceptions/FunctionalExceptionTest.kt
+  s_40d2df4b74b719::t_03b46dd20eba10 1-84
+domain/src/test/kotlin/com/proactivedevs/lessoner/generator/DomainGenerator.kt
+  s_40d2df4b74b719::t_2b8172522cb0c3 1-7
+domain/src/test/kotlin/com/proactivedevs/lessoner/generator/DomainInstancioServiceProvider.kt
+  s_40d2df4b74b719::t_f23f4014103155 1-16
+domain/src/test/resources/META-INF/services/org.instancio.spi.InstancioServiceProvider
+  s_40d2df4b74b719::t_740028043aca08 1
+infrastructure/lessoner-postgresql/pom.xml
+  s_40d2df4b74b719::t_3beddfe509c3d8 1-66,76-284
+  s_40d2df4b74b719::t_8cf22e323edac7 67-75
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/config/QueryDslConfig.kt
+  s_40d2df4b74b719::t_b282cd4a1493b9 1-12
+infrastructure/pom.xml
+  s_40d2df4b74b719::t_61c67224cccf34 1-37
+jacoco-report-aggregate/pom.xml
+  s_40d2df4b74b719::t_30c0cc73c04831 1-88
+ktlint-rules/pom.xml
+  s_40d2df4b74b719::t_b41a65d743eff8 1-95
+ktlint-rules/src/main/kotlin/com/proactivedevs/lessoner/ktlint/LessonerRuleSetProvider.kt
+  s_40d2df4b74b719::t_c377675c1d2720 1-18
+ktlint-rules/src/main/kotlin/com/proactivedevs/lessoner/ktlint/RequireThisForInjectedDependenciesRule.kt
+  s_40d2df4b74b719::t_bfe4fb31539c3c 1-111
+ktlint-rules/src/main/resources/META-INF/services/com.pinterest.ktlint.cli.ruleset.core.api.RuleSetProviderV3
+  s_40d2df4b74b719::t_ae6f508562594a 1
+mvnw
+  s_40d2df4b74b719::t_5ff83ab2aa24d5 1-295
+mvnw.cmd
+  s_40d2df4b74b719::t_4aedaed8cb02a4 1-189
+pom.xml
+  s_40d2df4b74b719::t_7806532558b21f 1-189
+CLAUDE.md
+  s_40d2df4b74b719::t_08e4157f6674ee 25-31,33,36-38,43-53,59-134
+  s_40d2df4b74b719::t_10d2986dad9a82 39-42
+  s_40d2df4b74b719::t_304f5e4472e7f3 32,34-35
+boot/src/test/kotlin/com/proactivedevs/lessoner/ApplicationIT.kt
+  s_40d2df4b74b719::t_ca2cec61def856 1-2,4-6,7,8-10,12,14-36
+  s_40d2df4b74b719::t_2a7c616494a767 3,11,13
+boot/src/test/kotlin/com/proactivedevs/lessoner/DatabaseMigrationIT.kt
+  s_40d2df4b74b719::t_a7394de80ab823 1-43
+boot/src/test/kotlin/com/proactivedevs/lessoner/config/IntegrationTest.kt
+  s_40d2df4b74b719::t_464268d40ad27b 1-16
+CONTRIBUTING.md
+  s_40d2df4b74b719::t_4e34a48deb040c 61-100
+api-rest/src/test/kotlin/com/proactivedevs/lessoner/apirest/ApiRestTestApplication.kt
+  s_40d2df4b74b719::t_18320bf8758fbc 1-9
+api-rest/src/test/kotlin/com/proactivedevs/lessoner/apirest/errors/GlobalExceptionHandlerTest.kt
+  s_40d2df4b74b719::t_a0bcfb920a1005 1,5-7,9-20,22,24-25,28-37,41-53,55-62,66-73,75-85,87-94,97-129
+apis/openapi/lessoner/metadata.yml
+  s_40d2df4b74b719::t_37da424ba3c605 1-13
+apis/openapi/lessoner/openapi-rest.yml
+  s_40d2df4b74b719::t_8236155edc3b46 1-25
+apis/openapi/lessoner/v1/components/errors/components.yml
+  s_40d2df4b74b719::t_f303d70fbc56ea 1-101
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/errors/GlobalExceptionHandler.kt
+  s_40d2df4b74b719::t_d9dde43cbde967 1,4,6,8-9,11,14-16,18-23,25,27-39,42,44,47-94,97-106
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d5835d740ee1fd82892902337ff5dfbdd4ba9072",
+  "prompts": {},
+  "sessions": {
+    "s_40d2df4b74b719": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e4abc76a-2152-4a2e-a4f3-a23fc2f67e4a",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "reinalx <andresrci@ext.inditex.com>"
+    }
+  }
+}
