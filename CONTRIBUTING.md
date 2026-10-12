@@ -35,8 +35,6 @@ entra y aprueba; Claude especifica e implementa lo que se le manda.
 
 #### De `To refinement` a `Ready`: especificación con OpenSpec
 
-> Propuesta pendiente de confirmar.
-
 1. La issue se especifica con OpenSpec (`/opsx:propose`; el change se llama `<nº>-<slug>`, como la rama). Todavía
    no hay rama ni PR.
 2. Se publica en la issue un comentario con el resumen de la propuesta: *proposal* (qué y por qué), *design*
