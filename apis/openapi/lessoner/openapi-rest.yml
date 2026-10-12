@@ -1,0 +1,25 @@
+openapi: 3.0.3
+
+info:
+  title: Lessoner
+  description: >
+    Register English mistakes and better ways of saying things, group them in class sessions, classify them
+    with tags and follow your progress with metrics.
+  version: 0.1.0
+
+servers:
+  - url: /api
+    description: Same origin as the SPA (locally, http://localhost:8080/api)
+
+tags: []
+
+# Each resource lives in v1/services/<resource>/ (one file per path) and v1/components/<resource>/.
+# Add its paths here and its tag above.
+paths: {}
+
+components:
+  schemas:
+    Problem:
+      $ref: 'v1/components/errors/components.yml#/components/schemas/Problem'
+    ProblemFieldError:
+      $ref: 'v1/components/errors/components.yml#/components/schemas/ProblemFieldError'

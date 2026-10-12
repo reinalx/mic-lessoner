@@ -32,10 +32,10 @@ Maven multi-módulo, hexagonal con DDD. Las dependencias apuntan siempre hacia e
 | Módulo | Contenido |
 |---|---|
 | `domain` | Entidades, value objects, factorías, eventos y `exceptions` (`ErrorCode`, `FunctionalException`). Sin Spring. |
-| `application` | Casos de uso CQRS: `ports/input/commands/<caso>` y `ports/input/queries/<caso>` (Command o Query + `UseCase` + `Handler`), puertos de salida en `ports/output/<agregado>`, `readmodels` y `GlobalExceptionHandler`. |
+| `application` | Casos de uso CQRS: `ports/input/commands/<caso>` y `ports/input/queries/<caso>` (Command o Query + `UseCase` + `Handler`), puertos de salida en `ports/output/<agregado>` y `readmodels`. Sin dependencias web. |
 | `infrastructure/lessoner-postgresql` | Adaptadores de los puertos de salida: entidades `*Db`, mappers MapStruct, repositorios Spring Data y QueryDSL para búsquedas. |
-| `api-rest` | Controladores que implementan las interfaces generadas desde `apis/openapi/<recurso>/`, con sus mappers REST. |
-| `apis` | Especificaciones OpenAPI (API-first). |
+| `api-rest` | Controladores que implementan las interfaces generadas desde `apis/openapi/lessoner/` (paquete `apigenerator`), sus mappers REST y `errors/GlobalExceptionHandler` (Problem Details). |
+| `apis` | Contrato OpenAPI (API-first). Ver «Contrato de API» en CONTRIBUTING. |
 | `boot` | `MainApplication`, seguridad, configuración y tests de integración (`*IT`, Testcontainers). |
 | `ktlint-rules` | Reglas propias de ktlint (p. ej. acceder a las dependencias inyectadas con `this.`). |
 

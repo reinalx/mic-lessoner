@@ -58,6 +58,43 @@ dependiente a `main`.
 
 ## Contrato de API
 
-El backend es *API-first*: la especificación OpenAPI se escribe antes que el código y vive en
-`apis/openapi/<recurso>/`. Cada subtarea `[BE]` sube primero la spec de su historia, para que la `[FE]`
-pueda avanzar en paralelo con mocks.
+El backend es *API-first*: la especificación OpenAPI se escribe antes que el código, y el backend genera a partir
+de ella las interfaces de los controladores y los DTO (`api-rest`, paquete `apigenerator`).
+
+### Dónde vive
+
+Una única API en `apis/openapi/lessoner/`, con la estructura de la plantilla:
+
+```
+apis/openapi/lessoner/
+├── openapi-rest.yml              # raíz: info, servers, tags y paths (cada path apunta a su fichero)
+├── metadata.yml
+└── v1/
+    ├── services/<recurso>/       # un fichero por path: entries.yml, entries-detail.yml…
+    └── components/
+        ├── <recurso>/components.yml   # schemas del recurso
+        └── errors/components.yml      # Problem y respuestas de error comunes
+```
+
+Recursos previstos: `auth`, `entries`, `class-sessions`, `tags` y `metrics`. Base path: `/api`.
+
+### Convenciones
+
+- Un *tag* por recurso (genera una interfaz por tag: `EntriesApi`, `ClassSessionsApi`…) y `operationId` en
+  camelCase en inglés.
+- Errores siempre con **Problem Details** (RFC 9457, `application/problem+json`): usa las respuestas de
+  `errors/components.yml` (`BadRequest`, `Unauthorized`, `NotFound`, `Conflict`, `InternalServerError`). El campo
+  `code` lleva el `ErrorCode` del dominio y `errors` los campos que no validan.
+- Las restricciones (`required`, `minLength`, `maximum`…) se declaran en la spec: el backend las valida con Bean
+  Validation sobre los DTO generados y la SPA puede reutilizarlas.
+
+### Flujo con la SPA
+
+1. La subtarea `[BE]` de una historia **empieza subiendo la spec** de sus endpoints (primer commit de la PR).
+   En cuanto está en su rama, la `[FE]` puede trabajar en paralelo.
+2. La SPA tiene una copia versionada del contrato agrupado en un solo fichero. La actualiza con un script que
+   agrupa la spec de `mic-lessoner` (`@redocly/cli bundle`), genera los tipos (`openapi-typescript`) y sirve de
+   base a los mocks (MSW). Así su CI no necesita acceso a este repo privado. Los detalles están en el README de
+   `spa-lessoner`.
+3. Si cambia el contrato de un endpoint que ya usa la SPA, la PR del backend lo indica y se crea o actualiza la
+   `[FE]` correspondiente.

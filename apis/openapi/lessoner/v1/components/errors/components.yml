@@ -1,0 +1,101 @@
+# Error format shared by every endpoint: Problem Details (RFC 9457) with media type application/problem+json.
+components:
+  schemas:
+    Problem:
+      type: object
+      description: Problem Details (RFC 9457) describing why a request failed
+      properties:
+        type:
+          type: string
+          format: uri
+          description: URI that identifies the problem type
+          default: about:blank
+          example: about:blank
+        title:
+          type: string
+          description: Short, human-readable summary of the problem type
+          example: Not Found
+        status:
+          type: integer
+          format: int32
+          description: HTTP status code
+          minimum: 100
+          maximum: 599
+          example: 404
+        detail:
+          type: string
+          description: Human-readable explanation of this occurrence of the problem
+          example: Resource not found
+        instance:
+          type: string
+          format: uri
+          description: URI reference of the request that caused the problem
+          example: /api/entries/42
+        code:
+          type: string
+          description: >
+            Stable machine-readable error code: an ErrorCode of the domain, VALIDATION_ERROR or
+            INTERNAL_SERVER_ERROR. Absent on errors produced by the framework itself (e.g. 405).
+          example: RESOURCE_NOT_FOUND
+        errors:
+          type: array
+          description: Field validation errors, present on 400 responses caused by an invalid body
+          items:
+            $ref: '#/components/schemas/ProblemFieldError'
+      required:
+        - type
+        - title
+        - status
+    ProblemFieldError:
+      type: object
+      description: A request field that failed validation
+      properties:
+        field:
+          type: string
+          description: Name of the field
+          example: correctedText
+        message:
+          type: string
+          description: Why the value is not valid
+          example: must not be blank
+      required:
+        - field
+        - message
+
+  responses:
+    BadRequest:
+      description: The request is malformed or does not pass validation
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Unauthorized:
+      description: There is no authenticated session
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Forbidden:
+      description: The request is not allowed
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    NotFound:
+      description: The resource does not exist or does not belong to the authenticated user
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    Conflict:
+      description: The request conflicts with the current state of the resource
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
+    InternalServerError:
+      description: Unexpected error
+      content:
+        application/problem+json:
+          schema:
+            $ref: '#/components/schemas/Problem'
