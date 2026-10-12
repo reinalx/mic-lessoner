@@ -1,16 +1,13 @@
 package com.proactivedevs.lessoner
 
-import com.proactivedevs.lessoner.config.TestContainersConfiguration
+import com.proactivedevs.lessoner.config.IntegrationTest
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
-import org.springframework.boot.test.context.SpringBootTest
 import org.springframework.boot.test.web.client.TestRestTemplate
-import org.springframework.context.annotation.Import
 import org.springframework.http.HttpStatus
 
-@SpringBootTest(webEnvironment = SpringBootTest.WebEnvironment.RANDOM_PORT)
-@Import(TestContainersConfiguration::class)
+@IntegrationTest
 class ApplicationIT {
     @Autowired
     private lateinit var restTemplate: TestRestTemplate

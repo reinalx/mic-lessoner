@@ -30,6 +30,17 @@ java -jar boot/target/lessoner-boot-1.0-SNAPSHOT.jar
 La API queda en `http://localhost:8080` (cámbialo con `SERVER_PORT`) y el health check en `/actuator/health`.
 La base de datos se configura con `DB_URL`, `DB_USERNAME` y `DB_PASSWORD`.
 
+## Base de datos y migraciones
+
+El esquema `lessoner` es de Flyway: se crea al arrancar y se le aplican las migraciones de
+`infrastructure/lessoner-postgresql/src/main/resources/db/migration`. Hibernate solo valida que las entidades
+encajen con él (`ddl-auto: validate`); nunca lo modifica.
+
+- Nombre: `V<AAAAMMDDHHmm>__<descripcion>.sql`, por ejemplo `V202610121830__create_entries.sql`. La marca de
+  tiempo evita choques entre ramas que se trabajan en paralelo.
+- Si al hacer rebase ya hay en `main` una migración posterior a la tuya, actualiza la marca de tiempo de la tuya.
+- Una migración publicada no se edita: los cambios van en una migración nueva.
+
 ## Tests
 
 ```bash

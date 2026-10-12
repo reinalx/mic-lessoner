@@ -9,10 +9,14 @@ spring:
     username: ${DB_USERNAME:lessoner}
     password: ${DB_PASSWORD:lessoner}
     driver-class-name: org.postgresql.Driver
+  flyway:
+    schemas: lessoner
+    default-schema: lessoner
+    create-schemas: true
   jpa:
     open-in-view: false
     hibernate:
-      ddl-auto: none
+      ddl-auto: validate
     properties:
       hibernate:
         default_schema: lessoner
