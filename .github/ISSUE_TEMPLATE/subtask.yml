@@ -1,0 +1,50 @@
+name: Subtarea
+description: Trabajo técnico concreto de una historia (diseño, backend o frontend).
+title: "[BE] "
+labels: ["subtask"]
+body:
+  - type: dropdown
+    id: area
+    attributes:
+      label: Área
+      description: "Ajusta el prefijo del título: [Diseño], [BE] o [FE] (las [FE] se crean en spa-lessoner)."
+      options:
+        - Diseño
+        - Backend
+        - Frontend
+    validations:
+      required: true
+  - type: input
+    id: historia
+    attributes:
+      label: Historia
+      placeholder: reinalx/mic-lessoner#<nº>
+    validations:
+      required: true
+  - type: textarea
+    id: objetivo
+    attributes:
+      label: Objetivo
+    validations:
+      required: true
+  - type: textarea
+    id: alcance
+    attributes:
+      label: Alcance
+      description: Lo técnico concreto que hay que hacer.
+      value: |
+        -
+    validations:
+      required: true
+  - type: textarea
+    id: hecho
+    attributes:
+      label: Definición de hecho
+      value: |
+        - [ ]
+  - type: textarea
+    id: dependencias
+    attributes:
+      label: Dependencias
+      description: Las [BE] y [FE] están bloqueadas por la [Diseño] de su historia.
+      placeholder: "- Bloqueada por reinalx/mic-lessoner#<nº>"

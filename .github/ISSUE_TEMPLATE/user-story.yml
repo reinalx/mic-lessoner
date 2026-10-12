@@ -1,0 +1,29 @@
+name: Historia de usuario
+description: Necesidad funcional del usuario. Sin detalle técnico (eso va en las subtareas).
+title: "[US] "
+labels: ["user-story"]
+body:
+  - type: textarea
+    id: historia
+    attributes:
+      label: Historia
+      value: |
+        Como <rol>,
+        quiero <acción>,
+        para <beneficio>.
+    validations:
+      required: true
+  - type: textarea
+    id: criterios
+    attributes:
+      label: Criterios de aceptación
+      description: Condiciones verificables, en presente y orientadas a comportamiento.
+      value: |
+        - [ ]
+    validations:
+      required: true
+  - type: markdown
+    attributes:
+      value: >
+        Enlaza la historia como sub-issue de su épica y crea sus subtareas `[Diseño]`, `[BE]` y `[FE]`
+        (las que apliquen). Marca con *blocked by* las historias de las que dependa.
