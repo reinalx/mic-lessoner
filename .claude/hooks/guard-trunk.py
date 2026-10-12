@@ -7,14 +7,19 @@ mergea un humano. Este hook bloquea (exit 2) los comandos Bash que lo saltarían
 - `gh pr merge` y llamadas a la API de merge (`gh api .../merge`, `.../merges`).
 - `git merge` (para actualizar una rama se usa `git rebase origin/main`).
 - `git push` cuyo destino es `main`, o un `git push` sin refspec estando en `main`.
+
+Reconoce los ejecutables por su nombre base (`/usr/bin/git` cuenta como `git`) y analiza también los comandos
+envueltos en `bash -c`, `sh -c` o `zsh -c`.
 """
 import json
+import os
 import re
 import shlex
 import subprocess
 import sys
 
 TRUNK = "main"
+SHELLS = ("bash", "sh", "zsh")
 
 
 def block(reason: str) -> None:
@@ -50,8 +55,10 @@ def check_push(args: list[str]) -> None:
 def check_segment(tokens: list[str]) -> None:
     if not tokens:
         return
-    command, args = tokens[0], tokens[1:]
-    if command == "git":
+    command, args = os.path.basename(tokens[0]), tokens[1:]
+    if command in SHELLS and "-c" in args[:-1]:
+        check_command(args[args.index("-c") + 1])
+    elif command == "git":
         while args and args[0].startswith("-"):  # opciones globales: git -C dir, git -c k=v
             args = args[2:] if args[0] in ("-C", "-c") else args[1:]
         if args and args[0] == "merge":
@@ -64,17 +71,41 @@ def check_segment(tokens: list[str]) -> None:
         block("merge mediante la API de GitHub")
 
 
+PREFIXES = ("sudo", "env", "command", "exec", "nohup", "time")
+SUBSTITUTIONS = re.compile(r"\$\(([^()]*)\)|`([^`]*)`")
+
+
+def tokenize(command: str) -> list[str]:
+    """Shell-like tokens: quotes are respected and operators (`&&`, `;`, `|`…) are tokens of their own."""
+    lexer = shlex.shlex(command, posix=True, punctuation_chars=True)
+    lexer.whitespace_split = True
+    try:
+        return list(lexer)
+    except ValueError:  # unbalanced quotes: fall back to a rough split without quote characters
+        return [token.strip("\"'") for token in re.split(r"\s+|(&&|\|\||;|\|)", command) if token]
+
+
+def is_operator(token: str) -> bool:
+    return all(char in "();<>|&" for char in token)
+
+
+def check_command(command: str) -> None:
+    for substitution in SUBSTITUTIONS.finditer(command):
+        check_command(substitution.group(1) or substitution.group(2) or "")
+    segment: list[str] = []
+    for token in [*tokenize(command), ";"]:
+        if not is_operator(token):
+            segment.append(token)
+            continue
+        while segment and ("=" in segment[0] or os.path.basename(segment[0]) in PREFIXES):
+            segment = segment[1:]
+        check_segment(segment)
+        segment = []
+
+
 def main() -> None:
     payload = json.load(sys.stdin)
-    command = payload.get("tool_input", {}).get("command", "")
-    for segment in re.split(r"&&|\|\||;|\||\n|\$\(|`", command):
-        try:
-            tokens = shlex.split(segment)
-        except ValueError:
-            tokens = segment.split()
-        while tokens and ("=" in tokens[0] or tokens[0] in ("sudo", "env", "command", "exec")):
-            tokens = tokens[1:]
-        check_segment(tokens)
+    check_command(payload.get("tool_input", {}).get("command", ""))
 
 
 if __name__ == "__main__":
