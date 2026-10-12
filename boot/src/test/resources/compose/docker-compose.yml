@@ -1,0 +1,19 @@
+name: lessoner
+
+services:
+  postgres:
+    image: postgres:16
+    container_name: lessoner_postgres
+    ports:
+      - "5432:5432"
+    environment:
+      POSTGRES_DB: lessoner
+      POSTGRES_USER: lessoner
+      POSTGRES_PASSWORD: lessoner
+      PGDATA: /var/lib/postgresql/data/pgdata
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+      - ./postgres/init:/docker-entrypoint-initdb.d
+
+volumes:
+  postgres_data:

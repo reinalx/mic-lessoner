@@ -1,0 +1,189 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0                              https://maven.apache.org/xsd/maven-4.0.0.xsd">
+
+	<modelVersion>4.0.0</modelVersion>
+
+	<parent>
+		<groupId>org.springframework.boot</groupId>
+		<artifactId>spring-boot-starter-parent</artifactId>
+		<version>3.5.7</version>
+	</parent>
+
+	<groupId>com.proactivedevs</groupId>
+	<artifactId>lessoner</artifactId>
+	<version>1.0-SNAPSHOT</version>
+	<packaging>pom</packaging>
+
+	<name>lessoner</name>
+	<description>Lessoner backend: learn English from your own mistakes</description>
+
+	<modules>
+		<module>ktlint-rules</module>
+		<module>api-rest</module>
+		<module>application</module>
+		<module>boot</module>
+		<module>domain</module>
+		<module>infrastructure</module>
+		<module>jacoco-report-aggregate</module>
+  </modules>
+
+	<properties>
+		<java.version>21</java.version>
+		<kotlin.version>2.1.21</kotlin.version>
+		<spring-boot.version>3.5.7</spring-boot.version>
+		<mapstruct.version>1.5.5.Final</mapstruct.version>
+    <querydls.version>7.0</querydls.version>
+		<spotless.version>2.43.0</spotless.version>
+		<ktlint.version>1.4.1</ktlint.version>
+	</properties>
+
+	<repositories>
+		<repository>
+			<id>central</id>
+			<url>https://repo.maven.apache.org/maven2</url>
+		</repository>
+		<!--
+			The corporate Maven mirror (mirrorOf=*,!github,!github-contracts) proxies Maven Central
+			but blocks the ktlint engine artifacts (403). The 'github' id is excluded from the mirror,
+			so this repository reaches Maven Central directly and lets Spotless resolve ktlint.
+		-->
+		<repository>
+			<id>github</id>
+			<url>https://repo.maven.apache.org/maven2</url>
+		</repository>
+	</repositories>
+	<pluginRepositories>
+		<pluginRepository>
+			<id>central</id>
+			<url>https://repo.maven.apache.org/maven2</url>
+		</pluginRepository>
+		<pluginRepository>
+			<id>github</id>
+			<url>https://repo.maven.apache.org/maven2</url>
+		</pluginRepository>
+	</pluginRepositories>
+
+	<dependencyManagement>
+		<dependencies>
+			<dependency>
+				<groupId>org.springframework.boot</groupId>
+				<artifactId>spring-boot-dependencies</artifactId>
+				<version>${spring-boot.version}</version>
+				<type>pom</type>
+				<scope>import</scope>
+			</dependency>
+			<dependency>
+				<groupId>${project.groupId}</groupId>
+				<artifactId>lessoner-boot</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>${project.groupId}</groupId>
+				<artifactId>lessoner-infrastructure</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>${project.groupId}</groupId>
+				<artifactId>lessoner-api-rest</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>${project.groupId}</groupId>
+				<artifactId>lessoner-application</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>${project.groupId}</groupId>
+				<artifactId>lessoner-domain</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>${project.groupId}</groupId>
+				<artifactId>lessoner-jacoco-report-aggregate</artifactId>
+				<version>${project.version}</version>
+			</dependency>
+			<dependency>
+				<groupId>org.instancio</groupId>
+				<artifactId>instancio-junit</artifactId>
+				<version>5.4.1</version>
+			</dependency>
+			<dependency>
+				<groupId>io.mockk</groupId>
+				<artifactId>mockk-jvm</artifactId>
+				<version>1.13.13</version>
+			</dependency>
+			<dependency>
+				<groupId>org.slf4j</groupId>
+				<artifactId>slf4j-api</artifactId>
+				<version>2.0.9</version>
+			</dependency>
+		</dependencies>
+	</dependencyManagement>
+
+	<build>
+		<pluginManagement>
+			<plugins>
+				<plugin>
+					<groupId>org.springframework.boot</groupId>
+					<artifactId>spring-boot-maven-plugin</artifactId>
+				</plugin>
+				<plugin>
+					<groupId>com.dkanejs.maven.plugins</groupId>
+					<artifactId>docker-compose-maven-plugin</artifactId>
+					<configuration>
+						<skip>true</skip>
+					</configuration>
+				</plugin>
+				<!--
+					Kotlin lint/format (equivalent of Checkstyle for Java). Declared here and enabled in each module
+					with Kotlin code: the aggregator POMs are built before ktlint-rules exists, so they must not run it.
+				-->
+				<plugin>
+					<groupId>com.diffplug.spotless</groupId>
+					<artifactId>spotless-maven-plugin</artifactId>
+					<version>${spotless.version}</version>
+					<configuration>
+						<kotlin>
+							<includes>
+								<include>src/main/kotlin/**/*.kt</include>
+								<include>src/test/kotlin/**/*.kt</include>
+							</includes>
+							<ktlint>
+								<version>${ktlint.version}</version>
+								<customRuleSets>
+									<customRuleSet>com.proactivedevs:lessoner-ktlint-rules:${project.version}</customRuleSet>
+								</customRuleSets>
+							</ktlint>
+							<trimTrailingWhitespace/>
+							<endWithNewline/>
+						</kotlin>
+					</configuration>
+					<executions>
+						<execution>
+							<id>spotless-check</id>
+							<phase>verify</phase>
+							<goals>
+								<goal>check</goal>
+							</goals>
+						</execution>
+					</executions>
+				</plugin>
+			</plugins>
+		</pluginManagement>
+		<plugins>
+			<plugin>
+				<groupId>com.dkanejs.maven.plugins</groupId>
+				<artifactId>docker-compose-maven-plugin</artifactId>
+				<version>4.0.0</version>
+				<inherited>false</inherited>
+				<configuration>
+					<composeFile>${project.basedir}/boot/src/test/resources/compose/docker-compose.yml</composeFile>
+					<detachedMode>true</detachedMode>
+					<removeVolumes>true</removeVolumes>
+					<skip>false</skip>
+				</configuration>
+			</plugin>
+		</plugins>
+	</build>
+
+</project>
