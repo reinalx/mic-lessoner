@@ -31,7 +31,7 @@ Si no hay ninguna en `Ready`, dilo y para.
   - Bloqueada por una issue cerrada o por nada → rama base `main`, primera tanda.
   - Bloqueada por otra issue de este lote → va apilada: su rama base es la rama de la dependencia, y se lanza en una tanda posterior, en cuanto exista la PR de la dependencia.
   - Bloqueada por una issue abierta que no está en `Ready` → no se lanza. Avisa al usuario.
-- Comprueba que cada issue tiene en sus comentarios la propuesta de OpenSpec aprobada. Si no la tiene, déjala fuera y avisa.
+- Comprueba que cada `[BE]` y `[FE]` tiene un comentario que empieza por `<!-- openspec-proposal` (lo deja `/especificar-epica`). Si no lo tiene, déjala fuera y avisa.
 - Como mucho **4 agentes a la vez**. Si hay más, van por tandas.
 
 Presenta el plan en una tabla: issue, repo, rama base, tanda y qué queda fuera y por qué. **Espera la confirmación del usuario** antes de lanzar nada.

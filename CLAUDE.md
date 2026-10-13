@@ -67,9 +67,15 @@ no admite el `` `in` `` escapado).
 
 ## Trabajo en paralelo
 
-Cuando el usuario lo pida explícitamente (`/arrancar-ready`), las issues en `Ready` se reparten entre agentes
-`lessoner-worker` (`.claude/agents/`), cada uno en su worktree, con OpenLore para orientarse y OpenSpec para la
-spec. La skill está en `.claude/skills/arrancar-ready/`. Que haya issues en `Ready` no es motivo para lanzarla.
+Dos pasos, cada uno solo cuando el usuario lo pida explícitamente:
+
+1. `/especificar-epica <nº>`: agentes `lessoner-spec-writer`, uno por historia, proponen con OpenSpec las subtareas
+   y publican cada propuesta en su issue. El usuario aprueba pasándolas a `Ready`.
+2. `/arrancar-ready`: las issues en `Ready` se reparten entre agentes `lessoner-worker`, cada uno en su worktree,
+   que se orientan con OpenLore y parten de la propuesta aprobada.
+
+Skills en `.claude/skills/`, agentes en `.claude/agents/`. Que haya issues en `To refinement` o en `Ready` no es
+motivo para lanzarlas.
 
 ## OpenSpec
 
