@@ -1,0 +1,23 @@
+CLAUDE.md
+  s_40d2df4b74b719::t_94ebeab56f32ee 68-73
+.claude/agents/lessoner-worker.md
+  s_40d2df4b74b719::t_fa5f00777a73cd 1-35
+.claude/skills/arrancar-ready/SKILL.md
+  s_40d2df4b74b719::t_00389a55c2def4 1-58
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "296b3a1bfa4b0675db862f90c95e6edf30205967",
+  "prompts": {},
+  "sessions": {
+    "s_40d2df4b74b719": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e4abc76a-2152-4a2e-a4f3-a23fc2f67e4a",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
