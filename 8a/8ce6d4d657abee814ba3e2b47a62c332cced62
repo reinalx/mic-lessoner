@@ -1,0 +1,19 @@
+api-rest/src/test/kotlin/com/proactivedevs/lessoner/apirest/errors/GlobalExceptionHandlerTest.kt
+  s_40d2df4b74b719::t_7d54d1982519d9 22,123
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "8a8ce6d4d657abee814ba3e2b47a62c332cced62",
+  "prompts": {},
+  "sessions": {
+    "s_40d2df4b74b719": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e4abc76a-2152-4a2e-a4f3-a23fc2f67e4a",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
