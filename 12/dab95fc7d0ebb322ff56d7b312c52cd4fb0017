@@ -1,0 +1,23 @@
+.github/workflows/project-status.yml
+  s_40d2df4b74b719::t_4c757693ec54ca 1-85
+CLAUDE.md
+  s_40d2df4b74b719::t_57f182f344d3d5 16-17
+CONTRIBUTING.md
+  s_40d2df4b74b719::t_a0e355d305df25 32-33
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "12dab95fc7d0ebb322ff56d7b312c52cd4fb0017",
+  "prompts": {},
+  "sessions": {
+    "s_40d2df4b74b719": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e4abc76a-2152-4a2e-a4f3-a23fc2f67e4a",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
