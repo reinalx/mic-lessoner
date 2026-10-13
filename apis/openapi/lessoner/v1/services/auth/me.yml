@@ -1,0 +1,13 @@
+get:
+  tags: [auth]
+  operationId: checkSession
+  summary: Check the session
+  description: >
+    Tells whether the request has a valid session. It exposes no data of the user.
+  responses:
+    '204':
+      description: There is a valid session
+    '401':
+      $ref: '../../components/errors/components.yml#/components/responses/Unauthorized'
+    '500':
+      $ref: '../../components/errors/components.yml#/components/responses/InternalServerError'

@@ -41,6 +41,10 @@ components:
           description: Field validation errors, present on 400 responses caused by an invalid body
           items:
             $ref: '#/components/schemas/ProblemFieldError'
+        details:
+          type: object
+          description: Extra data of some errors, e.g. the seconds to wait when the login is locked
+          additionalProperties: true
       required:
         - type
         - title
@@ -69,7 +73,10 @@ components:
           schema:
             $ref: '#/components/schemas/Problem'
     Unauthorized:
-      description: There is no authenticated session
+      description: >
+        There is no valid session. The code is UNAUTHENTICATED when the request carries no session and
+        SESSION_EXPIRED when it carries one that no longer works (expired or closed by a password rotation).
+        Wrong credentials on login answer INVALID_CREDENTIALS.
       content:
         application/problem+json:
           schema:

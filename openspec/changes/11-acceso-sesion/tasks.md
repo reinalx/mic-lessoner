@@ -1,9 +1,9 @@
 ## 1. Contrato de API (primer commit tras el change; desbloquea reinalx/spa-lessoner#4)
 
-- [ ] 1.1 Añadir a `v1/components/errors/components.yml` el campo opcional `details` de `Problem` y documentar en la
+- [x] 1.1 Añadir a `v1/components/errors/components.yml` el campo opcional `details` de `Problem` y documentar en la
   respuesta `Unauthorized` los códigos `UNAUTHENTICATED` y `SESSION_EXPIRED`. Verificar que
   `./mvnw -pl api-rest -am generate-sources` sigue generando sin errores.
-- [ ] 1.2 Crear `v1/components/auth/components.yml` con `LoginRequest` y `LoginLockedProblem`, y
+- [x] 1.2 Crear `v1/components/auth/components.yml` con `LoginRequest` y `LoginLockedProblem`, y
   `v1/services/auth/{login,logout,me}.yml` con las operaciones, respuestas (`204` sin cuerpo en las tres) y
   `security` de design.md §1. Registrar el tag `auth`, los paths y los `securitySchemes` en `openapi-rest.yml`.
   Verificar que se genera `AuthApi` con `logIn`, `logOut` y `checkSession`, que ninguna respuesta tiene el nombre del

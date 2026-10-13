@@ -1,0 +1,38 @@
+components:
+  schemas:
+    LoginRequest:
+      type: object
+      description: Credentials of the only user of the app
+      properties:
+        username:
+          type: string
+          minLength: 1
+          maxLength: 100
+          example: lessoner
+        password:
+          type: string
+          format: password
+          minLength: 1
+          maxLength: 72
+      required:
+        - username
+        - password
+    LoginLockedProblem:
+      description: The login is locked after too many failed attempts
+      allOf:
+        - $ref: '../errors/components.yml#/components/schemas/Problem'
+        - type: object
+          properties:
+            details:
+              type: object
+              properties:
+                retryAfterSeconds:
+                  type: integer
+                  format: int32
+                  minimum: 1
+                  description: Seconds left until the login is unlocked
+                  example: 900
+              required:
+                - retryAfterSeconds
+          required:
+            - details

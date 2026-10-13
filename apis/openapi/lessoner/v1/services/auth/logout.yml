@@ -1,0 +1,16 @@
+post:
+  tags: [auth]
+  operationId: logOut
+  summary: Log out
+  description: >
+    Closes the session of the current device and expires its cookie. It is idempotent: it always answers 204,
+    with or without session. The sessions of other devices stay open.
+  security:
+    - csrfHeader: []
+  responses:
+    '204':
+      description: Session closed
+    '403':
+      $ref: '../../components/errors/components.yml#/components/responses/Forbidden'
+    '500':
+      $ref: '../../components/errors/components.yml#/components/responses/InternalServerError'

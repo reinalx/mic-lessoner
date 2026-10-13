@@ -1,0 +1,32 @@
+post:
+  tags: [auth]
+  operationId: logIn
+  summary: Log in
+  description: >
+    Starts a session in the device with the configured username and password. The session lasts 30 days
+    without use. After 5 failed attempts in a row the login of that username is locked for 15 minutes.
+  security:
+    - csrfHeader: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '../../components/auth/components.yml#/components/schemas/LoginRequest'
+  responses:
+    '204':
+      description: Session started. The session cookie is set in the response.
+    '400':
+      $ref: '../../components/errors/components.yml#/components/responses/BadRequest'
+    '401':
+      $ref: '../../components/errors/components.yml#/components/responses/Unauthorized'
+    '403':
+      $ref: '../../components/errors/components.yml#/components/responses/Forbidden'
+    '429':
+      description: The login is locked. The code is LOGIN_LOCKED.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/auth/components.yml#/components/schemas/LoginLockedProblem'
+    '500':
+      $ref: '../../components/errors/components.yml#/components/responses/InternalServerError'
