@@ -39,6 +39,10 @@ Maven multi-módulo, hexagonal con DDD. Las dependencias apuntan siempre hacia e
 | `boot` | `MainApplication`, seguridad, configuración y tests de integración (`*IT`, Testcontainers). |
 | `ktlint-rules` | Reglas propias de ktlint (p. ej. acceder a las dependencias inyectadas con `this.`). |
 
+Base de datos: el esquema lo gestiona Flyway (`db/migration` en `lessoner-postgresql`, nombres
+`V<AAAAMMDDHHmm>__<descripcion>.sql`, ver README) y Hibernate solo valida. Los tests de integración van en `boot`,
+se llaman `*IT` y usan `@IntegrationTest`, que comparte contexto y contenedor de PostgreSQL entre todos.
+
 Convenciones de la plantilla: tests `given/when/then` con MockK e Instancio (los value objects con invariantes
 tienen su `DomainGenerator`); los paquetes de puertos son `ports.input`/`ports.output`, no `in`/`out` (ktlint
 no admite el `` `in` `` escapado).

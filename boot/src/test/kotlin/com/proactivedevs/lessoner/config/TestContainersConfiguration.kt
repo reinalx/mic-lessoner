@@ -14,5 +14,4 @@ class TestContainersConfiguration {
             .withDatabaseName("lessoner")
             .withUsername("lessoner")
             .withPassword("lessoner")
-            .withInitScript("compose/postgres/init/initdb.sql")
 }
