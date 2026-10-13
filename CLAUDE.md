@@ -65,6 +65,12 @@ no admite el `` `in` `` escapado).
   tiene que estar instalada para usar Spotless fuera del build completo.
 - Arranque local: ver README.
 
+## Trabajo en paralelo
+
+Cuando el usuario lo pida explícitamente (`/arrancar-ready`), las issues en `Ready` se reparten entre agentes
+`lessoner-worker` (`.claude/agents/`), cada uno en su worktree, con OpenLore para orientarse y OpenSpec para la
+spec. La skill está en `.claude/skills/arrancar-ready/`. Que haya issues en `Ready` no es motivo para lanzarla.
+
 ## OpenSpec
 
 Para subtareas no triviales usa OpenSpec (`/opsx:propose`, `/opsx:apply`, `/opsx:archive`). El nombre del
