@@ -1,9 +1,23 @@
 server:
   port: ${SERVER_PORT:8080}
+  servlet:
+    session:
+      cookie:
+        http-only: true
+        secure: ${LESSONER_SECURE_COOKIES:true}
+        same-site: lax
+        max-age: 30d
 
 spring:
   application:
     name: lessoner
+  autoconfigure:
+    exclude: org.springframework.boot.autoconfigure.security.servlet.UserDetailsServiceAutoConfiguration
+  session:
+    timeout: 30d
+    jdbc:
+      table-name: lessoner.spring_session
+      initialize-schema: never
   datasource:
     url: ${DB_URL:jdbc:postgresql://localhost:5432/lessoner?currentSchema=lessoner}
     username: ${DB_USERNAME:lessoner}

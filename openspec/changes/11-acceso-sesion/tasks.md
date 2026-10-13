@@ -55,33 +55,33 @@
 
 ## 6. Seguridad y sesión (`boot`)
 
-- [ ] 6.1 `AuthProperties` validadas (`username`, hash bcrypt y `owner-id` UUID), bean `Clock`, `BCryptPasswordEncoder`
+- [x] 6.1 `AuthProperties` validadas (`username`, hash bcrypt y `owner-id` UUID), bean `Clock`, `BCryptPasswordEncoder`
   y exclusión de `UserDetailsServiceAutoConfiguration`. Verificar con un test de que el contexto no arranca si falta o
   no es válida alguna propiedad.
-- [ ] 6.2 Adaptadores `CredentialsVerifier` (sin diferencias de tiempo, usuario normalizado y contraseña de más de 72
+- [x] 6.2 Adaptadores `CredentialsVerifier` (sin diferencias de tiempo, usuario normalizado y contraseña de más de 72
   bytes como incorrecta), `AuthSession` (el cierre expira siempre la cookie `SESSION`), `SessionStore` y
   `CurrentOwner` (`UNAUTHENTICATED` sin sesión), con `OwnerPrincipal` serializable que implementa `Principal`.
   Verificar con tests unitarios.
-- [ ] 6.3 `spring-session-jdbc`, configuración de sesión y cookie en `application.yml` (design.md §7) y
+- [x] 6.3 `spring-session-jdbc`, configuración de sesión y cookie en `application.yml` (design.md §7) y
   `SessionCookieRenewalFilter`. Verificar en el IT de 7.1 la cookie `SESSION` (`HttpOnly`, `Secure`,
   `SameSite=Lax`, `Max-Age` de 30 días) y su renovación.
-- [ ] 6.4 Reescribir `SecurityConfig` (reglas, punto de entrada con `UNAUTHENTICATED` o `SESSION_EXPIRED` y cookie
+- [x] 6.4 Reescribir `SecurityConfig` (reglas, punto de entrada con `UNAUTHENTICATED` o `SESSION_EXPIRED` y cookie
   expirada, Problem Details en `401`/`403`, CSRF para SPA, `requestCache` nulo y sin `@Profile`) y eliminar
   `ItSecurityConfig`. Verificar con los IT de 7.1.
-- [ ] 6.5 `PasswordRotationCheck` (`SmartInitializingSingleton`) que llama a `ApplyPasswordRotationUseCase` con el
+- [x] 6.5 `PasswordRotationCheck` (`SmartInitializingSingleton`) que llama a `ApplyPasswordRotationUseCase` con el
   `owner-id` y la huella del hash configurado. Verificar en el IT de 7.2.
 
 ## 7. Tests de integración (`boot`)
 
-- [ ] 7.1 `AuthIT` (`@IntegrationTest`, con las propiedades de un usuario de prueba y vaciando `login_attempt` y
+- [x] 7.1 `AuthIT` (`@IntegrationTest`, con las propiedades de un usuario de prueba y vaciando `login_attempt` y
   `spring_session` antes de cada test). Verificar cada escenario de `specs/auth/spec.md` salvo la rotación: acceso
   (`204` sin cuerpo), mensaje genérico, bloqueo y desbloqueo (moviendo `locked_until` en BD), intentos concurrentes,
   sesión vencida (moviendo `last_access_time` 31 días atrás) con `SESSION_EXPIRED` y cookie expirada, cierre de sesión
   con dos sesiones abiertas, `/me` con y sin sesión, `401` en `/api/**` y `403` sin CSRF.
-- [ ] 7.2 `PasswordRotationIT`: con dos sesiones abiertas, cambiar la huella guardada en BD y ejecutar
+- [x] 7.2 `PasswordRotationIT`: con dos sesiones abiertas, cambiar la huella guardada en BD y ejecutar
   `PasswordRotationCheck`: las dos responden `401 SESSION_EXPIRED`. Sin cambiarla, siguen dentro. Restaurar la huella
   del hash de prueba al terminar.
-- [ ] 7.3 Actualizar `ApplicationIT`: `/api/entries` sin sesión responde `401 UNAUTHENTICATED` en Problem Details.
+- [x] 7.3 Actualizar `ApplicationIT`: `/api/entries` sin sesión responde `401 UNAUTHENTICATED` en Problem Details.
   Verificar con `./mvnw verify`.
 
 ## 8. Documentación y cierre

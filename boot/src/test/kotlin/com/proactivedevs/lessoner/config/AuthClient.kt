@@ -1,0 +1,71 @@
+package com.proactivedevs.lessoner.config
+
+import jakarta.servlet.http.Cookie
+import org.springframework.http.MediaType
+import org.springframework.test.web.servlet.MockMvc
+import org.springframework.test.web.servlet.MvcResult
+import org.springframework.test.web.servlet.get
+import org.springframework.test.web.servlet.post
+
+class AuthClient(
+    private val mockMvc: MockMvc,
+) {
+    fun newCsrfCookie(): Cookie = checkNotNull(me(session = null).cookie(CSRF_COOKIE))
+
+    fun logIn(
+        username: String = TestAuth.USERNAME,
+        password: String = TestAuth.PASSWORD,
+        csrf: Cookie? = newCsrfCookie(),
+        session: Cookie? = null,
+        body: String = """{"username": "$username", "password": "$password"}""",
+    ): MvcResult = postWithCsrf("/api/auth/login", csrf, session, body)
+
+    fun logOut(
+        session: Cookie?,
+        csrf: Cookie? = newCsrfCookie(),
+    ): MvcResult = postWithCsrf("/api/auth/logout", csrf, session, null)
+
+    fun me(session: Cookie?): MvcResult =
+        this.mockMvc
+            .get("/api/auth/me") { session?.let { cookie(it) } }
+            .andReturn()
+
+    fun get(
+        path: String,
+        session: Cookie?,
+    ): MvcResult =
+        this.mockMvc
+            .get(path) { session?.let { cookie(it) } }
+            .andReturn()
+
+    fun newSession(): Cookie {
+        val result = logIn()
+        check(result.response.status == 204) { "Login failed with ${result.response.status}" }
+        return checkNotNull(result.cookie(SESSION_COOKIE))
+    }
+
+    private fun postWithCsrf(
+        path: String,
+        csrf: Cookie?,
+        session: Cookie?,
+        body: String?,
+    ): MvcResult =
+        this.mockMvc
+            .post(path) {
+                contentType = MediaType.APPLICATION_JSON
+                body?.let { content = it }
+                csrf?.let {
+                    cookie(it)
+                    header(CSRF_HEADER, it.value)
+                }
+                session?.let { cookie(it) }
+            }.andReturn()
+
+    companion object {
+        const val SESSION_COOKIE = "SESSION"
+        const val CSRF_COOKIE = "XSRF-TOKEN"
+        const val CSRF_HEADER = "X-XSRF-TOKEN"
+    }
+}
+
+fun MvcResult.cookie(name: String): Cookie? = this.response.cookies.lastOrNull { it.name == name }
