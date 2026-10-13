@@ -1,0 +1,19 @@
+.claude/hooks/guard-trunk.py
+  s_40d2df4b74b719::t_fabe89c015afdd 2,12-14,25,39-40,46-61,63,67-78,81,86,98-102
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f42088170de443dbc4a5e7c6d146b951824bd360",
+  "prompts": {},
+  "sessions": {
+    "s_40d2df4b74b719": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e4abc76a-2152-4a2e-a4f3-a23fc2f67e4a",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
