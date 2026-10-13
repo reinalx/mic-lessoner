@@ -33,3 +33,8 @@ Thumbs.db
 
 # ---- Claude Code ----
 .claude/settings.local.json
+.claude/worktrees/
+
+# ---- OpenLore (índice y conexión locales, con rutas de cada máquina) ----
+.openlore/
+.mcp.json

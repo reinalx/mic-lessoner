@@ -1,0 +1,13 @@
+# Metadata for the Lessoner API
+api:
+  name: Lessoner API
+  version: 0.1.0
+  description: >
+    API of Lessoner, a personal app to learn English from your own mistakes: register what you said wrong
+    and how to say it, group it in class sessions, classify it with tags and follow your progress.
+  maintainer:
+    name: reinalx
+    url: https://github.com/reinalx/mic-lessoner
+  basePath: /api
+  documentation:
+    url: ../../../CONTRIBUTING.md

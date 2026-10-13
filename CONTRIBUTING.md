@@ -21,27 +21,49 @@ Las dependencias entre issues se marcan con la relación nativa *blocked by* de 
 
 ### Estados del Project
 
-`Backlog` → `To refinement` → `Ready` → `In progress` → `In review` → `Done`.
+Cada issue tiene un `Status` en el Project. Trabajamos un humano (el usuario) y Claude: el usuario decide qué
+entra y aprueba; Claude especifica e implementa lo que se le manda.
+
+| Columna | Qué significa | Quién mueve la tarjeta aquí |
+|---|---|---|
+| `Backlog` | Fuera del alcance actual (p. ej. la épica futura de diccionario). | El usuario. |
+| `To refinement` | Dentro del alcance, pero el usuario aún no la ha aprobado: falta especificarla o revisar su especificación. | Quien crea la issue, o el usuario al sacarla de `Backlog`. |
+| `Ready` | Lista para empezar: tiene su especificación y el usuario la ha aprobado. | Solo el usuario. |
+| `In progress` | En curso: tiene rama y PR en borrador. | Quien la empieza (Claude, cuando el usuario se lo manda), al crear la PR. |
+| `In review` | Terminada: la PR está lista y espera la revisión del usuario. Aprobada, la mergea él. | Quien la ha hecho, al pasar la PR a *ready for review*. |
+| `Done` | Issue cerrada, normalmente porque su PR ha llegado a `main`. | Automático: workflows *Item closed* y *Pull request merged* del Project. |
+
+#### De `To refinement` a `Ready`: especificación con OpenSpec
+
+1. La issue se especifica con OpenSpec (`/opsx:propose`; el change se llama `<nº>-<slug>`, como la rama). Todavía
+   no hay rama ni PR.
+2. Se publica en la issue un comentario con el resumen de la propuesta: *proposal* (qué y por qué), *design*
+   (decisiones relevantes) y *tasks*.
+3. El usuario la revisa en la issue: pide cambios en comentarios o la aprueba pasándola a `Ready`.
+4. Al empezarla, los ficheros del change (`openspec/changes/<nº>-<slug>/`) son el primer commit de la PR tras
+   `chore: start #<nº>`. Si ya no están en local, se regeneran a partir del comentario aprobado.
 
 ## Flujo de trabajo: trunk-based development
 
 `main` es la única rama troncal y siempre debe estar desplegable.
 
-1. **Al empezar una issue**
-   - Parte de `main` actualizada: `git switch main && git pull --rebase`.
+1. **Al empezar una issue** (en `Ready`)
+   - Parte de `main` actualizada (`git switch main && git pull --rebase`) o, si va apilada, de la rama anterior del
+     stack (ver «PRs apiladas»).
    - Crea la rama `<tipo>/<nº>-<slug>`:
      - `<tipo>`: `feat`, `fix`, `chore`, `refactor`, `test` o `docs`.
      - `<nº>`: número de la issue en este repo.
      - `<slug>`: kebab-case, sin tildes, de 10 a 20 caracteres, sacado del título de la issue.
      - Ejemplo: `feat/26-registro-rapido`.
-   - Sube la rama y abre una **PR en borrador** contra `main`:
+   - Sube la rama y abre una **PR en borrador** contra `main` (o contra la rama anterior del stack):
      - Título: `#<nº> <Título corto>` (título corto de 10 a 20 caracteres). Ejemplo: `#26 Registro rápido`.
      - Cuerpo: empieza por `Closes #<nº>` (o `Closes reinalx/mic-lessoner#<nº>` si la issue está en el otro repo).
    - Mueve la issue a `In progress`.
 2. **Mientras trabajas**
    - Commits pequeños con [Conventional Commits](https://www.conventionalcommits.org/) (`feat:`, `fix:`, `chore:`, `refactor:`, `test:`, `docs:`).
-   - Para traer cambios de `main`: `git fetch && git rebase origin/main` y `git push --force-with-lease`. No se usa `git merge`.
-   - Ramas cortas: una issue, una rama, una PR.
+   - Para traer cambios de `main`: `git fetch && git rebase origin/main` y `git push --force-with-lease`. En una rama
+     apilada, se rebasa sobre la rama anterior del stack. No se usa `git merge`.
+   - Ramas cortas: por defecto, una issue, una rama, una PR (ver «Cómo agrupar»).
 3. **Al terminar**
    - `./mvnw verify` en verde.
    - Marca en la issue los puntos de la *definición de hecho* que se cumplen.
@@ -49,15 +71,90 @@ Las dependencias entre issues se marcan con la relación nativa *blocked by* de 
 4. **Revisión y merge**
    - **Toda PR la aprueba y la mergea un humano.** Nadie más mergea ni hace push directo a `main`.
    - Se recomienda *squash merge*, para que cada issue sea un único commit en `main`.
+   - Las PRs apiladas se mergean de abajo arriba (ver «PRs apiladas»).
 
-### Issues que dependen de otras sin mergear
+### PRs apiladas
 
-Si una issue depende de otra cuya PR aún no está mergeada, su rama sale de la rama de la dependencia y su PR
-apunta a ella (`gh pr create --base <rama-dependencia>`). Al mergear la PR base, GitHub reapunta la PR
-dependiente a `main`.
+No se espera a que se revise y se mergee una PR para seguir trabajando: el trabajo siguiente se apila encima, en
+un *stack* de PRs. Así el usuario revisa mientras Claude avanza, y varias issues progresan en paralelo.
+
+- **Cuándo apilar.** Cuando el trabajo nuevo necesita algo de una PR aún sin mergear (su código, la spec de la
+  API, un fichero que también toca) o continúa la misma historia. Lo que no depende de ninguna PR abierta sale
+  de `main` y empieza su propio stack. Cada repo tiene sus stacks: las `[FE]` se apilan en `spa-lessoner`.
+- **Cómo agrupar.** Por defecto, una subtarea (o tarea) es una PR. Cada PR tiene que tener sentido por sí sola y
+  poder revisarse de una sentada: ni una PR por método o por fichero, ni una que lo haga todo.
+  - Una subtarea grande se parte en varias PRs apiladas por pasos con sentido propio (p. ej. dominio y casos de
+    uso; después, persistencia y API). Solo la última lleva `Closes #<nº>`; las anteriores, `Part of #<nº>`.
+  - Dos subtareas pequeñas y muy ligadas pueden compartir PR, con un `Closes` por issue.
+- **Cómo crear la PR apilada.** La rama sale de la rama anterior del stack y la PR apunta a ella:
+  ```
+  git fetch
+  git switch -c <tipo>/<nº>-<slug> --no-track origin/<rama-anterior>
+  git commit --allow-empty -m "chore: start #<nº>"
+  git push -u origin HEAD
+  gh pr create --draft --base <rama-anterior> --title "#<nº> <Título corto>"
+  ```
+  El cuerpo empieza por `Closes #<nº>` y, a continuación, `PR apilada sobre #<PR anterior> (<rama-anterior>).`
+- **Si cambia una PR de abajo** (p. ej. por la revisión), las de encima se rebasan sobre ella
+  (`git rebase origin/<rama-anterior>`) y se suben con `git push --force-with-lease`.
+- **Cuando se mergea (squash) la PR de abajo:**
+  1. Se borra su rama: automático si el repo tiene activado *Automatically delete head branches*; si no, con el
+     botón *Delete branch* de la PR. Al borrarla, GitHub reapunta a `main` la PR de encima; si no se borra, hay
+     que cambiarle la base a mano.
+  2. El squash crea un commit nuevo en `main`, así que la rama de encima aún arrastra los commits originales de
+     la PR mergeada. Se quitan rebasando sobre `main`:
+     ```
+     git fetch && git rebase --onto origin/main <rama-base-antigua> <rama>
+     git push --force-with-lease
+     ```
+     `<rama-base-antigua>` es la rama de la PR mergeada (su copia `origin/…` sigue en local mientras no hagas
+     `git fetch --prune`). Si hay más PRs encima, pasa como `<rama>` la cima del stack y añade `--update-refs`:
+     se mueven también las ramas intermedias, y luego se suben todas con `--force-with-lease`.
+  3. Se mergea de abajo arriba: una PR solo se mergea cuando ya apunta a `main`. Una PR apilada nunca se mergea
+     en su rama base.
+- **`Closes #<nº>` solo actúa en `main`.** GitHub solo enlaza y cierra la issue cuando la PR se mergea en la rama
+  por defecto. Mientras una PR apunta a otra rama, su issue no aparece enlazada ni se cierra: se cierra (y pasa a
+  `Done`) cuando la PR, ya reapuntada a `main`, se mergea.
 
 ## Contrato de API
 
-El backend es *API-first*: la especificación OpenAPI se escribe antes que el código y vive en
-`apis/openapi/<recurso>/`. Cada subtarea `[BE]` sube primero la spec de su historia, para que la `[FE]`
-pueda avanzar en paralelo con mocks.
+El backend es *API-first*: la especificación OpenAPI se escribe antes que el código, y el backend genera a partir
+de ella las interfaces de los controladores y los DTO (`api-rest`, paquete `apigenerator`).
+
+### Dónde vive
+
+Una única API en `apis/openapi/lessoner/`, con la estructura de la plantilla:
+
+```
+apis/openapi/lessoner/
+├── openapi-rest.yml              # raíz: info, servers, tags y paths (cada path apunta a su fichero)
+├── metadata.yml
+└── v1/
+    ├── services/<recurso>/       # un fichero por path: entries.yml, entries-detail.yml…
+    └── components/
+        ├── <recurso>/components.yml   # schemas del recurso
+        └── errors/components.yml      # Problem y respuestas de error comunes
+```
+
+Recursos previstos: `auth`, `entries`, `class-sessions`, `tags` y `metrics`. Base path: `/api`.
+
+### Convenciones
+
+- Un *tag* por recurso (genera una interfaz por tag: `EntriesApi`, `ClassSessionsApi`…) y `operationId` en
+  camelCase en inglés.
+- Errores siempre con **Problem Details** (RFC 9457, `application/problem+json`): usa las respuestas de
+  `errors/components.yml` (`BadRequest`, `Unauthorized`, `NotFound`, `Conflict`, `InternalServerError`). El campo
+  `code` lleva el `ErrorCode` del dominio y `errors` los campos que no validan.
+- Las restricciones (`required`, `minLength`, `maximum`…) se declaran en la spec: el backend las valida con Bean
+  Validation sobre los DTO generados y la SPA puede reutilizarlas.
+
+### Flujo con la SPA
+
+1. La subtarea `[BE]` de una historia **empieza subiendo la spec** de sus endpoints (primer commit de la PR tras el
+   change de OpenSpec). En cuanto está en su rama, la `[FE]` puede trabajar en paralelo.
+2. La SPA tiene una copia versionada del contrato agrupado en un solo fichero. La actualiza con un script que
+   agrupa la spec de `mic-lessoner` (`@redocly/cli bundle`), genera los tipos (`openapi-typescript`) y sirve de
+   base a los mocks (MSW). Así su CI no necesita acceso a este repo privado. Los detalles están en el README de
+   `spa-lessoner`.
+3. Si cambia el contrato de un endpoint que ya usa la SPA, la PR del backend lo indica y se crea o actualiza la
+   `[FE]` correspondiente.

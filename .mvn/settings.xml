@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Project-scoped Maven settings.
+
+  Overrides (does NOT merge with) the developer's ~/.m2/settings.xml, which
+  usually points to a corporate Artifactory mirror (mirrorOf=*). Passing
+  this file via `-s` (see .mvn/maven.config) forces this project to resolve
+  artifacts straight from Maven Central / the repositories declared in the
+  root pom.xml, regardless of what mirror is configured globally.
+-->
+<settings xmlns="http://maven.apache.org/SETTINGS/1.0.0"
+  xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+  xsi:schemaLocation="http://maven.apache.org/SETTINGS/1.0.0 http://maven.apache.org/xsd/settings-1.0.0.xsd">
+
+  <!-- No servers, no mirrors: nothing here redirects to a corporate registry. -->
+  <mirrors />
+  <servers />
+  <profiles />
+  <activeProfiles />
+
+</settings>
