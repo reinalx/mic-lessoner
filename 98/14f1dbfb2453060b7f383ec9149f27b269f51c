@@ -1,0 +1,47 @@
+boot/src/main/kotlin/com/proactivedevs/lessoner/config/ClockConfig.kt
+  s_8f1856a197c775::t_eebb1dd8bf7e43 1-11
+boot/src/test/kotlin/com/proactivedevs/lessoner/persistence/LoginAttemptsRepositoryIT.kt
+  s_8f1856a197c775::t_349f1f5716ccba 1-62
+boot/src/test/kotlin/com/proactivedevs/lessoner/persistence/PasswordFingerprintRepositoryIT.kt
+  s_8f1856a197c775::t_b822e37fb86cd1 1-47
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/adapters/LoginAttemptsPostgresqlAdapter.kt
+  s_8f1856a197c775::t_2568ba5733036a 1-27
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/adapters/PasswordFingerprintPostgresqlAdapter.kt
+  s_8f1856a197c775::t_70bb32af6caa9b 1-29
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/entities/LoginAttemptsDb.kt
+  s_8f1856a197c775::t_942068f8ff7b7c 1-16
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/entities/PasswordFingerprintDb.kt
+  s_8f1856a197c775::t_74e77735bfa6cb 1-21
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/mappers/LoginAttemptsMapper.kt
+  s_8f1856a197c775::t_2d0ee373fbe472 1-14
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/mappers/PasswordFingerprintMapper.kt
+  s_8f1856a197c775::t_4af0bd25c01578 1-18
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/mappers/ValueObjectMapper.kt
+  s_8f1856a197c775::t_adb57666092e57 1-22
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/repositories/LoginAttemptsJpaRepository.kt
+  s_8f1856a197c775::t_a5533955e9ac88 1-28
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/repositories/PasswordFingerprintJpaRepository.kt
+  s_8f1856a197c775::t_a9c7ca026ffba6 1-7
+infrastructure/lessoner-postgresql/src/main/resources/db/migration/V202610131800__create_login_attempt.sql
+  s_8f1856a197c775::t_0bc2b205a6fc30 1-6
+infrastructure/lessoner-postgresql/src/main/resources/db/migration/V202610131801__create_password_fingerprint.sql
+  s_8f1856a197c775::t_b99cc6fdb1108c 1-5
+infrastructure/lessoner-postgresql/src/main/resources/db/migration/V202610131802__create_spring_session.sql
+  s_8f1856a197c775::t_2632ed196d9032 1-22
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9814f1dbfb2453060b7f383ec9149f27b269f51c",
+  "prompts": {},
+  "sessions": {
+    "s_8f1856a197c775": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "79a80122-ade4-4757-98da-20ae102799b4",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
