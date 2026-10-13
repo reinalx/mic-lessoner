@@ -7,10 +7,6 @@ import org.springframework.security.config.annotation.web.builders.HttpSecurity
 import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity
 import org.springframework.security.web.SecurityFilterChain
 
-/**
- * Starting point until user access is implemented (reinalx/mic-lessoner#9): only the health check is
- * reachable and every other request is denied.
- */
 @Configuration
 @EnableWebSecurity
 @Profile("!it")
