@@ -11,14 +11,14 @@
 
 ## 2. Dominio
 
-- [ ] 2.1 `OwnerId` y `Username` (normalización, vacío y más de 100 caracteres), con su `DomainGenerator` para
+- [x] 2.1 `OwnerId` y `Username` (normalización, vacío y más de 100 caracteres), con su `DomainGenerator` para
   Instancio. Verificar con tests unitarios de cada invariante.
-- [ ] 2.2 Agregado `LoginAttempts` con el límite de 5 y el bloqueo de 15 minutos. Verificar con tests: bloqueo al
+- [x] 2.2 Agregado `LoginAttempts` con el límite de 5 y el bloqueo de 15 minutos. Verificar con tests: bloqueo al
   quinto fallo, `retryAfter` redondeado hacia arriba, sin alargarlo durante el bloqueo, reinicio tras un acierto y
   serie nueva al vencer el bloqueo.
-- [ ] 2.3 `PasswordFingerprint` (SHA-256 en hexadecimal del hash). Verificar con tests: mismo hash, misma huella;
+- [x] 2.3 `PasswordFingerprint` (SHA-256 en hexadecimal del hash). Verificar con tests: mismo hash, misma huella;
   hashes distintos, huellas distintas; 64 caracteres hexadecimales.
-- [ ] 2.4 Añadir `INVALID_CREDENTIALS`, `LOGIN_LOCKED`, `UNAUTHENTICATED`, `SESSION_EXPIRED` y `ACCESS_DENIED` a
+- [x] 2.4 Añadir `INVALID_CREDENTIALS`, `LOGIN_LOCKED`, `UNAUTHENTICATED`, `SESSION_EXPIRED` y `ACCESS_DENIED` a
   `ErrorCode`. Verificar con `ErrorCodeTest` actualizado.
 
 ## 3. Casos de uso (`application`)

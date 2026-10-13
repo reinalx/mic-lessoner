@@ -5,7 +5,7 @@ import org.instancio.spi.InstancioServiceProvider
 
 class DomainInstancioServiceProvider : InstancioServiceProvider {
     private val generators: Map<Class<*>, Generator<*>> =
-        listOf<DomainGenerator<*>>().associateBy { it.targetClass() }
+        listOf<DomainGenerator<*>>(UsernameGenerator(), PasswordFingerprintGenerator()).associateBy { it.targetClass() }
 
     override fun getGeneratorProvider(): InstancioServiceProvider.GeneratorProvider =
         InstancioServiceProvider.GeneratorProvider { node, _ -> this.generators[node.targetClass] }
