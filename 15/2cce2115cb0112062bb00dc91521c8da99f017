@@ -1,0 +1,21 @@
+README.md
+  s_8f1856a197c775::t_085c7d3f518e4d 29-32,39-86
+openspec/changes/11-acceso-sesion/tasks.md
+  s_8f1856a197c775::t_d6f60c42efe4bb 89,92
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "152cce2115cb0112062bb00dc91521c8da99f017",
+  "prompts": {},
+  "sessions": {
+    "s_8f1856a197c775": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "79a80122-ade4-4757-98da-20ae102799b4",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
