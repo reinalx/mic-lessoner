@@ -17,14 +17,20 @@ jobs:
     if: github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
+    env:
+      # GITHUB_TOKEN cannot reach a user-owned project: a classic PAT with `repo` and `project` is needed.
+      PROJECT_TOKEN: ${{ secrets.PROJECT_TOKEN }}
     steps:
-      - uses: actions/github-script@v7
+      - if: env.PROJECT_TOKEN == ''
+        run: echo "::warning::Missing PROJECT_TOKEN secret, the board is not updated."
+
+      - if: env.PROJECT_TOKEN != ''
+        uses: actions/github-script@v7
         env:
           PROJECT_OWNER: reinalx
           PROJECT_NUMBER: '4'
         with:
-          # GITHUB_TOKEN cannot reach a user-owned project: a classic PAT with `repo` and `project` is needed.
-          github-token: ${{ secrets.PROJECT_TOKEN }}
+          github-token: ${{ env.PROJECT_TOKEN }}
           script: |
             const pr = context.payload.pull_request
             const status = pr.draft ? 'In progress' : 'In review'
