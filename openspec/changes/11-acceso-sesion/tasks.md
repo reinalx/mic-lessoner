@@ -23,15 +23,15 @@
 
 ## 3. Casos de uso (`application`)
 
-- [ ] 3.1 Puertos de salida `ports/output/auth` (`LoginAttemptsRepository`, `CredentialsVerifier`, `AuthSession`,
+- [x] 3.1 Puertos de salida `ports/output/auth` (`LoginAttemptsRepository`, `CredentialsVerifier`, `AuthSession`,
   `PasswordFingerprintRepository` y `SessionStore`) y `ports/output/owner/CurrentOwner`. Verificar que el módulo
   compila sin dependencias web.
-- [ ] 3.2 `LogInCommand`, `LogInUseCase` y `LogInHandler` según design.md §6 (`noRollbackFor`, `Clock`). Verificar con
+- [x] 3.2 `LogInCommand`, `LogInUseCase` y `LogInHandler` según design.md §6 (`noRollbackFor`, `Clock`). Verificar con
   tests MockK + Instancio: bloqueado sin llamar a `CredentialsVerifier`, fallo que guarda y lanza
   `INVALID_CREDENTIALS`, quinto fallo que lanza `LOGIN_LOCKED` con `retryAfterSeconds`, y acierto que reinicia y llama
   a `AuthSession.start` con el `OwnerId`.
-- [ ] 3.3 `LogOutCommand`, `LogOutUseCase` y `LogOutHandler`. Verificar con un test que delega en `AuthSession.end`.
-- [ ] 3.4 `ApplyPasswordRotationCommand`, `ApplyPasswordRotationUseCase` y `ApplyPasswordRotationHandler` (design.md
+- [x] 3.3 `LogOutCommand`, `LogOutUseCase` y `LogOutHandler`. Verificar con un test que delega en `AuthSession.end`.
+- [x] 3.4 `ApplyPasswordRotationCommand`, `ApplyPasswordRotationUseCase` y `ApplyPasswordRotationHandler` (design.md
   §3). Verificar con tests: sin huella guardada o con otra huella, cierra todas las sesiones y guarda la nueva; con la
   misma huella, no cierra nada ni guarda.
 
