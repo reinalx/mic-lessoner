@@ -29,8 +29,8 @@ entra y aprueba; Claude especifica e implementa lo que se le manda.
 | `Backlog` | Fuera del alcance actual (p. ej. la épica futura de diccionario). | El usuario. |
 | `To refinement` | Dentro del alcance, pero el usuario aún no la ha aprobado: falta especificarla o revisar su especificación. | Quien crea la issue, o el usuario al sacarla de `Backlog`. |
 | `Ready` | Lista para empezar: tiene su especificación y el usuario la ha aprobado. | Solo el usuario. |
-| `In progress` | En curso: tiene rama y PR en borrador. | Quien la empieza (Claude, cuando el usuario se lo manda), al crear la PR. |
-| `In review` | Terminada: la PR está lista y espera la revisión del usuario. Aprobada, la mergea él. | Quien la ha hecho, al pasar la PR a *ready for review*. |
+| `In progress` | En curso: tiene rama y PR en borrador. | Automático al abrir la PR en borrador (workflow *Project status*). |
+| `In review` | Terminada: la PR está lista y espera la revisión del usuario. Aprobada, la mergea él. | Automático al pasar la PR a *ready for review* (workflow *Project status*). |
 | `Done` | Issue cerrada, normalmente porque su PR ha llegado a `main`. | Automático: workflows *Item closed* y *Pull request merged* del Project. |
 
 #### De `To refinement` a `Ready`: especificación con OpenSpec
