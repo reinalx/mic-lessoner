@@ -1,0 +1,103 @@
+package com.proactivedevs.lessoner.apirest.errors
+
+import com.proactivedevs.lessoner.domain.exceptions.FunctionalException
+import jakarta.validation.ConstraintViolationException
+import org.slf4j.LoggerFactory
+import org.springframework.http.HttpHeaders
+import org.springframework.http.HttpStatus
+import org.springframework.http.HttpStatusCode
+import org.springframework.http.ProblemDetail
+import org.springframework.http.ResponseEntity
+import org.springframework.web.bind.MethodArgumentNotValidException
+import org.springframework.web.bind.annotation.ExceptionHandler
+import org.springframework.web.bind.annotation.RestControllerAdvice
+import org.springframework.web.context.request.WebRequest
+import org.springframework.web.method.annotation.HandlerMethodValidationException
+import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler
+
+@RestControllerAdvice
+class GlobalExceptionHandler : ResponseEntityExceptionHandler() {
+    @ExceptionHandler(FunctionalException::class)
+    fun handleFunctionalException(ex: FunctionalException): ProblemDetail =
+        problem(HttpStatusCode.valueOf(ex.status), ex.message.orEmpty(), ex.code).apply {
+            ex.details?.let { setProperty(DETAILS, it) }
+        }
+
+    @ExceptionHandler(ConstraintViolationException::class)
+    fun handleConstraintViolation(ex: ConstraintViolationException): ProblemDetail =
+        problem(HttpStatus.BAD_REQUEST, INVALID_REQUEST, VALIDATION_ERROR).apply {
+            setProperty(
+                ERRORS,
+                ex.constraintViolations.map { FieldError(it.propertyPath.last().name, it.message) },
+            )
+        }
+
+    @ExceptionHandler(Exception::class)
+    fun handleUnexpectedException(ex: Exception): ProblemDetail {
+        log.error(ex.message, ex)
+        return problem(HttpStatus.INTERNAL_SERVER_ERROR, UNEXPECTED_ERROR, INTERNAL_SERVER_ERROR)
+    }
+
+    override fun handleMethodArgumentNotValid(
+        ex: MethodArgumentNotValidException,
+        headers: HttpHeaders,
+        status: HttpStatusCode,
+        request: WebRequest,
+    ): ResponseEntity<Any>? {
+        val body =
+            problem(status, INVALID_REQUEST, VALIDATION_ERROR).apply {
+                setProperty(
+                    ERRORS,
+                    ex.bindingResult.fieldErrors.map { FieldError(it.field, it.defaultMessage ?: INVALID_VALUE) },
+                )
+            }
+        return handleExceptionInternal(ex, body, headers, status, request)
+    }
+
+    override fun handleHandlerMethodValidationException(
+        ex: HandlerMethodValidationException,
+        headers: HttpHeaders,
+        status: HttpStatusCode,
+        request: WebRequest,
+    ): ResponseEntity<Any>? {
+        val body =
+            problem(status, INVALID_REQUEST, VALIDATION_ERROR).apply {
+                setProperty(
+                    ERRORS,
+                    ex.parameterValidationResults.flatMap { result ->
+                        val field = result.methodParameter.parameterName.orEmpty()
+                        result.resolvableErrors.map { FieldError(field, it.defaultMessage ?: INVALID_VALUE) }
+                    },
+                )
+            }
+        return handleExceptionInternal(ex, body, headers, status, request)
+    }
+
+    private fun problem(
+        status: HttpStatusCode,
+        detail: String,
+        code: String,
+    ): ProblemDetail =
+        ProblemDetail.forStatusAndDetail(status, detail).apply {
+            setProperty(CODE, code)
+        }
+
+    data class FieldError(
+        val field: String,
+        val message: String,
+    )
+
+    companion object {
+        const val VALIDATION_ERROR = "VALIDATION_ERROR"
+        const val INTERNAL_SERVER_ERROR = "INTERNAL_SERVER_ERROR"
+
+        private const val CODE = "code"
+        private const val DETAILS = "details"
+        private const val ERRORS = "errors"
+        private const val INVALID_REQUEST = "The request is not valid"
+        private const val INVALID_VALUE = "is not valid"
+        private const val UNEXPECTED_ERROR = "An unexpected error occurred"
+
+        private val log = LoggerFactory.getLogger(GlobalExceptionHandler::class.java)
+    }
+}

@@ -1,5 +1,7 @@
 # mic-lessoner
 
+[![CI](https://github.com/reinalx/mic-lessoner/actions/workflows/ci.yml/badge.svg)](https://github.com/reinalx/mic-lessoner/actions/workflows/ci.yml)
+
 Backend de **Lessoner**, una app personal para aprender inglés a partir de los errores: registrar lo que se dijo
 mal, la forma correcta, la explicación y etiquetas, agruparlo en sesiones de clase y ver métricas de evolución.
 

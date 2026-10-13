@@ -12,10 +12,20 @@ en `reinalx/spa-lessoner`.
 - **Nunca mergees una PR ni escribas en `main`.** Ni `gh pr merge`, ni merges por la API, ni `git merge`, ni
   `git push` a `main`. Las PR las aprueba y mergea un humano. El hook `.claude/hooks/guard-trunk.py` lo
   bloquea; no intentes esquivarlo.
+- **Tablero** (ver «Estados del Project» en CONTRIBUTING): solo empiezas issues en `Ready` o las que el usuario
+  te mande explícitamente. Mueves la tarjeta a `In progress` al crear la PR y a `In review` al terminar. Nunca la
+  mueves a `Ready` (la aprueba el usuario) ni a `Done` (es automático al cerrarse la issue).
+- **Al especificar una issue** (cuando te lo piden): `/opsx:propose`, resumen de *proposal*, *design* y *tasks*
+  como comentario en la issue, y para. Sin rama, sin PR y sin mover la tarjeta.
 - **Al empezar cualquier issue**, antes de escribir código:
-  1. Rama `<tipo>/<nº>-<slug>` desde `main` actualizada (o desde la rama de la dependencia, ver CONTRIBUTING).
-  2. Commit vacío `chore: start #<nº>`, push y PR draft `#<nº> <Título corto>` con `Closes #<nº>`.
+  1. Rama `<tipo>/<nº>-<slug>` desde `main` actualizada o, si va apilada, desde la rama anterior del stack.
+  2. Commit vacío `chore: start #<nº>`, push y PR draft `#<nº> <Título corto>` con `Closes #<nº>`, contra
+     `main` o contra la rama anterior (`--base <rama-anterior>`).
   3. Issue a `In progress` en el Project.
+  4. Si tiene un change de OpenSpec aprobado, sus ficheros son el primer commit; después, `/opsx:apply`.
+- **PRs apiladas**, como describe CONTRIBUTING: no esperas a que se mergee una PR para seguir; lo que depende
+  de ella va encima, y las subtareas se agrupan en PRs con sentido (ni una por método ni una que lo haga todo).
+  Tras mergearse la de abajo, las de encima se rebasan con `--onto`, nunca con `git merge`.
 - **Al terminar**: `./mvnw verify` en verde, checklist de la issue actualizado, `gh pr ready` e issue a
   `In review`. Después, para.
 - Commits con Conventional Commits y el trailer `Co-Authored-By` de Claude.
@@ -32,10 +42,10 @@ Maven multi-módulo, hexagonal con DDD. Las dependencias apuntan siempre hacia e
 | Módulo | Contenido |
 |---|---|
 | `domain` | Entidades, value objects, factorías, eventos y `exceptions` (`ErrorCode`, `FunctionalException`). Sin Spring. |
-| `application` | Casos de uso CQRS: `ports/input/commands/<caso>` y `ports/input/queries/<caso>` (Command o Query + `UseCase` + `Handler`), puertos de salida en `ports/output/<agregado>`, `readmodels` y `GlobalExceptionHandler`. |
+| `application` | Casos de uso CQRS: `ports/input/commands/<caso>` y `ports/input/queries/<caso>` (Command o Query + `UseCase` + `Handler`), puertos de salida en `ports/output/<agregado>` y `readmodels`. Sin dependencias web. |
 | `infrastructure/lessoner-postgresql` | Adaptadores de los puertos de salida: entidades `*Db`, mappers MapStruct, repositorios Spring Data y QueryDSL para búsquedas. |
-| `api-rest` | Controladores que implementan las interfaces generadas desde `apis/openapi/<recurso>/`, con sus mappers REST. |
-| `apis` | Especificaciones OpenAPI (API-first). |
+| `api-rest` | Controladores que implementan las interfaces generadas desde `apis/openapi/lessoner/` (paquete `apigenerator`), sus mappers REST y `errors/GlobalExceptionHandler` (Problem Details). |
+| `apis` | Contrato OpenAPI (API-first). Ver «Contrato de API» en CONTRIBUTING. |
 | `boot` | `MainApplication`, seguridad, configuración y tests de integración (`*IT`, Testcontainers). |
 | `ktlint-rules` | Reglas propias de ktlint (p. ej. acceder a las dependencias inyectadas con `this.`). |
 
