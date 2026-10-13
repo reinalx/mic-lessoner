@@ -7,9 +7,6 @@ import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.jdbc.core.JdbcTemplate
 
-/**
- * The schema is owned by Flyway: it is created on start-up and every migration is applied.
- */
 @IntegrationTest
 class DatabaseMigrationIT {
     @Autowired
