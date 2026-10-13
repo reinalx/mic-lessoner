@@ -13,7 +13,8 @@ en `reinalx/spa-lessoner`.
   `git push` a `main`. Las PR las aprueba y mergea un humano. El hook `.claude/hooks/guard-trunk.py` lo
   bloquea; no intentes esquivarlo.
 - **Tablero** (ver «Estados del Project» en CONTRIBUTING): solo empiezas issues en `Ready` o las que el usuario
-  te mande explícitamente. Mueves la tarjeta a `In progress` al crear la PR y a `In review` al terminar. Nunca la
+  te mande explícitamente. La tarjeta pasa sola a `In progress` al abrir la PR en borrador y a `In review` al
+  marcarla *ready*: el workflow *Project status* lee los `Closes #N` del cuerpo, así que nunca falten. Nunca la
   mueves a `Ready` (la aprueba el usuario) ni a `Done` (es automático al cerrarse la issue).
 - **Al especificar una issue** (cuando te lo piden): `/opsx:propose`, resumen de *proposal*, *design* y *tasks*
   como comentario en la issue, y para. Sin rama, sin PR y sin mover la tarjeta.
