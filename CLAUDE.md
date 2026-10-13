@@ -20,6 +20,9 @@ en `reinalx/spa-lessoner`.
   `In review`. Después, para.
 - Commits con Conventional Commits y el trailer `Co-Authored-By` de Claude.
 - Código, identificadores y commits en inglés; issues, documentación y specs de OpenSpec en español.
+- **Clean code: cuantos menos comentarios, mejor.** El código se explica con buenos nombres y funciones
+  pequeñas. Solo se comenta el *porqué* que el código no puede expresar (una decisión no obvia, una limitación
+  externa), nunca el *qué*. Nada de KDoc o JSDoc que repita la firma ni de código comentado.
 - Las historias de usuario son solo funcionales: el detalle técnico va en las subtareas, nunca en la historia.
 
 ## OpenSpec
