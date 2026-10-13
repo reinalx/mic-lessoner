@@ -19,7 +19,7 @@ import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
 
-@WebMvcTest(controllers = [ErrorsTestController::class, UnvalidatedTestController::class])
+@WebMvcTest(controllers = [ErrorsTestController::class, NotValidatedTestController::class])
 class GlobalExceptionHandlerTest {
     @Autowired
     private lateinit var mockMvc: MockMvc
@@ -119,9 +119,8 @@ class ErrorsTestController {
     )
 }
 
-/** Without `@Validated`, Spring MVC validates the parameters itself (HandlerMethodValidationException). */
 @RestController
-class UnvalidatedTestController {
+class NotValidatedTestController {
     @GetMapping("/test/method-validation")
     fun params(
         @RequestParam @Min(1) size: Int,

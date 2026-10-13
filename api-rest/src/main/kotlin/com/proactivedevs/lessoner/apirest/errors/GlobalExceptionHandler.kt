@@ -15,12 +15,6 @@ import org.springframework.web.context.request.WebRequest
 import org.springframework.web.method.annotation.HandlerMethodValidationException
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler
 
-/**
- * Turns every error into Problem Details (RFC 9457), as the `Problem` schema of the API contract describes:
- * functional errors keep their domain [com.proactivedevs.lessoner.domain.exceptions.ErrorCode], validation
- * errors list the offending fields and anything unexpected becomes a 500 without internal details.
- * Spring MVC's own exceptions (unreadable body, unsupported method…) are handled by the parent class.
- */
 @RestControllerAdvice
 class GlobalExceptionHandler : ResponseEntityExceptionHandler() {
     @ExceptionHandler(FunctionalException::class)

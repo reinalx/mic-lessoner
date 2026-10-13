@@ -13,8 +13,6 @@ servers:
 
 tags: []
 
-# Each resource lives in v1/services/<resource>/ (one file per path) and v1/components/<resource>/.
-# Add its paths here and its tag above.
 paths: {}
 
 components:
