@@ -86,9 +86,9 @@
 
 ## 8. Documentación y cierre
 
-- [ ] 8.1 README: variables `LESSONER_AUTH_*` y `LESSONER_SECURE_COOKIES`, cómo generar el hash bcrypt y el UUID,
+- [x] 8.1 README: variables `LESSONER_AUTH_*` y `LESSONER_SECURE_COOKIES`, cómo generar el hash bcrypt y el UUID,
   cómo escapar `$` y cómo rotar la contraseña (cambiar el hash y reiniciar cierra todas las sesiones). Verificar
   arrancando en local con esas instrucciones, haciendo login con `curl` y rotando el hash.
-- [ ] 8.2 `./mvnw verify` en verde (Spotless, ktlint y JaCoCo) y checklist de definición de hecho de
+- [x] 8.2 `./mvnw verify` en verde (Spotless, ktlint y JaCoCo) y checklist de definición de hecho de
   reinalx/mic-lessoner#11 actualizado. «Los datos se filtran siempre por el propietario autenticado» queda cubierto
   por `CurrentOwner`, porque aún no hay agregados con datos.
