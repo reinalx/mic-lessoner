@@ -1,0 +1,29 @@
+.claude/agents/lessoner-worker.md
+  s_40d2df4b74b719::t_3868bd25cecb05 21
+.claude/skills/arrancar-ready/SKILL.md
+  s_40d2df4b74b719::t_c446f3e294b457 34
+CLAUDE.md
+  s_40d2df4b74b719::t_8787843107f3ce 70-78
+CONTRIBUTING.md
+  s_40d2df4b74b719::t_395fcc5c397ffb 38-47
+.claude/agents/lessoner-spec-writer.md
+  s_40d2df4b74b719::t_09ec8bd3d6c8f0 1-57
+.claude/skills/especificar-epica/SKILL.md
+  s_40d2df4b74b719::t_58e20654578ac6 1-50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7cce721fc7172756bfd460a6481b378a0d626d27",
+  "prompts": {},
+  "sessions": {
+    "s_40d2df4b74b719": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e4abc76a-2152-4a2e-a4f3-a23fc2f67e4a",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
