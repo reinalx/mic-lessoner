@@ -1,0 +1,29 @@
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/auth/AuthController.kt
+  s_8f1856a197c775::t_a734f4c89af36d 1-28
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/auth/AuthRestMapper.kt
+  s_8f1856a197c775::t_6079c3b440de57 1-10
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/errors/GlobalExceptionHandler.kt
+  s_8f1856a197c775::t_a717e79c4e8291 3,12,59-74,117
+api-rest/src/test/kotlin/com/proactivedevs/lessoner/apirest/auth/AuthControllerTest.kt
+  s_8f1856a197c775::t_43a0ee5250eba2 1-153
+api-rest/src/test/kotlin/com/proactivedevs/lessoner/apirest/errors/GlobalExceptionHandlerTest.kt
+  s_8f1856a197c775::t_5893de9f8cc832 55-68
+openspec/changes/11-acceso-sesion/tasks.md
+  s_8f1856a197c775::t_83f6ed876193a7 40,43,46,52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2ec2c111b55dd40228153f5e0e00ab3b3c3ccd94",
+  "prompts": {},
+  "sessions": {
+    "s_8f1856a197c775": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "79a80122-ade4-4757-98da-20ae102799b4",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
