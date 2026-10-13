@@ -1,16 +1,5 @@
 #!/usr/bin/env python3
-"""PreToolUse hook: impide que Claude mergee PRs o escriba directamente en `main`.
-
-Trunk-based development: todo cambio llega a `main` mediante una PR que aprueba y
-mergea un humano. Este hook bloquea (exit 2) los comandos Bash que lo saltarían:
-
-- `gh pr merge` y llamadas a la API de merge (`gh api .../merge`, `.../merges`).
-- `git merge` (para actualizar una rama se usa `git rebase origin/main`).
-- `git push` cuyo destino es `main`, o un `git push` sin refspec estando en `main`.
-
-Reconoce los ejecutables por su nombre base (`/usr/bin/git` cuenta como `git`) y analiza también los comandos
-envueltos en `bash -c`, `sh -c` o `zsh -c`.
-"""
+"""PreToolUse hook: only a human merges into `main`, so Claude cannot merge PRs or push to it."""
 import json
 import os
 import re
@@ -20,6 +9,9 @@ import sys
 
 TRUNK = "main"
 SHELLS = ("bash", "sh", "zsh")
+COMMAND_PREFIXES = ("sudo", "env", "command", "exec", "nohup", "time")
+SUBSTITUTIONS = re.compile(r"\$\(([^()]*)\)|`([^`]*)`")
+GIT_OPTIONS_WITH_VALUE = ("-C", "-c")
 
 
 def block(reason: str) -> None:
@@ -30,7 +22,7 @@ def block(reason: str) -> None:
 
 def current_branch() -> str:
     try:
-        return subprocess.run(["git", "rev-parse", "--abbrev-ref", "HEAD"],
+        return subprocess.run(["git", "branch", "--show-current"],
                               capture_output=True, text=True, check=True).stdout.strip()
     except (OSError, subprocess.CalledProcessError):
         return ""
@@ -42,46 +34,56 @@ def targets_trunk(refspec: str) -> bool:
 
 
 def check_push(args: list[str]) -> None:
-    positional = [a for a in args if not a.startswith("-")]
     if "--all" in args or "--mirror" in args:
         block("`git push --all/--mirror` también empuja `main`")
-    refspecs = positional[1:]  # el primero es el remoto
-    if any(targets_trunk(r) for r in refspecs):
+    _remote, *refspecs = [arg for arg in args if not arg.startswith("-")] or [""]
+    if any(targets_trunk(refspec) for refspec in refspecs):
         block("`git push` hacia `main`")
     if not refspecs and current_branch() == TRUNK:
         block("`git push` estando en `main`")
 
 
-def check_segment(tokens: list[str]) -> None:
-    if not tokens:
-        return
-    command, args = os.path.basename(tokens[0]), tokens[1:]
-    if command in SHELLS and "-c" in args[:-1]:
-        check_command(args[args.index("-c") + 1])
-    elif command == "git":
-        while args and args[0].startswith("-"):  # opciones globales: git -C dir, git -c k=v
-            args = args[2:] if args[0] in ("-C", "-c") else args[1:]
-        if args and args[0] == "merge":
-            block("`git merge` (usa `git rebase origin/main` para actualizar la rama)")
-        if args and args[0] == "push":
-            check_push(args[1:])
-    elif command == "gh" and args[:2] == ["pr", "merge"]:
+def without_git_global_options(args: list[str]) -> list[str]:
+    while args and args[0].startswith("-"):
+        args = args[2:] if args[0] in GIT_OPTIONS_WITH_VALUE else args[1:]
+    return args
+
+
+def check_git(args: list[str]) -> None:
+    subcommand, *rest = without_git_global_options(args) or [""]
+    if subcommand == "merge":
+        block("`git merge` (usa `git rebase origin/main` para actualizar la rama)")
+    if subcommand == "push":
+        check_push(rest)
+
+
+def check_gh(args: list[str]) -> None:
+    if args[:2] == ["pr", "merge"]:
         block("`gh pr merge`")
-    elif command == "gh" and args[:1] == ["api"] and any(re.search(r"/merges?\b", a) for a in args):
+    if args[:1] == ["api"] and any(re.search(r"/merges?\b", arg) for arg in args):
         block("merge mediante la API de GitHub")
 
 
-PREFIXES = ("sudo", "env", "command", "exec", "nohup", "time")
-SUBSTITUTIONS = re.compile(r"\$\(([^()]*)\)|`([^`]*)`")
+def check_segment(tokens: list[str]) -> None:
+    while tokens and ("=" in tokens[0] or os.path.basename(tokens[0]) in COMMAND_PREFIXES):
+        tokens = tokens[1:]
+    if not tokens:
+        return
+    program, args = os.path.basename(tokens[0]), tokens[1:]
+    if program in SHELLS and "-c" in args[:-1]:
+        check_command(args[args.index("-c") + 1])
+    elif program == "git":
+        check_git(args)
+    elif program == "gh":
+        check_gh(args)
 
 
-def tokenize(command: str) -> list[str]:
-    """Shell-like tokens: quotes are respected and operators (`&&`, `;`, `|`…) are tokens of their own."""
+def shell_tokens(command: str) -> list[str]:
     lexer = shlex.shlex(command, posix=True, punctuation_chars=True)
     lexer.whitespace_split = True
     try:
         return list(lexer)
-    except ValueError:  # unbalanced quotes: fall back to a rough split without quote characters
+    except ValueError:  # unbalanced quotes
         return [token.strip("\"'") for token in re.split(r"\s+|(&&|\|\||;|\|)", command) if token]
 
 
@@ -93,14 +95,12 @@ def check_command(command: str) -> None:
     for substitution in SUBSTITUTIONS.finditer(command):
         check_command(substitution.group(1) or substitution.group(2) or "")
     segment: list[str] = []
-    for token in [*tokenize(command), ";"]:
-        if not is_operator(token):
+    for token in [*shell_tokens(command), ";"]:
+        if is_operator(token):
+            check_segment(segment)
+            segment = []
+        else:
             segment.append(token)
-            continue
-        while segment and ("=" in segment[0] or os.path.basename(segment[0]) in PREFIXES):
-            segment = segment[1:]
-        check_segment(segment)
-        segment = []
 
 
 def main() -> None:
