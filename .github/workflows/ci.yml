@@ -26,7 +26,6 @@ jobs:
           java-version: '21'
           cache: maven
 
-      # Unit and integration tests (Testcontainers uses the runner's Docker), Spotless/ktlint and JaCoCo.
       - name: Verify
         run: ./mvnw -B -ntp verify
 
