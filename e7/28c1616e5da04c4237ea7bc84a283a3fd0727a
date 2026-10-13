@@ -1,0 +1,55 @@
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/login/LogInCommand.kt
+  s_8f1856a197c775::t_2c50e36070db93 1-8
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/login/LogInHandler.kt
+  s_8f1856a197c775::t_95ce8bbe9b97cb 1-63
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/login/LogInUseCase.kt
+  s_8f1856a197c775::t_7fe82b72ff84de 1-5
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/logout/LogOutCommand.kt
+  s_8f1856a197c775::t_0c07d0197d60c9 1-3
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/logout/LogOutHandler.kt
+  s_8f1856a197c775::t_1afcfb0841d2a5 1-13
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/logout/LogOutUseCase.kt
+  s_8f1856a197c775::t_89831b1378bb80 1-5
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/passwordrotation/ApplyPasswordRotationCommand.kt
+  s_8f1856a197c775::t_f809061bcf58a5 1-9
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/passwordrotation/ApplyPasswordRotationHandler.kt
+  s_8f1856a197c775::t_e6ed9bf0e09252 1-27
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/passwordrotation/ApplyPasswordRotationUseCase.kt
+  s_8f1856a197c775::t_90905b58a515a7 1-5
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/output/auth/AuthSession.kt
+  s_8f1856a197c775::t_4576feceb76c54 1-9
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/output/auth/CredentialsVerifier.kt
+  s_8f1856a197c775::t_8250e7824bc3df 1-11
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/output/auth/LoginAttemptsRepository.kt
+  s_8f1856a197c775::t_2a8ecfd554bc46 1-10
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/output/auth/PasswordFingerprintRepository.kt
+  s_8f1856a197c775::t_07c895c45a0989 1-13
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/output/auth/SessionStore.kt
+  s_8f1856a197c775::t_ef75707959ffaa 1-5
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/output/owner/CurrentOwner.kt
+  s_8f1856a197c775::t_05d453d23f218f 1-7
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/login/LogInHandlerTest.kt
+  s_8f1856a197c775::t_badc1157256ce1 1-152
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/logout/LogOutHandlerTest.kt
+  s_8f1856a197c775::t_0d2f442f91cccf 1-26
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/passwordrotation/ApplyPasswordRotationHandlerTest.kt
+  s_8f1856a197c775::t_1416292d4afff6 1-78
+openspec/changes/11-acceso-sesion/tasks.md
+  s_8f1856a197c775::t_b39ccb30c45acb 26,29,33-34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e728c1616e5da04c4237ea7bc84a283a3fd0727a",
+  "prompts": {},
+  "sessions": {
+    "s_8f1856a197c775": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "79a80122-ade4-4757-98da-20ae102799b4",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
