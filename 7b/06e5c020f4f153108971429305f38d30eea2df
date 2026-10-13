@@ -1,0 +1,19 @@
+boot/src/test/kotlin/com/proactivedevs/lessoner/config/IntegrationTest.kt
+  s_40d2df4b74b719::t_c222a60b0bd3c0 6
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "7b06e5c020f4f153108971429305f38d30eea2df",
+  "prompts": {},
+  "sessions": {
+    "s_40d2df4b74b719": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "e4abc76a-2152-4a2e-a4f3-a23fc2f67e4a",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
