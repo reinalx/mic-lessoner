@@ -1,5 +1,6 @@
 package com.proactivedevs.lessoner.apirest.errors
 
+import com.fasterxml.jackson.module.kotlin.MissingKotlinParameterException
 import com.proactivedevs.lessoner.domain.exceptions.FunctionalException
 import jakarta.validation.ConstraintViolationException
 import org.slf4j.LoggerFactory
@@ -8,6 +9,7 @@ import org.springframework.http.HttpStatus
 import org.springframework.http.HttpStatusCode
 import org.springframework.http.ProblemDetail
 import org.springframework.http.ResponseEntity
+import org.springframework.http.converter.HttpMessageNotReadableException
 import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.RestControllerAdvice
@@ -54,6 +56,22 @@ class GlobalExceptionHandler : ResponseEntityExceptionHandler() {
         return handleExceptionInternal(ex, body, headers, status, request)
     }
 
+    override fun handleHttpMessageNotReadable(
+        ex: HttpMessageNotReadableException,
+        headers: HttpHeaders,
+        status: HttpStatusCode,
+        request: WebRequest,
+    ): ResponseEntity<Any>? {
+        val missing =
+            ex.cause as? MissingKotlinParameterException
+                ?: return super.handleHttpMessageNotReadable(ex, headers, status, request)
+        val body =
+            problem(status, INVALID_REQUEST, VALIDATION_ERROR).apply {
+                setProperty(ERRORS, listOf(FieldError(missing.parameter.name.orEmpty(), IS_REQUIRED)))
+            }
+        return handleExceptionInternal(ex, body, headers, status, request)
+    }
+
     override fun handleHandlerMethodValidationException(
         ex: HandlerMethodValidationException,
         headers: HttpHeaders,
@@ -96,6 +114,7 @@ class GlobalExceptionHandler : ResponseEntityExceptionHandler() {
         private const val ERRORS = "errors"
         private const val INVALID_REQUEST = "The request is not valid"
         private const val INVALID_VALUE = "is not valid"
+        private const val IS_REQUIRED = "is required"
         private const val UNEXPECTED_ERROR = "An unexpected error occurred"
 
         private val log = LoggerFactory.getLogger(GlobalExceptionHandler::class.java)

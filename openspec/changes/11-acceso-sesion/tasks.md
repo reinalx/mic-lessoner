@@ -37,19 +37,19 @@
 
 ## 4. Persistencia (`infrastructure/lessoner-postgresql`)
 
-- [ ] 4.1 Migraciones `V<AAAAMMDDHHmm>__create_login_attempt.sql`, `V<AAAAMMDDHHmm>__create_password_fingerprint.sql`
+- [x] 4.1 Migraciones `V<AAAAMMDDHHmm>__create_login_attempt.sql`, `V<AAAAMMDDHHmm>__create_password_fingerprint.sql`
   y `V<AAAAMMDDHHmm>__create_spring_session.sql` (la última copia `schema-postgresql.sql` de Spring Session). Verificar
   con `DatabaseMigrationIT` (sin migraciones pendientes) y con Hibernate en `validate`.
-- [ ] 4.2 `LoginAttemptsDb`, mapper MapStruct, repositorio Spring Data y adaptador de `LoginAttemptsRepository`, con
+- [x] 4.2 `LoginAttemptsDb`, mapper MapStruct, repositorio Spring Data y adaptador de `LoginAttemptsRepository`, con
   `lockFor` (`INSERT … ON CONFLICT DO NOTHING` + `PESSIMISTIC_WRITE`). Verificar con un test de Testcontainers que
   crea la fila la primera vez y guarda contador y bloqueo.
-- [ ] 4.3 `PasswordFingerprintDb`, mapper MapStruct, repositorio Spring Data y adaptador de
+- [x] 4.3 `PasswordFingerprintDb`, mapper MapStruct, repositorio Spring Data y adaptador de
   `PasswordFingerprintRepository`. Verificar con un test de Testcontainers que guarda, lee y reemplaza la huella de un
   propietario.
 
 ## 5. API REST (`api-rest`)
 
-- [ ] 5.1 `AuthController` implementa `AuthApi`: `logIn` y `logOut` sobre sus casos de uso, con el mapper REST de
+- [x] 5.1 `AuthController` implementa `AuthApi`: `logIn` y `logOut` sobre sus casos de uso, con el mapper REST de
   `LoginRequest`, y `checkSession` que responde `204` (design.md §5). Verificar con tests de controlador: `204` en las
   tres, `400` por validación y que `LOGIN_LOCKED` sale como `429` con `details.retryAfterSeconds`.
 
