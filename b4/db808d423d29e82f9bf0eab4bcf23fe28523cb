@@ -1,0 +1,29 @@
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/adapters/ClassSessionPostgresqlAdapter.kt
+  s_48eaf81900e522::t_a8eef781ad0159 1-37
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/entities/ClassSessionDb.kt
+  s_48eaf81900e522::t_25149b0185f806 1-19
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/mappers/ClassSessionMapper.kt
+  s_48eaf81900e522::t_0bf7abcf89dd4a 1-12
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/mappers/ValueObjectMapper.kt
+  s_48eaf81900e522::t_49fa4a8b16eacb 5-7,25-36
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/repositories/ClassSessionJpaRepository.kt
+  s_48eaf81900e522::t_fcb502268662b3 1-14
+infrastructure/lessoner-postgresql/src/main/resources/db/migration/V202610141000__create_class_session.sql
+  s_48eaf81900e522::t_c3c10fdfd206e0 1-11
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b4db808d423d29e82f9bf0eab4bcf23fe28523cb",
+  "prompts": {},
+  "sessions": {
+    "s_48eaf81900e522": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bcae4059-4b5a-449d-a562-5afe16afaf73",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
