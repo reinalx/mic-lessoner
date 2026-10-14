@@ -2,6 +2,9 @@ package com.proactivedevs.lessoner.infrastructure.postgresql.mappers
 
 import com.proactivedevs.lessoner.domain.auth.PasswordFingerprint
 import com.proactivedevs.lessoner.domain.auth.Username
+import com.proactivedevs.lessoner.domain.classsession.ClassSessionId
+import com.proactivedevs.lessoner.domain.classsession.ClassSessionNote
+import com.proactivedevs.lessoner.domain.classsession.ClassSessionTitle
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import org.springframework.stereotype.Component
 import java.util.UUID
@@ -19,4 +22,16 @@ class ValueObjectMapper {
     fun toPasswordFingerprint(value: String): PasswordFingerprint = PasswordFingerprint.restore(value)
 
     fun toValue(fingerprint: PasswordFingerprint): String = fingerprint.value
+
+    fun toClassSessionId(value: UUID): ClassSessionId = ClassSessionId(value)
+
+    fun toValue(id: ClassSessionId): UUID = id.value
+
+    fun toClassSessionTitle(value: String): ClassSessionTitle = ClassSessionTitle.of(value)
+
+    fun toValue(title: ClassSessionTitle): String = title.value
+
+    fun toClassSessionNote(value: String): ClassSessionNote = ClassSessionNote.of(value)
+
+    fun toValue(note: ClassSessionNote): String = note.value
 }
