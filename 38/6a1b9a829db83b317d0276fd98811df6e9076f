@@ -1,0 +1,53 @@
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/entry/Entry.kt
+  s_48eaf81900e522::t_8af452ff3ed486 5,15,20,23-35,52,66,76,89,93-94
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/entry/EntryEdit.kt
+  s_48eaf81900e522::t_37c751b2cffc68 3-4,9
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/exceptions/ErrorCode.kt
+  s_48eaf81900e522::t_924cdc15f9c697 9
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/tag/InitialTagCatalog.kt
+  s_48eaf81900e522::t_a9b74adef25f48 1-27
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/tag/Tag.kt
+  s_48eaf81900e522::t_5940946fbf7e6a 1-43
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/tag/TagColor.kt
+  s_48eaf81900e522::t_3077f5ee880497 1-16
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/tag/TagId.kt
+  s_48eaf81900e522::t_1fa62a3d291113 1-11
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/tag/TagName.kt
+  s_48eaf81900e522::t_68db870ee1bc42 1-18
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/tag/TagRanking.kt
+  s_48eaf81900e522::t_a7402ba0f281cc 1-8
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/tag/TagUsage.kt
+  s_48eaf81900e522::t_9cc30606e71917 1-6
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/entry/EntryTest.kt
+  s_48eaf81900e522::t_1c92ffb93f3c88 3,5,15-17,21-22,45-54,72-91,172-210
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/exceptions/ErrorCodeTest.kt
+  s_48eaf81900e522::t_147abc8c7de2a8 40-45
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/tag/InitialTagCatalogTest.kt
+  s_48eaf81900e522::t_705456b3fc5b99 1-68
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/tag/TagNameTest.kt
+  s_48eaf81900e522::t_263a2c0c77574d 1-28
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/tag/TagRankingTest.kt
+  s_48eaf81900e522::t_3cf850315ae3a3 1-48
+domain/src/test/kotlin/com/proactivedevs/lessoner/generator/DomainInstancioServiceProvider.kt
+  s_48eaf81900e522::t_1b9e2d5f16ffed 14
+domain/src/test/kotlin/com/proactivedevs/lessoner/generator/TagNameGenerator.kt
+  s_48eaf81900e522::t_1f319aa21f313a 1-11
+openspec/changes/47-catalogo-etiquetas/tasks.md
+  s_48eaf81900e522::t_019ca2de03e400 14,18,21,25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "386a1b9a829db83b317d0276fd98811df6e9076f",
+  "prompts": {},
+  "sessions": {
+    "s_48eaf81900e522": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bcae4059-4b5a-449d-a562-5afe16afaf73",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
