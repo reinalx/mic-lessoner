@@ -72,6 +72,13 @@ class EntryRepositoryIT {
         ClassSession(ClassSessionId.new(), owner, null, null, Instant.parse("2026-10-14T09:00:00Z"))
             .also { this.transactionTemplate.executeWithoutResult { _ -> this.classSessionRepository.save(it) } }
 
+    private fun newFinishedSession(): ClassSession =
+        newSession().also {
+            this.transactionTemplate.executeWithoutResult { _ ->
+                this.classSessionRepository.save(it.finish(it.startedAt.plusSeconds(3600)))
+            }
+        }
+
     private fun insert(
         entry: Entry,
         key: IdempotencyKey = this.key,
@@ -338,9 +345,9 @@ class EntryRepositoryIT {
     @Test
     fun givenEntriesOfSeveralSessions_whenFindByClassSessions_thenOnlyThoseOfTheGivenOnesWithTheirTags() {
         // Given
-        val first = newSession()
-        val second = newSession()
-        val other = newSession()
+        val first = newFinishedSession()
+        val second = newFinishedSession()
+        val other = newFinishedSession()
         val grammar = newTag("Grammar")
         val vocabulary = newTag("Vocabulary")
         val withTags =
