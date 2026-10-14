@@ -18,9 +18,9 @@
 
 ## 3. Caso de uso (`application`)
 
-- [ ] 3.1 `findForUpdate(ownerId, id)` y `update(entry)` en `ports/output/entry/EntryRepository`. Verificar que el
+- [x] 3.1 `findForUpdate(ownerId, id)` y `update(entry)` en `ports/output/entry/EntryRepository`. Verificar que el
   módulo compila sin dependencias web.
-- [ ] 3.2 `EditEntryCommand`, `EditEntryUseCase` y `EditEntryHandler` (transaccional, con `CurrentOwner` y `Clock`)
+- [x] 3.2 `EditEntryCommand`, `EditEntryUseCase` y `EditEntryHandler` (transaccional, con `CurrentOwner` y `Clock`)
   según design.md §3. Verificar con tests MockK + Instancio: entrada no encontrada → `ENTRY_NOT_FOUND` sin `update`;
   `explanation` `null` → `Keep` y en blanco → `Replace(null)`; sin cambios → sin `update`; con cambios → `update` con
   la fecha del reloj y la entrada devuelta; sin sesión, el `UNAUTHENTICATED` de `CurrentOwner` se propaga sin tocar el
