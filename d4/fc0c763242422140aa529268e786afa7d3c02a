@@ -1,0 +1,31 @@
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/classsessions/ClassSessionRestMapper.kt
+  s_48eaf81900e522::t_4b0566ae12caed 4-6,14-15,17,39-53
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/classsessions/ClassSessionValueMapper.kt
+  s_48eaf81900e522::t_749509c6d93ea4 9,23-24
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/classsessions/ClassSessionsController.kt
+  s_48eaf81900e522::t_53da8d5219fc7c 6,10,21-22,26-28,39,66-74,90-100
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/errors/GlobalExceptionHandler.kt
+  s_48eaf81900e522::t_069c34aa436d53 16,21,45-50,120-126,142
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/errors/InvalidRequestParameterException.kt
+  s_48eaf81900e522::t_faa410cef5eb92 1-5
+api-rest/src/test/kotlin/com/proactivedevs/lessoner/apirest/classsessions/ClassSessionsControllerTest.kt
+  s_48eaf81900e522::t_fe0ead9003b9c2 17-18,20-21,23-24,28,47-49,61-62,96-98,119,478-563,583-585
+api-rest/src/test/kotlin/com/proactivedevs/lessoner/apirest/errors/GlobalExceptionHandlerTest.kt
+  s_48eaf81900e522::t_c715a72d2e5808 89-118,158-160
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "d4fc0c763242422140aa529268e786afa7d3c02a",
+  "prompts": {},
+  "sessions": {
+    "s_48eaf81900e522": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bcae4059-4b5a-449d-a562-5afe16afaf73",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
