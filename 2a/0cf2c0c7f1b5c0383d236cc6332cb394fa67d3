@@ -1,0 +1,31 @@
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listclasssessions/ListClassSessionsHandler.kt
+  s_48eaf81900e522::t_cd86f4fae67a55 1-62
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listclasssessions/ListClassSessionsQuery.kt
+  s_48eaf81900e522::t_f3eaa8dde4a9bd 1-9
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listclasssessions/ListClassSessionsUseCase.kt
+  s_48eaf81900e522::t_dca08edb5e4ca2 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/output/classsession/ClassSessionRepository.kt
+  s_48eaf81900e522::t_9991f3a20c8a87 3,7,19-30
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/output/entry/EntryRepository.kt
+  s_48eaf81900e522::t_3271f899322bac 27-31
+application/src/main/kotlin/com/proactivedevs/lessoner/application/readmodels/classsession/ClassSessionList.kt
+  s_48eaf81900e522::t_acf45265f9acf0 1-15
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listclasssessions/ListClassSessionsHandlerTest.kt
+  s_48eaf81900e522::t_102ff854ca7299 1-150
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "2a0cf2c0c7f1b5c0383d236cc6332cb394fa67d3",
+  "prompts": {},
+  "sessions": {
+    "s_48eaf81900e522": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bcae4059-4b5a-449d-a562-5afe16afaf73",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
