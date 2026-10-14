@@ -1,0 +1,41 @@
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/classsession/ClassSession.kt
+  s_48eaf81900e522::t_a3e497fcada10f 1-54
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/classsession/ClassSessionId.kt
+  s_48eaf81900e522::t_de4b97a228b4c0 1-11
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/classsession/ClassSessionNote.kt
+  s_48eaf81900e522::t_ecfe9c521d4f4a 1-17
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/classsession/ClassSessionTitle.kt
+  s_48eaf81900e522::t_840353e26998c2 1-21
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/exceptions/ErrorCode.kt
+  s_48eaf81900e522::t_04e595fd26ebcf 16
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/classsession/ClassSessionNoteTest.kt
+  s_48eaf81900e522::t_ee2c0feac069ba 1-51
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/classsession/ClassSessionTest.kt
+  s_48eaf81900e522::t_689c8248f60a5f 1-93
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/classsession/ClassSessionTitleTest.kt
+  s_48eaf81900e522::t_7d4e0773555906 1-51
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/exceptions/ErrorCodeTest.kt
+  s_48eaf81900e522::t_78b9cadad46fe0 29,47-50
+domain/src/test/kotlin/com/proactivedevs/lessoner/generator/ClassSessionNoteGenerator.kt
+  s_48eaf81900e522::t_c0b95719fc5aa4 1-11
+domain/src/test/kotlin/com/proactivedevs/lessoner/generator/ClassSessionTitleGenerator.kt
+  s_48eaf81900e522::t_a3ebc795ab7d7c 1-11
+domain/src/test/kotlin/com/proactivedevs/lessoner/generator/DomainInstancioServiceProvider.kt
+  s_48eaf81900e522::t_373a0379caf89a 8-10,15-17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e9b925fd4474f175e738af0ccab7d6d6028d2dec",
+  "prompts": {},
+  "sessions": {
+    "s_48eaf81900e522": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bcae4059-4b5a-449d-a562-5afe16afaf73",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
