@@ -10,6 +10,7 @@ enum class ErrorCode(
     UNAUTHENTICATED(401, "Authentication is required"),
     SESSION_EXPIRED(401, "The session has expired"),
     ACCESS_DENIED(403, "Access denied"),
+    CLASS_SESSION_ALREADY_ACTIVE(409, "There is already a class session in progress"),
     ;
 
     val code: String get() = name

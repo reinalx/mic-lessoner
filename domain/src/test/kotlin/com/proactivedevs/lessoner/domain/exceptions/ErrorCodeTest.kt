@@ -26,4 +26,9 @@ class ErrorCodeTest {
         assertThat(ErrorCode.SESSION_EXPIRED.status).isEqualTo(401)
         assertThat(ErrorCode.ACCESS_DENIED.status).isEqualTo(403)
     }
+
+    @Test
+    fun classSessionAlreadyActive_hasConflictStatus() {
+        assertThat(ErrorCode.CLASS_SESSION_ALREADY_ACTIVE.status).isEqualTo(409)
+    }
 }
