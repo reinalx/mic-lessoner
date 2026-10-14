@@ -88,6 +88,12 @@ components:
       $ref: 'v1/components/class-sessions/components.yml#/components/schemas/ClassSessionSummary'
     TagCount:
       $ref: 'v1/components/class-sessions/components.yml#/components/schemas/TagCount'
+    ClassSessionPage:
+      $ref: 'v1/components/class-sessions/components.yml#/components/schemas/ClassSessionPage'
+    ClassSessionOverview:
+      $ref: 'v1/components/class-sessions/components.yml#/components/schemas/ClassSessionOverview'
+    ClassSessionMonth:
+      $ref: 'v1/components/class-sessions/components.yml#/components/schemas/ClassSessionMonth'
   parameters:
     IdempotencyKey:
       $ref: 'v1/components/entries/components.yml#/components/parameters/IdempotencyKey'

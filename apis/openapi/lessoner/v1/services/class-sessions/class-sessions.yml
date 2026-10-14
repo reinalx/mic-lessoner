@@ -41,3 +41,50 @@ post:
             $ref: '../../components/class-sessions/components.yml#/components/schemas/ClassSessionAlreadyActiveProblem'
     '500':
       $ref: '../../components/errors/components.yml#/components/responses/InternalServerError'
+get:
+  tags: [class-sessions]
+  operationId: listClassSessions
+  summary: List the finished classes
+  description: >
+    The finished classes of the authenticated owner, most recent first (startedAt, then id), with their duration and
+    their number of mistakes, improvements and pending entries. The class in progress is never listed. Months are
+    computed with the time zone of the client.
+  parameters:
+    - name: timeZone
+      in: query
+      required: true
+      description: IANA region time zone of the client. Months are computed with it.
+      schema:
+        type: string
+        maxLength: 64
+        example: Europe/Madrid
+    - name: page
+      in: query
+      description: Page number, starting at 0
+      schema:
+        type: integer
+        format: int32
+        minimum: 0
+        default: 0
+    - name: size
+      in: query
+      description: Classes per page
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+        maximum: 50
+        default: 20
+  responses:
+    '200':
+      description: A page of finished classes
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/class-sessions/components.yml#/components/schemas/ClassSessionPage'
+    '400':
+      $ref: '../../components/errors/components.yml#/components/responses/BadRequest'
+    '401':
+      $ref: '../../components/errors/components.yml#/components/responses/Unauthorized'
+    '500':
+      $ref: '../../components/errors/components.yml#/components/responses/InternalServerError'
