@@ -1,0 +1,25 @@
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/entry/Entry.kt
+  s_48eaf81900e522::t_54695041b091c0 3-4,18,56,71,74-76,85,99,104-115
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/entry/EntryCounts.kt
+  s_48eaf81900e522::t_8f3f0e554823f5 1-10
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/entry/EntryCountsTest.kt
+  s_48eaf81900e522::t_eeb85bcea3484e 1-31
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/entry/EntryTest.kt
+  s_48eaf81900e522::t_c5ad5bdf0d3947 3-4,10,25-39,52-89
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "349fbd71fafea3f25209464235a6ee98d99bce32",
+  "prompts": {},
+  "sessions": {
+    "s_48eaf81900e522": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bcae4059-4b5a-449d-a562-5afe16afaf73",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
