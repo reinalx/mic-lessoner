@@ -1,0 +1,3 @@
+package com.proactivedevs.lessoner.application.ports.input.queries.getactiveclasssession
+
+data object GetActiveClassSessionQuery
