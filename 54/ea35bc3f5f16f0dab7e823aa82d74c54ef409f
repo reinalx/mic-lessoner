@@ -1,0 +1,29 @@
+boot/src/test/kotlin/com/proactivedevs/lessoner/classsessions/ClassSessionEntriesIT.kt
+  s_48eaf81900e522::t_91276294dd4635 1-264
+boot/src/test/kotlin/com/proactivedevs/lessoner/classsessions/ClassSessionsIT.kt
+  s_48eaf81900e522::t_8c76fb1579e757 42
+boot/src/test/kotlin/com/proactivedevs/lessoner/entries/EntriesIT.kt
+  s_48eaf81900e522::t_32939aa31c70d7 16,40-41,94-108,225-297
+boot/src/test/kotlin/com/proactivedevs/lessoner/persistence/ClassSessionRepositoryIT.kt
+  s_48eaf81900e522::t_a62c90ee55f3fc 38
+boot/src/test/kotlin/com/proactivedevs/lessoner/persistence/EntryRepositoryIT.kt
+  s_48eaf81900e522::t_8d2fbd3d273b57 3,7-8,21,23,33-35,54-55,62-63,66-69,261-331
+boot/src/test/kotlin/com/proactivedevs/lessoner/persistence/TagRepositoryIT.kt
+  s_48eaf81900e522::t_0a708b4918f911 60
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "54ea35bc3f5f16f0dab7e823aa82d74c54ef409f",
+  "prompts": {},
+  "sessions": {
+    "s_48eaf81900e522": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bcae4059-4b5a-449d-a562-5afe16afaf73",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
