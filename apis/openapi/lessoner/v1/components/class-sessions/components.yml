@@ -27,6 +27,25 @@ components:
           format: date-time
           nullable: true
           description: Null while the class is in progress
+    ClassSessionEntries:
+      type: object
+      required: [errorCount, improvementCount, entries]
+      properties:
+        errorCount:
+          type: integer
+          format: int32
+          minimum: 0
+          description: Entries that are mistakes. Until entries have a type, every entry counts as a mistake.
+        improvementCount:
+          type: integer
+          format: int32
+          minimum: 0
+          description: Entries that are improvements. Always 0 until entries have a type.
+        entries:
+          type: array
+          description: Every entry of the class, most recent first (occurredAt, then createdAt)
+          items:
+            $ref: '../entries/components.yml#/components/schemas/Entry'
     StartClassSessionRequest:
       type: object
       properties:

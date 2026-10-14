@@ -100,6 +100,13 @@ components:
           items:
             $ref: '../tags/components.yml#/components/schemas/Tag'
           description: Tags of the entry, ordered by name. Empty when it has none.
+        classSessionId:
+          type: string
+          format: uuid
+          nullable: true
+          description: >
+            Class session the entry belongs to, or null. On registration the server sets it to the class in progress,
+            if any; the request cannot choose it.
         occurredAt:
           type: string
           format: date-time
@@ -117,6 +124,7 @@ components:
         - explanation
         - pending
         - tags
+        - classSessionId
         - occurredAt
         - createdAt
         - updatedAt
