@@ -1,0 +1,33 @@
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/finishclasssession/FinishClassSessionCommand.kt
+  s_48eaf81900e522::t_2e8b80f924a2c0 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/finishclasssession/FinishClassSessionHandler.kt
+  s_48eaf81900e522::t_5f01419f40fad7 1-30
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/finishclasssession/FinishClassSessionUseCase.kt
+  s_48eaf81900e522::t_ec0439276b6aa3 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/getclasssessionsummary/GetClassSessionSummaryHandler.kt
+  s_48eaf81900e522::t_74e1463fbf4454 1-32
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/getclasssessionsummary/GetClassSessionSummaryQuery.kt
+  s_48eaf81900e522::t_e195968fecbbe9 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/getclasssessionsummary/GetClassSessionSummaryUseCase.kt
+  s_48eaf81900e522::t_0735fda9bae8a0 1-7
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/finishclasssession/FinishClassSessionHandlerTest.kt
+  s_48eaf81900e522::t_26fc486040a44b 1-106
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/getclasssessionsummary/GetClassSessionSummaryHandlerTest.kt
+  s_48eaf81900e522::t_d55893e28b4e22 1-110
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "56c0fb5612057c901d6aa4a0fa4dc46540f8cd7c",
+  "prompts": {},
+  "sessions": {
+    "s_48eaf81900e522": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bcae4059-4b5a-449d-a562-5afe16afaf73",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
