@@ -1,0 +1,49 @@
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/entry/Entry.kt
+  s_48eaf81900e522::t_c55f2ae25c4087 1-55
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/entry/EntryId.kt
+  s_48eaf81900e522::t_dcc23842610e51 1-11
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/entry/EntryText.kt
+  s_48eaf81900e522::t_a9862869e6e447 1-18
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/entry/Explanation.kt
+  s_48eaf81900e522::t_7ddcf567b3f325 1-18
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/exceptions/ErrorCode.kt
+  s_48eaf81900e522::t_c34c59c3614215 13
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/idempotency/IdempotencyKey.kt
+  s_48eaf81900e522::t_6f0dd08d1f91ed 1-7
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/idempotency/RequestFingerprint.kt
+  s_48eaf81900e522::t_87ec94df8e93a1 1-24
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/entry/EntryTest.kt
+  s_48eaf81900e522::t_f6065eebd8dfe9 1-55
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/entry/EntryTextTest.kt
+  s_48eaf81900e522::t_b102c11cdcdcd2 1-28
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/entry/ExplanationTest.kt
+  s_48eaf81900e522::t_4f857fac802122 1-34
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/exceptions/ErrorCodeTest.kt
+  s_48eaf81900e522::t_ab9793c72c7470 29-33
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/idempotency/RequestFingerprintTest.kt
+  s_48eaf81900e522::t_5d901eaa71d430 1-39
+domain/src/test/kotlin/com/proactivedevs/lessoner/generator/DomainInstancioServiceProvider.kt
+  s_48eaf81900e522::t_b7a951a2449aa6 8-14
+domain/src/test/kotlin/com/proactivedevs/lessoner/generator/EntryTextGenerator.kt
+  s_48eaf81900e522::t_e162c962983dd4 1-10
+domain/src/test/kotlin/com/proactivedevs/lessoner/generator/ExplanationGenerator.kt
+  s_48eaf81900e522::t_33f2758b5569b7 1-11
+domain/src/test/kotlin/com/proactivedevs/lessoner/generator/RequestFingerprintGenerator.kt
+  s_48eaf81900e522::t_583a2354f31b82 1-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "839a46e3039d1b679a780e1e2e529f3e42f23ee6",
+  "prompts": {},
+  "sessions": {
+    "s_48eaf81900e522": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bcae4059-4b5a-449d-a562-5afe16afaf73",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
