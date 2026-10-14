@@ -1,0 +1,41 @@
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/registerentry/RegisterEntryHandler.kt
+  s_48eaf81900e522::t_a213510bc76625 3,21,31-32,40
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/startclasssession/StartClassSessionHandler.kt
+  s_48eaf81900e522::t_b8517749f6ff7c 22
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listclasssessionentries/ListClassSessionEntriesHandler.kt
+  s_48eaf81900e522::t_01a245143bfa95 1-31
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listclasssessionentries/ListClassSessionEntriesQuery.kt
+  s_48eaf81900e522::t_51834083ca0149 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listclasssessionentries/ListClassSessionEntriesUseCase.kt
+  s_48eaf81900e522::t_cc5568a351fb82 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/output/entry/EntryRepository.kt
+  s_48eaf81900e522::t_9a2e10544e1cc0 3,22-26
+application/src/main/kotlin/com/proactivedevs/lessoner/application/readmodels/classsession/ClassSessionEntries.kt
+  s_48eaf81900e522::t_201868edf9aa03 1-9
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/editentry/EditEntryHandlerTest.kt
+  s_48eaf81900e522::t_358a88ba4ac7b8 54
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/registerentry/RegisterEntryHandlerTest.kt
+  s_48eaf81900e522::t_950e9826873ce5 3,9-10,22,24,28,40,47,56-62,75,100-134
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/startclasssession/StartClassSessionHandlerTest.kt
+  s_48eaf81900e522::t_4840a8500dc302 110-127
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listclasssessionentries/ListClassSessionEntriesHandlerTest.kt
+  s_48eaf81900e522::t_a631baf1ac7e72 1-102
+application/src/test/kotlin/com/proactivedevs/lessoner/application/readmodels/entry/TaggedEntriesTest.kt
+  s_48eaf81900e522::t_09d87bc813e0b2 40
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "dabffe3e52b69a1d5535bb67f91f5ad99190fccc",
+  "prompts": {},
+  "sessions": {
+    "s_48eaf81900e522": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bcae4059-4b5a-449d-a562-5afe16afaf73",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
