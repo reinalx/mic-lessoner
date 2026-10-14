@@ -27,11 +27,11 @@ class ValueObjectMapper {
 
     fun toValue(id: ClassSessionId): UUID = id.value
 
-    fun toClassSessionTitle(value: String): ClassSessionTitle = ClassSessionTitle.of(value)
+    fun toClassSessionTitle(value: String?): ClassSessionTitle? = ClassSessionTitle.ofOrNull(value)
 
-    fun toValue(title: ClassSessionTitle): String = title.value
+    fun toValue(title: ClassSessionTitle?): String? = title?.value
 
-    fun toClassSessionNote(value: String): ClassSessionNote = ClassSessionNote.of(value)
+    fun toClassSessionNote(value: String?): ClassSessionNote? = ClassSessionNote.ofOrNull(value)
 
-    fun toValue(note: ClassSessionNote): String = note.value
+    fun toValue(note: ClassSessionNote?): String? = note?.value
 }
