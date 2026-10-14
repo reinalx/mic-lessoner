@@ -1,0 +1,31 @@
+boot/src/test/kotlin/com/proactivedevs/lessoner/persistence/EntryRepositoryIT.kt
+  s_48eaf81900e522::t_15125f3cf848e7 1-104
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/adapters/EntryPostgresqlAdapter.kt
+  s_48eaf81900e522::t_129644899a841f 1-45
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/entities/EntryDb.kt
+  s_48eaf81900e522::t_9d2b8c9978cb7a 1-31
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/mappers/EntryMapper.kt
+  s_48eaf81900e522::t_5ef384c46a74a0 1-45
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/mappers/ValueObjectMapper.kt
+  s_48eaf81900e522::t_43f596d166afc7 5-9,27-44
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/repositories/EntryJpaRepository.kt
+  s_48eaf81900e522::t_b8a3f5fcb4c10e 1-39
+infrastructure/lessoner-postgresql/src/main/resources/db/migration/V202610141200__create_entry.sql
+  s_48eaf81900e522::t_cd294d39f58b30 1-13
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b632717530985a434b83dd792fa524efb738f231",
+  "prompts": {},
+  "sessions": {
+    "s_48eaf81900e522": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bcae4059-4b5a-449d-a562-5afe16afaf73",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
