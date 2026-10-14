@@ -1,0 +1,59 @@
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/editentry/EditEntryCommand.kt
+  s_48eaf81900e522::t_e77f9226bfafc9 10
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/editentry/EditEntryHandler.kt
+  s_48eaf81900e522::t_6910fd908c3d64 5-6,14,23,27,33-36,38,41-52
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/editentry/EditEntryUseCase.kt
+  s_48eaf81900e522::t_ff21172af928e4 3,6
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/registerentry/RegisterEntryCommand.kt
+  s_48eaf81900e522::t_b5aa18555fd1f4 4,11
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/registerentry/RegisterEntryHandler.kt
+  s_48eaf81900e522::t_29020eebca1d2c 5-6,12,21,27-28,35,40,48
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/registerentry/RegisteredEntry.kt
+  s_48eaf81900e522::t_77330a644d7d6d 3,6
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/seedtagcatalog/SeedInitialTagCatalogCommand.kt
+  s_48eaf81900e522::t_60444614bef6b5 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/seedtagcatalog/SeedInitialTagCatalogHandler.kt
+  s_48eaf81900e522::t_318e3321e1f1ba 1-23
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/seedtagcatalog/SeedInitialTagCatalogUseCase.kt
+  s_48eaf81900e522::t_c217b169c01cbd 1-5
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listtags/ListTagsHandler.kt
+  s_48eaf81900e522::t_84402f7550c0ab 1-18
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listtags/ListTagsQuery.kt
+  s_48eaf81900e522::t_b15d8da7695dde 1-3
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listtags/ListTagsUseCase.kt
+  s_48eaf81900e522::t_5c1570cf2b56f4 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/output/tag/TagRepository.kt
+  s_48eaf81900e522::t_bbc525bf034359 1-23
+application/src/main/kotlin/com/proactivedevs/lessoner/application/readmodels/entry/TaggedEntries.kt
+  s_48eaf81900e522::t_a8a80a2184ea3e 1-46
+application/src/main/kotlin/com/proactivedevs/lessoner/application/readmodels/entry/TaggedEntry.kt
+  s_48eaf81900e522::t_dbac5d1278d6ca 1-9
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/editentry/EditEntryHandlerTest.kt
+  s_48eaf81900e522::t_d08d0720885469 5-6,13-16,34,38-43,45-46,53,61-62,67,95-99,111,125-126,138,154-225
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/registerentry/RegisterEntryHandlerTest.kt
+  s_48eaf81900e522::t_146e690721dfd2 6-7,15-18,35,38-43,48-63,77-81,97,127-181
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/seedtagcatalog/SeedInitialTagCatalogHandlerTest.kt
+  s_48eaf81900e522::t_a4aca89ee4f58c 1-55
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listtags/ListTagsHandlerTest.kt
+  s_48eaf81900e522::t_84992e74c496a2 1-59
+application/src/test/kotlin/com/proactivedevs/lessoner/application/readmodels/entry/TaggedEntriesTest.kt
+  s_48eaf81900e522::t_e218947b7549a2 1-88
+openspec/changes/47-catalogo-etiquetas/tasks.md
+  s_48eaf81900e522::t_448ae673bb8710 29,33,36,39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e926ea6fcc298425b66aca492db9333a04337056",
+  "prompts": {},
+  "sessions": {
+    "s_48eaf81900e522": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bcae4059-4b5a-449d-a562-5afe16afaf73",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
