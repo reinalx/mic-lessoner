@@ -48,4 +48,10 @@ class ErrorCodeTest {
     fun classSessionAlreadyActive_hasConflictStatus() {
         assertThat(ErrorCode.CLASS_SESSION_ALREADY_ACTIVE.status).isEqualTo(409)
     }
+
+    @Test
+    fun classSessionAlreadyFinished_hasConflictStatusAndMessage() {
+        assertThat(ErrorCode.CLASS_SESSION_ALREADY_FINISHED.status).isEqualTo(409)
+        assertThat(ErrorCode.CLASS_SESSION_ALREADY_FINISHED.message).isEqualTo("The class session is already finished")
+    }
 }

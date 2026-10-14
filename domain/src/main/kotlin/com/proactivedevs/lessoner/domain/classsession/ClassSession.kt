@@ -4,6 +4,7 @@ import com.proactivedevs.lessoner.domain.exceptions.ErrorCode
 import com.proactivedevs.lessoner.domain.exceptions.FunctionalException
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import java.time.Instant
+import java.time.temporal.ChronoUnit
 
 data class ClassSession(
     val id: ClassSessionId,
@@ -16,9 +17,18 @@ data class ClassSession(
     val isActive: Boolean get() = this.endedAt == null
 
     fun finish(now: Instant): ClassSession {
-        check(isActive) { "The class session has already finished" }
+        if (!isActive) throw FunctionalException(ErrorCode.CLASS_SESSION_ALREADY_FINISHED)
         return copy(endedAt = now)
     }
+
+    fun durationMinutes(): Int? =
+        this.endedAt?.let {
+            ChronoUnit.MINUTES
+                .between(
+                    this.startedAt.truncatedTo(ChronoUnit.MINUTES),
+                    it.truncatedTo(ChronoUnit.MINUTES),
+                ).toInt()
+        }
 
     fun describe(
         title: ClassSessionTitle?,
