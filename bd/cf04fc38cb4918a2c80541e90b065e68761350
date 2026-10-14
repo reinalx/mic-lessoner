@@ -1,0 +1,21 @@
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/errors/GlobalExceptionHandler.kt
+  s_48eaf81900e522::t_e542305eb6255f 3-4,73-77,81,86-98
+api-rest/src/test/kotlin/com/proactivedevs/lessoner/apirest/errors/GlobalExceptionHandlerTest.kt
+  s_48eaf81900e522::t_6fe159a1f194dc 3,22,71-97,162-166
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "bdcf04fc38cb4918a2c80541e90b065e68761350",
+  "prompts": {},
+  "sessions": {
+    "s_48eaf81900e522": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bcae4059-4b5a-449d-a562-5afe16afaf73",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
