@@ -32,7 +32,7 @@ abstract class EntryMapper {
     ): EntryDb
 
     @Mapping(target = "id", ignore = true)
-    @Mapping(target = "classSessionId", ignore = true)
+    @Mapping(source = "classSessionId.value", target = "classSessionId")
     @Mapping(target = "ownerId", ignore = true)
     @Mapping(target = "occurredAt", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
