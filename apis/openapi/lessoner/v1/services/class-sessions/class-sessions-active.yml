@@ -1,0 +1,17 @@
+get:
+  tags: [class-sessions]
+  operationId: getActiveClassSession
+  summary: Get the class in progress
+  responses:
+    '200':
+      description: The class in progress
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/class-sessions/components.yml#/components/schemas/ClassSession'
+    '204':
+      description: There is no class in progress
+    '401':
+      $ref: '../../components/errors/components.yml#/components/responses/Unauthorized'
+    '500':
+      $ref: '../../components/errors/components.yml#/components/responses/InternalServerError'

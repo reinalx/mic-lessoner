@@ -1,0 +1,43 @@
+post:
+  tags: [class-sessions]
+  operationId: startClassSession
+  summary: Start a class
+  description: >
+    Starts a class of the authenticated user. Title and note are optional and the server sets the start time. There
+    can be only one class in progress: with another one in progress the answer is 409, unless finishActive is true.
+  security:
+    - sessionCookie: []
+      csrfHeader: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '../../components/class-sessions/components.yml#/components/schemas/StartClassSessionRequest'
+  responses:
+    '201':
+      description: Class started
+      headers:
+        Location:
+          description: URI of the new class
+          schema:
+            type: string
+            example: /api/class-sessions/0f8fad5b-d9cb-469f-a165-70867728950e
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/class-sessions/components.yml#/components/schemas/ClassSession'
+    '400':
+      $ref: '../../components/errors/components.yml#/components/responses/BadRequest'
+    '401':
+      $ref: '../../components/errors/components.yml#/components/responses/Unauthorized'
+    '403':
+      $ref: '../../components/errors/components.yml#/components/responses/Forbidden'
+    '409':
+      description: There is already a class in progress, which comes in details.activeSession
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/class-sessions/components.yml#/components/schemas/ClassSessionAlreadyActiveProblem'
+    '500':
+      $ref: '../../components/errors/components.yml#/components/responses/InternalServerError'
