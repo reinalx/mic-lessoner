@@ -1,5 +1,7 @@
 package com.proactivedevs.lessoner.domain.entry
 
+import com.proactivedevs.lessoner.domain.classsession.ClassSession
+import com.proactivedevs.lessoner.domain.classsession.ClassSessionId
 import com.proactivedevs.lessoner.domain.idempotency.RequestFingerprint
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import com.proactivedevs.lessoner.domain.tag.TagId
@@ -13,6 +15,7 @@ data class Entry private constructor(
     val correctedText: EntryText,
     val explanation: Explanation?,
     val tagIds: Set<TagId>,
+    val classSessionId: ClassSessionId?,
     val occurredAt: Instant,
     val createdAt: Instant,
     val updatedAt: Instant,
@@ -50,6 +53,7 @@ data class Entry private constructor(
                         is ExplanationEdit.Replace -> change.explanation
                     },
                 tagIds = edit.tagIds ?: tagIds,
+                classSessionId = classSessionId,
                 occurredAt = occurredAt,
                 createdAt = createdAt,
                 updatedAt = updatedAt,
@@ -64,8 +68,12 @@ data class Entry private constructor(
             correctedText: EntryText,
             explanation: Explanation?,
             tagIds: Set<TagId>,
+            activeSession: ClassSession?,
             now: Instant,
         ): Entry {
+            require(activeSession == null || (activeSession.isActive && activeSession.ownerId == ownerId)) {
+                "The class session must be in progress and belong to the owner"
+            }
             val registeredAt = now.truncatedTo(ChronoUnit.MICROS)
             return Entry(
                 id = EntryId.new(),
@@ -74,6 +82,7 @@ data class Entry private constructor(
                 correctedText = correctedText,
                 explanation = explanation,
                 tagIds = tagIds,
+                classSessionId = activeSession?.id,
                 occurredAt = registeredAt,
                 createdAt = registeredAt,
                 updatedAt = registeredAt,
@@ -87,10 +96,22 @@ data class Entry private constructor(
             correctedText: EntryText,
             explanation: Explanation?,
             tagIds: Set<TagId>,
+            classSessionId: ClassSessionId?,
             occurredAt: Instant,
             createdAt: Instant,
             updatedAt: Instant,
         ): Entry =
-            Entry(id, ownerId, originalText, correctedText, explanation, tagIds, occurredAt, createdAt, updatedAt)
+            Entry(
+                id,
+                ownerId,
+                originalText,
+                correctedText,
+                explanation,
+                tagIds,
+                classSessionId,
+                occurredAt,
+                createdAt,
+                updatedAt,
+            )
     }
 }

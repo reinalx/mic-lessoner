@@ -1,10 +1,13 @@
 package com.proactivedevs.lessoner.domain.entry
 
+import com.proactivedevs.lessoner.domain.classsession.ClassSession
+import com.proactivedevs.lessoner.domain.classsession.ClassSessionId
 import com.proactivedevs.lessoner.domain.idempotency.RequestFingerprint
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import com.proactivedevs.lessoner.domain.tag.TagId
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 import java.time.Instant
 import java.util.UUID
 
@@ -19,7 +22,21 @@ class EntryTest {
         explanation: Explanation? = null,
         original: String = "I have 30 years",
         tagIds: Set<TagId> = setOf(grammar),
-    ) = Entry.register(owner, EntryText.of(original), EntryText.of("I am 30 years old"), explanation, tagIds, now)
+        activeSession: ClassSession? = null,
+    ) = Entry.register(
+        owner,
+        EntryText.of(original),
+        EntryText.of("I am 30 years old"),
+        explanation,
+        tagIds,
+        activeSession,
+        now,
+    )
+
+    private fun session(
+        ownerId: OwnerId = owner,
+        endedAt: Instant? = null,
+    ) = ClassSession(ClassSessionId.new(), ownerId, null, null, now.minusSeconds(3600), endedAt)
 
     @Test
     fun givenNow_whenRegister_thenAllDatesAreNowTruncatedToMicroseconds() {
@@ -30,6 +47,44 @@ class EntryTest {
         assertThat(entry.createdAt).isEqualTo(expected)
         assertThat(entry.updatedAt).isEqualTo(expected)
         assertThat(entry.ownerId).isEqualTo(owner)
+    }
+
+    @Test
+    fun givenActiveSession_whenRegister_thenEntryBelongsToIt() {
+        val active = session()
+
+        assertThat(register(activeSession = active).classSessionId).isEqualTo(active.id)
+    }
+
+    @Test
+    fun givenNoActiveSession_whenRegister_thenEntryHasNoSession() {
+        assertThat(register().classSessionId).isNull()
+    }
+
+    @Test
+    fun givenFinishedSession_whenRegister_thenFails() {
+        assertThrows<IllegalArgumentException> { register(activeSession = session(endedAt = now)) }
+    }
+
+    @Test
+    fun givenSessionOfAnotherOwner_whenRegister_thenFails() {
+        assertThrows<IllegalArgumentException> {
+            register(activeSession = session(ownerId = OwnerId(UUID.randomUUID())))
+        }
+    }
+
+    @Test
+    fun givenSession_whenFingerprint_thenSameAsWithoutSession() {
+        assertThat(register(activeSession = session()).registrationFingerprint())
+            .isEqualTo(register().registrationFingerprint())
+    }
+
+    @Test
+    fun givenEntryInSession_whenEdit_thenKeepsSession() {
+        val entry = register(activeSession = session())
+
+        assertThat(entry.edit(EntryEdit(correctedText = text("other")), later).classSessionId)
+            .isEqualTo(entry.classSessionId)
     }
 
     @Test
