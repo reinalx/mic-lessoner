@@ -128,6 +128,16 @@
 					<artifactId>spring-boot-maven-plugin</artifactId>
 				</plugin>
 				<plugin>
+					<groupId>org.jetbrains.kotlin</groupId>
+					<artifactId>kotlin-maven-plugin</artifactId>
+					<configuration>
+						<args>
+							<!-- A data class with a private constructor must not expose it through copy(). -->
+							<arg>-Xconsistent-data-class-copy-visibility</arg>
+						</args>
+					</configuration>
+				</plugin>
+				<plugin>
 					<groupId>com.dkanejs.maven.plugins</groupId>
 					<artifactId>docker-compose-maven-plugin</artifactId>
 					<configuration>

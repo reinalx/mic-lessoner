@@ -53,6 +53,20 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    fun missingRequiredField_returnsBadRequestListingTheMissingField() {
+        this.mockMvc
+            .post("/test/body") {
+                contentType = MediaType.APPLICATION_JSON
+                content = "{}"
+            }.andExpect {
+                status { isBadRequest() }
+                content { contentType(MediaType.APPLICATION_PROBLEM_JSON) }
+                jsonPath("$.code") { value(GlobalExceptionHandler.VALIDATION_ERROR) }
+                jsonPath("$.errors[0].field") { value("name") }
+            }
+    }
+
+    @Test
     fun invalidParameter_returnsBadRequestListingTheInvalidParameter() {
         this.mockMvc.get("/test/params?size=0").andExpect {
             status { isBadRequest() }

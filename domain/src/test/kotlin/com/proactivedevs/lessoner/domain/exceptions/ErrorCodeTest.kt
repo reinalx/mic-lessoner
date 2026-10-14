@@ -17,4 +17,13 @@ class ErrorCodeTest {
         assertThat(ErrorCode.RESOURCE_NOT_FOUND.status).isEqualTo(404)
         assertThat(ErrorCode.RESOURCE_NOT_FOUND.message).isEqualTo("Resource not found")
     }
+
+    @Test
+    fun authErrorCodes_haveTheStatusOfTheContract() {
+        assertThat(ErrorCode.INVALID_CREDENTIALS.status).isEqualTo(401)
+        assertThat(ErrorCode.LOGIN_LOCKED.status).isEqualTo(429)
+        assertThat(ErrorCode.UNAUTHENTICATED.status).isEqualTo(401)
+        assertThat(ErrorCode.SESSION_EXPIRED.status).isEqualTo(401)
+        assertThat(ErrorCode.ACCESS_DENIED.status).isEqualTo(403)
+    }
 }
