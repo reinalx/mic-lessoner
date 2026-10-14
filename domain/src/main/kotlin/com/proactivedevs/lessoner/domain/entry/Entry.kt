@@ -22,20 +22,12 @@ data class Entry private constructor(
 ) {
     val isPending: Boolean get() = explanation == null || tagIds.isEmpty()
 
-    fun registrationFingerprint(): RequestFingerprint =
-        RequestFingerprint.of(
-            originalText.value,
-            correctedText.value,
-            explanation?.value,
-            *listOfNotNull(tagIdsPart()).toTypedArray(),
-        )
-
-    private fun tagIdsPart(): String? =
-        tagIds
-            .takeIf { it.isNotEmpty() }
-            ?.map { it.value.toString() }
-            ?.sorted()
-            ?.joinToString(",")
+    fun ensureClassChangeAllowed(
+        target: ClassSessionId?,
+        active: ClassSession?,
+    ) {
+        if (active != null && target != this.classSessionId) throw active.alreadyActiveError()
+    }
 
     fun edit(
         edit: EntryEdit,
@@ -53,7 +45,11 @@ data class Entry private constructor(
                         is ExplanationEdit.Replace -> change.explanation
                     },
                 tagIds = edit.tagIds ?: tagIds,
-                classSessionId = classSessionId,
+                classSessionId =
+                    when (val change = edit.classSession) {
+                        ClassSessionChange.Keep -> classSessionId
+                        is ClassSessionChange.MoveTo -> change.id
+                    },
                 occurredAt = occurredAt,
                 createdAt = createdAt,
                 updatedAt = updatedAt,
@@ -68,11 +64,15 @@ data class Entry private constructor(
             correctedText: EntryText,
             explanation: Explanation?,
             tagIds: Set<TagId>,
-            activeSession: ClassSession?,
+            classSession: ClassSession?,
             now: Instant,
+            requested: ClassSessionRequest = ClassSessionRequest.Unspecified,
         ): Entry {
-            require(activeSession == null || (activeSession.isActive && activeSession.ownerId == ownerId)) {
-                "The class session must be in progress and belong to the owner"
+            require(classSession == null || classSession.ownerId == ownerId) {
+                "The class session must belong to the owner"
+            }
+            require(requested !is ClassSessionRequest.Of || requested.id == classSession?.id) {
+                "The class session must be the one requested"
             }
             val registeredAt = now.truncatedTo(ChronoUnit.MICROS)
             return Entry(
@@ -82,12 +82,33 @@ data class Entry private constructor(
                 correctedText = correctedText,
                 explanation = explanation,
                 tagIds = tagIds,
-                classSessionId = activeSession?.id,
+                classSessionId = classSession?.id,
                 occurredAt = registeredAt,
                 createdAt = registeredAt,
                 updatedAt = registeredAt,
             )
         }
+
+        fun fingerprintOf(
+            originalText: EntryText,
+            correctedText: EntryText,
+            explanation: Explanation?,
+            tagIds: Set<TagId>,
+            requested: ClassSessionRequest,
+        ): RequestFingerprint =
+            RequestFingerprint.of(
+                originalText.value,
+                correctedText.value,
+                explanation?.value,
+                *listOfNotNull(tagIdsPart(tagIds), requested.fingerprintPart()).toTypedArray(),
+            )
+
+        private fun tagIdsPart(tagIds: Set<TagId>): String? =
+            tagIds
+                .takeIf { it.isNotEmpty() }
+                ?.map { it.value.toString() }
+                ?.sorted()
+                ?.joinToString(",")
 
         fun restore(
             id: EntryId,

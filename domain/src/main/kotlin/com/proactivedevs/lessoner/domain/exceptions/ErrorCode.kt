@@ -7,6 +7,7 @@ enum class ErrorCode(
     RESOURCE_NOT_FOUND(404, "Resource not found"),
     ENTRY_NOT_FOUND(404, "Entry not found"),
     TAG_NOT_FOUND(404, "Tag not found"),
+    CLASS_SESSION_NOT_FOUND(404, "Class session not found"),
     INVALID_CREDENTIALS(401, "Invalid credentials"),
     LOGIN_LOCKED(429, "Too many failed login attempts"),
     UNAUTHENTICATED(401, "Authentication is required"),

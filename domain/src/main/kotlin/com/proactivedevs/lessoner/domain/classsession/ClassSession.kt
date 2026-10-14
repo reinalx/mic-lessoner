@@ -39,6 +39,9 @@ data class ClassSession(
         note: ClassSessionNote?,
     ): ClassSession = copy(title = title, note = note)
 
+    fun alreadyActiveError(): FunctionalException =
+        FunctionalException(ErrorCode.CLASS_SESSION_ALREADY_ACTIVE, mapOf("activeSession" to this.toDetails()))
+
     private fun toDetails(): Map<String, Any?> =
         mapOf(
             "id" to this.id.value,
@@ -56,12 +59,7 @@ data class ClassSession(
             now: Instant,
             active: ClassSession?,
         ): ClassSession {
-            if (active != null) {
-                throw FunctionalException(
-                    ErrorCode.CLASS_SESSION_ALREADY_ACTIVE,
-                    mapOf("activeSession" to active.toDetails()),
-                )
-            }
+            if (active != null) throw active.alreadyActiveError()
             return ClassSession(ClassSessionId.new(), ownerId, title, note, now)
         }
     }

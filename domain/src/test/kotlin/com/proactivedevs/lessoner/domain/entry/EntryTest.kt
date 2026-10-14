@@ -2,6 +2,8 @@ package com.proactivedevs.lessoner.domain.entry
 
 import com.proactivedevs.lessoner.domain.classsession.ClassSession
 import com.proactivedevs.lessoner.domain.classsession.ClassSessionId
+import com.proactivedevs.lessoner.domain.exceptions.ErrorCode
+import com.proactivedevs.lessoner.domain.exceptions.FunctionalException
 import com.proactivedevs.lessoner.domain.idempotency.RequestFingerprint
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import com.proactivedevs.lessoner.domain.tag.TagId
@@ -22,16 +24,25 @@ class EntryTest {
         explanation: Explanation? = null,
         original: String = "I have 30 years",
         tagIds: Set<TagId> = setOf(grammar),
-        activeSession: ClassSession? = null,
+        classSession: ClassSession? = null,
+        requested: ClassSessionRequest = ClassSessionRequest.Unspecified,
     ) = Entry.register(
         owner,
         EntryText.of(original),
         EntryText.of("I am 30 years old"),
         explanation,
         tagIds,
-        activeSession,
+        classSession,
         now,
+        requested,
     )
+
+    private fun fingerprint(
+        explanation: Explanation? = null,
+        original: String = "I have 30 years",
+        tagIds: Set<TagId> = setOf(grammar),
+        requested: ClassSessionRequest = ClassSessionRequest.Unspecified,
+    ) = Entry.fingerprintOf(EntryText.of(original), EntryText.of("I am 30 years old"), explanation, tagIds, requested)
 
     private fun session(
         ownerId: OwnerId = owner,
@@ -53,35 +64,71 @@ class EntryTest {
     fun givenActiveSession_whenRegister_thenEntryBelongsToIt() {
         val active = session()
 
-        assertThat(register(activeSession = active).classSessionId).isEqualTo(active.id)
+        assertThat(register(classSession = active).classSessionId).isEqualTo(active.id)
     }
 
     @Test
-    fun givenNoActiveSession_whenRegister_thenEntryHasNoSession() {
+    fun givenNoSession_whenRegister_thenEntryHasNoSession() {
         assertThat(register().classSessionId).isNull()
     }
 
     @Test
-    fun givenFinishedSession_whenRegister_thenFails() {
-        assertThrows<IllegalArgumentException> { register(activeSession = session(endedAt = now)) }
+    fun givenFinishedSession_whenRegister_thenEntryBelongsToItWithTheRegistrationDate() {
+        val finished = session(endedAt = now.minusSeconds(60))
+
+        val entry = register(classSession = finished, requested = ClassSessionRequest.Of(finished.id))
+
+        assertThat(entry.classSessionId).isEqualTo(finished.id)
+        assertThat(entry.occurredAt).isEqualTo(Instant.parse("2026-10-14T10:15:30.123456Z"))
     }
 
     @Test
     fun givenSessionOfAnotherOwner_whenRegister_thenFails() {
         assertThrows<IllegalArgumentException> {
-            register(activeSession = session(ownerId = OwnerId(UUID.randomUUID())))
+            register(classSession = session(ownerId = OwnerId(UUID.randomUUID())))
         }
     }
 
     @Test
-    fun givenSession_whenFingerprint_thenSameAsWithoutSession() {
-        assertThat(register(activeSession = session()).registrationFingerprint())
-            .isEqualTo(register().registrationFingerprint())
+    fun givenRequestedSessionThatIsNotTheResolvedOne_whenRegister_thenFails() {
+        assertThrows<IllegalArgumentException> {
+            register(classSession = session(), requested = ClassSessionRequest.Of(ClassSessionId.new()))
+        }
+    }
+
+    @Test
+    fun givenRequestedSessionWithoutResolvedOne_whenRegister_thenFails() {
+        assertThrows<IllegalArgumentException> {
+            register(requested = ClassSessionRequest.Of(ClassSessionId.new()))
+        }
+    }
+
+    @Test
+    fun givenNoClassRequested_whenFingerprint_thenDiffersFromUnspecified() {
+        assertThat(fingerprint(requested = ClassSessionRequest.NoClass)).isNotEqualTo(fingerprint())
+    }
+
+    @Test
+    fun givenUnspecifiedClass_whenFingerprint_thenSameAsBeforeChoosingTheClass() {
+        assertThat(fingerprint(tagIds = emptySet()))
+            .isEqualTo(RequestFingerprint.of("I have 30 years", "I am 30 years old", null))
+        assertThat(fingerprint())
+            .isEqualTo(RequestFingerprint.of("I have 30 years", "I am 30 years old", null, grammar.value.toString()))
+    }
+
+    @Test
+    fun givenOtherClasses_whenFingerprint_thenDiffer() {
+        val one = ClassSessionRequest.Of(ClassSessionId.new())
+        val other = ClassSessionRequest.Of(ClassSessionId.new())
+
+        assertThat(fingerprint(requested = one)).isEqualTo(fingerprint(requested = one))
+        assertThat(fingerprint(requested = one)).isNotEqualTo(fingerprint(requested = other))
+        assertThat(fingerprint(requested = one)).isNotEqualTo(fingerprint())
     }
 
     @Test
     fun givenEntryInSession_whenEdit_thenKeepsSession() {
-        val entry = register(activeSession = session())
+        val entry = register(classSession = session())
 
         assertThat(entry.edit(EntryEdit(correctedText = text("other")), later).classSessionId)
             .isEqualTo(entry.classSessionId)
@@ -114,33 +161,28 @@ class EntryTest {
 
     @Test
     fun givenSameContentWithOtherSpacing_whenFingerprint_thenEqual() {
-        assertThat(register(original = "  I have 30 years ").registrationFingerprint())
-            .isEqualTo(register().registrationFingerprint())
+        assertThat(fingerprint(original = "  I have 30 years ")).isEqualTo(fingerprint())
     }
 
     @Test
     fun givenOtherExplanation_whenFingerprint_thenDiffers() {
-        assertThat(register(Explanation.of("x")).registrationFingerprint())
-            .isNotEqualTo(register().registrationFingerprint())
+        assertThat(fingerprint(Explanation.of("x"))).isNotEqualTo(fingerprint())
     }
 
     @Test
     fun givenTagsInAnotherOrder_whenFingerprint_thenEqual() {
-        val one = register(tagIds = linkedSetOf(grammar, vocabulary))
-        val other = register(tagIds = linkedSetOf(vocabulary, grammar))
-
-        assertThat(one.registrationFingerprint()).isEqualTo(other.registrationFingerprint())
+        assertThat(fingerprint(tagIds = linkedSetOf(grammar, vocabulary)))
+            .isEqualTo(fingerprint(tagIds = linkedSetOf(vocabulary, grammar)))
     }
 
     @Test
     fun givenOtherTags_whenFingerprint_thenDiffers() {
-        assertThat(register(tagIds = setOf(grammar)).registrationFingerprint())
-            .isNotEqualTo(register(tagIds = setOf(vocabulary)).registrationFingerprint())
+        assertThat(fingerprint(tagIds = setOf(grammar))).isNotEqualTo(fingerprint(tagIds = setOf(vocabulary)))
     }
 
     @Test
     fun givenNoTags_whenFingerprint_thenSameAsContentWithoutTags() {
-        assertThat(register(tagIds = emptySet()).registrationFingerprint())
+        assertThat(fingerprint(tagIds = emptySet()))
             .isEqualTo(RequestFingerprint.of("I have 30 years", "I am 30 years old", null))
     }
 
@@ -262,5 +304,80 @@ class EntryTest {
         val edited = entry.edit(EntryEdit(tagIds = linkedSetOf(vocabulary, grammar)), later)
 
         assertThat(edited).isSameAs(entry)
+    }
+
+    @Test
+    fun givenAnotherSession_whenEditMoveTo_thenClassAndUpdatedAtChangeButNotTheDates() {
+        val entry = register(classSession = session())
+        val target = ClassSessionId.new()
+
+        val moved = entry.edit(EntryEdit(classSession = ClassSessionChange.MoveTo(target)), later)
+
+        assertThat(moved.classSessionId).isEqualTo(target)
+        assertThat(moved.updatedAt).isEqualTo(laterTruncated)
+        assertThat(moved.occurredAt).isEqualTo(entry.occurredAt)
+        assertThat(moved.createdAt).isEqualTo(entry.createdAt)
+    }
+
+    @Test
+    fun givenNoSession_whenEditMoveToNull_thenRemovesTheSession() {
+        val entry = register(classSession = session())
+
+        assertThat(entry.edit(EntryEdit(classSession = ClassSessionChange.MoveTo(null)), later).classSessionId)
+            .isNull()
+    }
+
+    @Test
+    fun givenEntryWithoutSession_whenEditMoveTo_thenAssignsIt() {
+        val target = ClassSessionId.new()
+
+        val moved = register().edit(EntryEdit(classSession = ClassSessionChange.MoveTo(target)), later)
+
+        assertThat(moved.classSessionId).isEqualTo(target)
+    }
+
+    @Test
+    fun givenSameSession_whenEditMoveTo_thenSameEntry() {
+        val entry = register(classSession = session())
+
+        val edited = entry.edit(EntryEdit(classSession = ClassSessionChange.MoveTo(entry.classSessionId)), later)
+
+        assertThat(edited).isSameAs(entry)
+    }
+
+    @Test
+    fun givenNoSessionAndNoTarget_whenEditMoveToNull_thenSameEntry() {
+        val entry = register()
+
+        assertThat(entry.edit(EntryEdit(classSession = ClassSessionChange.MoveTo(null)), later)).isSameAs(entry)
+    }
+
+    @Test
+    fun givenActiveSession_whenEnsureClassChangeAllowedToAnotherClass_thenFailsWithTheActiveSession() {
+        val active = session()
+        val entry = register(classSession = session(endedAt = now))
+
+        listOf(ClassSessionId.new(), active.id, null).forEach { target ->
+            val failure = assertThrows<FunctionalException> { entry.ensureClassChangeAllowed(target, active) }
+            assertThat(failure.code).isEqualTo(ErrorCode.CLASS_SESSION_ALREADY_ACTIVE.code)
+            assertThat(failure.details).containsKey("activeSession")
+        }
+    }
+
+    @Test
+    fun givenActiveSession_whenEnsureClassChangeAllowedToTheCurrentClass_thenDoesNotFail() {
+        val active = session()
+        val entry = register(classSession = active)
+
+        entry.ensureClassChangeAllowed(active.id, active)
+        register().ensureClassChangeAllowed(null, active)
+    }
+
+    @Test
+    fun givenNoActiveSession_whenEnsureClassChangeAllowed_thenAnyChangeIsAllowed() {
+        val entry = register(classSession = session())
+
+        entry.ensureClassChangeAllowed(null, null)
+        entry.ensureClassChangeAllowed(ClassSessionId.new(), null)
     }
 }
