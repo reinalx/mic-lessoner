@@ -1,5 +1,6 @@
 package com.proactivedevs.lessoner.apirest.entries
 
+import com.proactivedevs.lessoner.apigenerator.openapi.api.model.ClassSessionAssignmentDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EditEntryRequestDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.RegisterEntryRequestDTO
@@ -8,6 +9,7 @@ import com.proactivedevs.lessoner.application.ports.input.commands.editentry.Edi
 import com.proactivedevs.lessoner.application.ports.input.commands.registerentry.RegisterEntryCommand
 import com.proactivedevs.lessoner.application.readmodels.entry.TaggedEntry
 import com.proactivedevs.lessoner.domain.classsession.ClassSessionId
+import com.proactivedevs.lessoner.domain.entry.ClassSessionRequest
 import com.proactivedevs.lessoner.domain.entry.Entry
 import com.proactivedevs.lessoner.domain.entry.EntryId
 import com.proactivedevs.lessoner.domain.entry.EntryText
@@ -43,6 +45,12 @@ abstract class EntryRestMapper {
         entry: Entry,
         tags: List<Tag>,
     ): EntryDTO
+
+    fun toClassSessionRequest(assignment: ClassSessionAssignmentDTO?): ClassSessionRequest {
+        if (assignment == null) return ClassSessionRequest.Unspecified
+        val id = assignment.id ?: return ClassSessionRequest.NoClass
+        return ClassSessionRequest.Of(ClassSessionId(id))
+    }
 
     fun toIdempotencyKey(value: UUID): IdempotencyKey = IdempotencyKey(value)
 
