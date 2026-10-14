@@ -16,6 +16,7 @@ import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.transaction.support.TransactionTemplate
 import java.time.Instant
+import java.time.temporal.ChronoUnit
 import java.util.UUID
 
 @IntegrationTest
@@ -42,14 +43,26 @@ class ClassSessionRepositoryIT {
     private fun session(
         ownerId: OwnerId = this.owner,
         endedAt: Instant? = null,
+        startedAt: Instant = this.startedAt,
+        id: ClassSessionId = ClassSessionId.new(),
     ) = ClassSession(
-        id = ClassSessionId.new(),
+        id = id,
         ownerId = ownerId,
         title = ClassSessionTitle.of("Clase con Sarah"),
         note = ClassSessionNote.of("Passive voice"),
-        startedAt = this.startedAt,
+        startedAt = startedAt,
         endedAt = endedAt,
     )
+
+    private fun finished(
+        daysAgo: Long,
+        ownerId: OwnerId = this.owner,
+        id: ClassSessionId = ClassSessionId.new(),
+    ): ClassSession {
+        val start = this.startedAt.minus(daysAgo, ChronoUnit.DAYS)
+        return session(ownerId = ownerId, startedAt = start, endedAt = start.plusSeconds(3600), id = id)
+            .also(this.repository::save)
+    }
 
     @Test
     fun givenSavedSession_whenFindById_thenReturnsTitleNoteAndTimes() {
@@ -158,6 +171,87 @@ class ClassSessionRepositoryIT {
 
         // Then
         assertThat(order).containsExactly("first", "second")
+    }
+
+    @Test
+    fun givenFinishedActiveAndForeignSessions_whenFindFinished_thenOnlyTheFinishedOnesOfTheOwnerMostRecentFirst() {
+        // Given
+        val oldest = finished(daysAgo = 9)
+        val newest = finished(daysAgo = 1)
+        val middle = finished(daysAgo = 5)
+        finished(daysAgo = 2, ownerId = this.otherOwner)
+        this.repository.save(session())
+
+        // When
+        val result = this.repository.findFinished(this.owner, 0, 20)
+
+        // Then
+        assertThat(result.items).containsExactly(newest, middle, oldest)
+        assertThat(result.totalElements).isEqualTo(3)
+        assertThat(result.totalPages).isEqualTo(1)
+        assertThat(result.page).isZero()
+        assertThat(result.size).isEqualTo(20)
+    }
+
+    @Test
+    fun givenSessionsStartedAtTheSameTime_whenFindFinished_thenTheIdBreaksTheTie() {
+        // Given
+        val low = finished(daysAgo = 3, id = ClassSessionId(UUID.fromString("00000000-0000-0000-0000-000000000001")))
+        val high = finished(daysAgo = 3, id = ClassSessionId(UUID.fromString("00000000-0000-0000-0000-000000000002")))
+
+        // When / Then
+        assertThat(this.repository.findFinished(this.owner, 0, 20).items).containsExactly(high, low)
+    }
+
+    @Test
+    fun givenFiveFinishedSessions_whenFindFinishedByPage_thenSplitsThemWithoutRepeating() {
+        // Given
+        val sessions = (1L..5L).map { finished(daysAgo = it) }
+
+        // When
+        val first = this.repository.findFinished(this.owner, 0, 2)
+        val second = this.repository.findFinished(this.owner, 1, 2)
+        val last = this.repository.findFinished(this.owner, 2, 2)
+        val beyond = this.repository.findFinished(this.owner, 3, 2)
+
+        // Then
+        assertThat(first.items).containsExactlyElementsOf(sessions.subList(0, 2))
+        assertThat(second.items).containsExactlyElementsOf(sessions.subList(2, 4))
+        assertThat(last.items).containsExactly(sessions[4])
+        assertThat(listOf(first, second, last).map { it.totalElements to it.totalPages }).containsOnly(5L to 3)
+        assertThat(beyond.items).isEmpty()
+        assertThat(beyond.totalElements).isEqualTo(5)
+    }
+
+    @Test
+    fun givenNoFinishedSessions_whenFindFinished_thenEmptyWithZeroPages() {
+        // When
+        val result = this.repository.findFinished(this.owner, 0, 20)
+
+        // Then
+        assertThat(result.items).isEmpty()
+        assertThat(result.totalElements).isZero()
+        assertThat(result.totalPages).isZero()
+    }
+
+    @Test
+    fun givenSessionsAroundTheRange_whenCountFinishedStartedBetween_thenCountsOnlyTheFinishedOnesOfTheOwnerInsideIt() {
+        // Given
+        val from = this.startedAt.minus(5, ChronoUnit.DAYS)
+        val to = this.startedAt
+        finished(daysAgo = 5)
+        finished(daysAgo = 3)
+        finished(daysAgo = 1)
+        finished(daysAgo = 0)
+        finished(daysAgo = 6)
+        finished(daysAgo = 2, ownerId = this.otherOwner)
+        this.repository.save(session(startedAt = this.startedAt.minus(4, ChronoUnit.DAYS)))
+
+        // When
+        val count = this.repository.countFinishedStartedBetween(this.owner, from, to)
+
+        // Then
+        assertThat(count).isEqualTo(3)
     }
 
     companion object {

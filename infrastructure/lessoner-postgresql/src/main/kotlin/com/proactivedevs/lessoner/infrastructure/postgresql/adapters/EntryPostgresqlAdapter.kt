@@ -8,14 +8,17 @@ import com.proactivedevs.lessoner.domain.entry.EntryId
 import com.proactivedevs.lessoner.domain.idempotency.IdempotencyKey
 import com.proactivedevs.lessoner.domain.idempotency.RequestFingerprint
 import com.proactivedevs.lessoner.domain.owner.OwnerId
+import com.proactivedevs.lessoner.infrastructure.postgresql.entities.QEntryDb
 import com.proactivedevs.lessoner.infrastructure.postgresql.mappers.EntryMapper
 import com.proactivedevs.lessoner.infrastructure.postgresql.repositories.EntryJpaRepository
+import com.querydsl.jpa.impl.JPAQueryFactory
 import org.springframework.stereotype.Repository
 
 @Repository
 class EntryPostgresqlAdapter(
     private val jpaRepository: EntryJpaRepository,
     private val mapper: EntryMapper,
+    private val queryFactory: JPAQueryFactory,
 ) : EntryRepository {
     override fun insertIfAbsent(
         entry: Entry,
@@ -57,6 +60,20 @@ class EntryPostgresqlAdapter(
             .findByOwnerIdAndClassSessionIdOrderByOccurredAtDescCreatedAtDesc(ownerId.value, classSessionId.value)
             .map(this.mapper::toDomain)
 
+    override fun findByClassSessions(
+        ownerId: OwnerId,
+        classSessionIds: Collection<ClassSessionId>,
+    ): List<Entry> =
+        this.queryFactory
+            .selectFrom(ENTRY)
+            .distinct()
+            .leftJoin(ENTRY.tagIds)
+            .fetchJoin()
+            .where(ENTRY.ownerId.eq(ownerId.value), ENTRY.classSessionId.`in`(classSessionIds.map { it.value }))
+            .orderBy(ENTRY.occurredAt.desc(), ENTRY.createdAt.desc())
+            .fetch()
+            .map(this.mapper::toDomain)
+
     override fun findForUpdate(
         ownerId: OwnerId,
         id: EntryId,
@@ -65,5 +82,9 @@ class EntryPostgresqlAdapter(
     override fun update(entry: Entry) {
         val db = this.jpaRepository.getReferenceById(entry.id.value)
         this.mapper.updateDb(entry, db)
+    }
+
+    private companion object {
+        val ENTRY: QEntryDb = QEntryDb.entryDb
     }
 }
