@@ -18,8 +18,8 @@ class StartClassSessionHandler(
     @Transactional
     override fun execute(command: StartClassSessionCommand): ClassSession {
         val ownerId = this.currentOwner.get()
-        val now = this.clock.instant()
         this.classSessionRepository.lockOwner(ownerId)
+        val now = this.clock.instant()
         val active = this.classSessionRepository.findActive(ownerId)
         if (command.finishActive) active?.let { this.classSessionRepository.save(it.finish(now)) }
         val started =

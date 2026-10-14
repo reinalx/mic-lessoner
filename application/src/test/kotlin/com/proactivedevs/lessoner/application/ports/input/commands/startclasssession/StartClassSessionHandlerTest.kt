@@ -107,4 +107,22 @@ class StartClassSessionHandlerTest {
         assertThat(saved.captured).isEqualTo(started)
         verify(exactly = 1) { repository.save(any()) }
     }
+
+    @Test
+    fun givenClock_whenExecute_thenReadsItAfterLockingTheOwner() {
+        // Given
+        givenOwnerWith(active = null)
+        val clock = mockk<Clock>()
+        every { clock.instant() } returns this.now
+
+        // When
+        StartClassSessionHandler(this.repository, this.currentOwner, clock)
+            .execute(StartClassSessionCommand(null, null, false))
+
+        // Then
+        verifyOrder {
+            repository.lockOwner(ownerId)
+            clock.instant()
+        }
+    }
 }

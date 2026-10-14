@@ -1,10 +1,13 @@
 package com.proactivedevs.lessoner.application.ports.input.commands.registerentry
 
+import com.proactivedevs.lessoner.application.ports.output.classsession.ClassSessionRepository
 import com.proactivedevs.lessoner.application.ports.output.entry.EntryRepository
 import com.proactivedevs.lessoner.application.ports.output.entry.IdempotentEntry
 import com.proactivedevs.lessoner.application.ports.output.owner.CurrentOwner
 import com.proactivedevs.lessoner.application.ports.output.tag.TagRepository
 import com.proactivedevs.lessoner.application.readmodels.entry.TaggedEntries
+import com.proactivedevs.lessoner.domain.classsession.ClassSession
+import com.proactivedevs.lessoner.domain.classsession.ClassSessionId
 import com.proactivedevs.lessoner.domain.entry.Entry
 import com.proactivedevs.lessoner.domain.entry.EntryText
 import com.proactivedevs.lessoner.domain.exceptions.ErrorCode
@@ -16,10 +19,13 @@ import com.proactivedevs.lessoner.domain.tag.Tag
 import com.proactivedevs.lessoner.domain.tag.TagColor
 import com.proactivedevs.lessoner.domain.tag.TagId
 import com.proactivedevs.lessoner.domain.tag.TagName
+import io.mockk.Runs
 import io.mockk.every
+import io.mockk.just
 import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
+import io.mockk.verifyOrder
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.instancio.Instancio
@@ -31,12 +37,14 @@ import java.util.UUID
 
 class RegisterEntryHandlerTest {
     private val entryRepository = mockk<EntryRepository>()
+    private val classSessionRepository = mockk<ClassSessionRepository>()
     private val currentOwner = mockk<CurrentOwner>()
     private val tagRepository = mockk<TagRepository>()
     private val now = Instant.parse("2026-10-14T10:00:00Z")
     private val handler =
         RegisterEntryHandler(
             this.entryRepository,
+            this.classSessionRepository,
             this.currentOwner,
             TaggedEntries(this.tagRepository),
             Clock.fixed(this.now, ZoneOffset.UTC),
@@ -44,6 +52,13 @@ class RegisterEntryHandlerTest {
     private val owner = OwnerId(UUID.randomUUID())
     private val key = IdempotencyKey(UUID.randomUUID())
     private val command = RegisterEntryCommand(this.key, " I have 30 years ", "I am 30 years old", null)
+
+    init {
+        every { classSessionRepository.lockOwner(owner) } just Runs
+        every { classSessionRepository.findActive(owner) } returns null
+    }
+
+    private fun activeSession() = ClassSession(ClassSessionId.new(), owner, null, null, now.minusSeconds(60))
 
     private fun tag(name: String) = Tag.create(this.owner, TagName.of(name), TagColor.INDIGO, this.now)
 
@@ -57,6 +72,7 @@ class RegisterEntryHandlerTest {
             EntryText.of("I am 30 years old"),
             null,
             tagIds,
+            null,
             this.now,
         ),
         fingerprint,
@@ -79,6 +95,41 @@ class RegisterEntryHandlerTest {
         assertThat(result.entry.entry.ownerId).isEqualTo(owner)
         assertThat(result.entry.entry.occurredAt).isEqualTo(now)
         assertThat(result.entry.entry.originalText.value).isEqualTo("I have 30 years")
+    }
+
+    @Test
+    fun givenActiveSession_whenExecute_thenEntryBelongsToItAfterLockingTheOwner() {
+        // Given
+        every { currentOwner.get() } returns owner
+        val active = activeSession()
+        every { classSessionRepository.findActive(owner) } returns active
+        val saved = slot<Entry>()
+        every { entryRepository.insertIfAbsent(capture(saved), key, any()) } returns true
+
+        // When
+        this.handler.execute(this.command)
+
+        // Then
+        assertThat(saved.captured.classSessionId).isEqualTo(active.id)
+        verifyOrder {
+            classSessionRepository.lockOwner(owner)
+            classSessionRepository.findActive(owner)
+            entryRepository.insertIfAbsent(saved.captured, key, any())
+        }
+    }
+
+    @Test
+    fun givenNoActiveSession_whenExecute_thenEntryHasNoSession() {
+        // Given
+        every { currentOwner.get() } returns owner
+        val saved = slot<Entry>()
+        every { entryRepository.insertIfAbsent(capture(saved), key, any()) } returns true
+
+        // When
+        this.handler.execute(this.command)
+
+        // Then
+        assertThat(saved.captured.classSessionId).isNull()
     }
 
     @Test

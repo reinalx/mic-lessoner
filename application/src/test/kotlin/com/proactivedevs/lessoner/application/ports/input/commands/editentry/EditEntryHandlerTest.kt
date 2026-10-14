@@ -51,6 +51,7 @@ class EditEntryHandlerTest {
             EntryText.of("I am 30 years old"),
             Explanation.of("Age goes with to be"),
             setOf(this.grammar.id),
+            null,
             this.registeredAt,
         )
 
