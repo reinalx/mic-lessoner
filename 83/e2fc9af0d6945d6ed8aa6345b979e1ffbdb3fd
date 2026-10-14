@@ -1,0 +1,25 @@
+openspec/changes/37-editar-entrada/design.md
+  s_48eaf81900e522::t_96281587754073 1-177
+openspec/changes/37-editar-entrada/proposal.md
+  s_48eaf81900e522::t_a0f94aae039f21 1-73
+openspec/changes/37-editar-entrada/specs/entries/spec.md
+  s_48eaf81900e522::t_346fa86ac2c55e 1-149
+openspec/changes/37-editar-entrada/tasks.md
+  s_48eaf81900e522::t_870ce02b4f14c7 1-63
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "83e2fc9af0d6945d6ed8aa6345b979e1ffbdb3fd",
+  "prompts": {},
+  "sessions": {
+    "s_48eaf81900e522": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bcae4059-4b5a-449d-a562-5afe16afaf73",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
