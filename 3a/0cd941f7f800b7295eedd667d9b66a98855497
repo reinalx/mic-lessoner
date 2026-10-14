@@ -1,0 +1,31 @@
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/entry/Entry.kt
+  s_48eaf81900e522::t_c8a6b7d7657d20 23-44
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/entry/EntryEdit.kt
+  s_48eaf81900e522::t_98e5f3ed1b7e5a 1-7
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/entry/ExplanationEdit.kt
+  s_48eaf81900e522::t_1294b397157e8f 1-9
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/exceptions/ErrorCode.kt
+  s_48eaf81900e522::t_aaeaf432e96d19 8
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/entry/EntryTest.kt
+  s_48eaf81900e522::t_7261923cda0faf 55-135
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/exceptions/ErrorCodeTest.kt
+  s_48eaf81900e522::t_b5b66baa197e87 34-39
+openspec/changes/37-editar-entrada/tasks.md
+  s_48eaf81900e522::t_f906bb32060a3d 12,17
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "3a0cd941f7f800b7295eedd667d9b66a98855497",
+  "prompts": {},
+  "sessions": {
+    "s_48eaf81900e522": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bcae4059-4b5a-449d-a562-5afe16afaf73",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
