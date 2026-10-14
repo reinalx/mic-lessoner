@@ -1,0 +1,102 @@
+openapi: 3.0.3
+
+info:
+  title: Lessoner
+  description: >
+    Register English mistakes and better ways of saying things, group them in class sessions, classify them
+    with tags and follow your progress with metrics.
+  version: 0.1.0
+
+servers:
+  - url: /api
+    description: Same origin as the SPA (locally, http://localhost:8080/api)
+
+tags:
+  - name: auth
+    description: Log in and out of the app
+<<<<<<< HEAD
+  - name: entries
+    description: Register what was said wrong and how it is said right
+  - name: tags
+    description: Classify entries with tags
+=======
+  - name: class-sessions
+    description: Start a class and keep its title and note
+>>>>>>> 80d1534 (feat(api): add class-sessions contract)
+
+security:
+  - sessionCookie: []
+
+paths:
+  /auth/login:
+    $ref: 'v1/services/auth/login.yml'
+  /auth/logout:
+    $ref: 'v1/services/auth/logout.yml'
+  /auth/me:
+    $ref: 'v1/services/auth/me.yml'
+<<<<<<< HEAD
+  /entries:
+    $ref: 'v1/services/entries/entries.yml'
+  /entries/{id}:
+    $ref: 'v1/services/entries/entries-detail.yml'
+  /tags:
+    $ref: 'v1/services/tags/tags.yml'
+=======
+  /class-sessions:
+    $ref: 'v1/services/class-sessions/class-sessions.yml'
+  /class-sessions/active:
+    $ref: 'v1/services/class-sessions/class-sessions-active.yml'
+  /class-sessions/{id}:
+    $ref: 'v1/services/class-sessions/class-sessions-detail.yml'
+>>>>>>> 80d1534 (feat(api): add class-sessions contract)
+
+components:
+  securitySchemes:
+    sessionCookie:
+      type: apiKey
+      in: cookie
+      name: SESSION
+      description: Session cookie set by the login. It is HttpOnly, so the SPA never reads it.
+    csrfHeader:
+      type: apiKey
+      in: header
+      name: X-XSRF-TOKEN
+      description: >
+        Value of the XSRF-TOKEN cookie. Required in every POST, PUT, PATCH and DELETE, login and logout included.
+  schemas:
+    Problem:
+      $ref: 'v1/components/errors/components.yml#/components/schemas/Problem'
+    ProblemFieldError:
+      $ref: 'v1/components/errors/components.yml#/components/schemas/ProblemFieldError'
+    LoginRequest:
+      $ref: 'v1/components/auth/components.yml#/components/schemas/LoginRequest'
+    LoginLockedProblem:
+      $ref: 'v1/components/auth/components.yml#/components/schemas/LoginLockedProblem'
+<<<<<<< HEAD
+    RegisterEntryRequest:
+      $ref: 'v1/components/entries/components.yml#/components/schemas/RegisterEntryRequest'
+    EditEntryRequest:
+      $ref: 'v1/components/entries/components.yml#/components/schemas/EditEntryRequest'
+    Entry:
+      $ref: 'v1/components/entries/components.yml#/components/schemas/Entry'
+    TagColor:
+      $ref: 'v1/components/tags/components.yml#/components/schemas/TagColor'
+    Tag:
+      $ref: 'v1/components/tags/components.yml#/components/schemas/Tag'
+    TagNotFoundProblem:
+      $ref: 'v1/components/tags/components.yml#/components/schemas/TagNotFoundProblem'
+  parameters:
+    IdempotencyKey:
+      $ref: 'v1/components/entries/components.yml#/components/parameters/IdempotencyKey'
+    EntryId:
+      $ref: 'v1/components/entries/components.yml#/components/parameters/EntryId'
+=======
+    ClassSession:
+      $ref: 'v1/components/class-sessions/components.yml#/components/schemas/ClassSession'
+    StartClassSessionRequest:
+      $ref: 'v1/components/class-sessions/components.yml#/components/schemas/StartClassSessionRequest'
+    UpdateClassSessionRequest:
+      $ref: 'v1/components/class-sessions/components.yml#/components/schemas/UpdateClassSessionRequest'
+    ClassSessionAlreadyActiveProblem:
+      $ref: 'v1/components/class-sessions/components.yml#/components/schemas/ClassSessionAlreadyActiveProblem'
+>>>>>>> 80d1534 (feat(api): add class-sessions contract)

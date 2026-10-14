@@ -7,6 +7,9 @@ import com.proactivedevs.lessoner.domain.entry.EntryText
 import com.proactivedevs.lessoner.domain.entry.Explanation
 import com.proactivedevs.lessoner.domain.idempotency.IdempotencyKey
 import com.proactivedevs.lessoner.domain.idempotency.RequestFingerprint
+import com.proactivedevs.lessoner.domain.classsession.ClassSessionId
+import com.proactivedevs.lessoner.domain.classsession.ClassSessionNote
+import com.proactivedevs.lessoner.domain.classsession.ClassSessionTitle
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import com.proactivedevs.lessoner.domain.tag.TagId
 import com.proactivedevs.lessoner.domain.tag.TagName
@@ -52,4 +55,16 @@ class ValueObjectMapper {
     fun toTagName(value: String): TagName = TagName.of(value)
 
     fun toValue(name: TagName): String = name.value
+
+    fun toClassSessionId(value: UUID): ClassSessionId = ClassSessionId(value)
+
+    fun toValue(id: ClassSessionId): UUID = id.value
+
+    fun toClassSessionTitle(value: String): ClassSessionTitle = ClassSessionTitle.of(value)
+
+    fun toValue(title: ClassSessionTitle): String = title.value
+
+    fun toClassSessionNote(value: String): ClassSessionNote = ClassSessionNote.of(value)
+
+    fun toValue(note: ClassSessionNote): String = note.value
 }
