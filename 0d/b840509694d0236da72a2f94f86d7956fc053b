@@ -1,0 +1,47 @@
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/entries/EntryRestMapper.kt
+  s_48eaf81900e522::t_02a5739232dbf7 6,9,15,23,26,38-44
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/tags/TagRestMapper.kt
+  s_48eaf81900e522::t_d235da6be51e23 1-17
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/tags/TagsController.kt
+  s_48eaf81900e522::t_b1affb1b8cfba2 1-17
+api-rest/src/test/kotlin/com/proactivedevs/lessoner/apirest/entries/EntriesControllerTest.kt
+  s_48eaf81900e522::t_59946a688bd3af 4,10,18-20,41,59-66,68,72-76,105-110,114,124-172,177,232,236-240,242-247,252,263-331
+api-rest/src/test/kotlin/com/proactivedevs/lessoner/apirest/tags/TagsControllerTest.kt
+  s_48eaf81900e522::t_10dc1756889d37 1-60
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/adapters/EntryPostgresqlAdapter.kt
+  s_48eaf81900e522::t_bdf3a4fa2d0fce 25-39
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/adapters/TagPostgresqlAdapter.kt
+  s_48eaf81900e522::t_8d6c3a29aca787 1-40
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/entities/EntryDb.kt
+  s_48eaf81900e522::t_84e49ef77b1638 3,5,7,9,28-31
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/entities/TagDb.kt
+  s_48eaf81900e522::t_4134824c091ad9 1-25
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/mappers/EntryMapper.kt
+  s_48eaf81900e522::t_f67ca0a5fee4aa 21,51
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/mappers/TagMapper.kt
+  s_48eaf81900e522::t_22586f2e95e590 1-21
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/mappers/ValueObjectMapper.kt
+  s_48eaf81900e522::t_e9e0d06861ae8c 11-12,47-54
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/repositories/EntryJpaRepository.kt
+  s_48eaf81900e522::t_0f8fe794d552ab 37-46
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/repositories/TagJpaRepository.kt
+  s_48eaf81900e522::t_5244a9c16a039e 1-36
+infrastructure/lessoner-postgresql/src/main/resources/db/migration/V202610141300__create_tag.sql
+  s_48eaf81900e522::t_d83d263f409f29 1-20
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "0db840509694d0236da72a2f94f86d7956fc053b",
+  "prompts": {},
+  "sessions": {
+    "s_48eaf81900e522": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bcae4059-4b5a-449d-a562-5afe16afaf73",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
