@@ -1,0 +1,29 @@
+boot/src/main/kotlin/com/proactivedevs/lessoner/tags/InitialTagCatalogRunner.kt
+  s_48eaf81900e522::t_62b799ad0aea56 1-20
+boot/src/test/kotlin/com/proactivedevs/lessoner/entries/EntriesIT.kt
+  s_48eaf81900e522::t_17a69aed4d8fab 63-86,128-129,352,357-358,531-752
+boot/src/test/kotlin/com/proactivedevs/lessoner/persistence/EntryRepositoryIT.kt
+  s_48eaf81900e522::t_92da1152a8deb7 4,13-15,28-30,37-41,45,51,172-245
+boot/src/test/kotlin/com/proactivedevs/lessoner/persistence/TagRepositoryIT.kt
+  s_48eaf81900e522::t_826e0de6782444 1-154
+boot/src/test/kotlin/com/proactivedevs/lessoner/tags/TagsIT.kt
+  s_48eaf81900e522::t_0d160f76befabf 1-182
+openspec/changes/47-catalogo-etiquetas/tasks.md
+  s_48eaf81900e522::t_facd79036eeed3 46,48,53,60,62,68,71,74,79,85
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "fff0c2b205c89e458d5ea758e76f166aa3148af3",
+  "prompts": {},
+  "sessions": {
+    "s_48eaf81900e522": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bcae4059-4b5a-449d-a562-5afe16afaf73",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
