@@ -43,4 +43,9 @@ class ErrorCodeTest {
         assertThat(ErrorCode.TAG_NOT_FOUND.status).isEqualTo(404)
         assertThat(ErrorCode.TAG_NOT_FOUND.message).isEqualTo("Tag not found")
     }
+
+    @Test
+    fun classSessionAlreadyActive_hasConflictStatus() {
+        assertThat(ErrorCode.CLASS_SESSION_ALREADY_ACTIVE.status).isEqualTo(409)
+    }
 }

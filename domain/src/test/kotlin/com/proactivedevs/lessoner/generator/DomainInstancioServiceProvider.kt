@@ -12,6 +12,8 @@ class DomainInstancioServiceProvider : InstancioServiceProvider {
             ExplanationGenerator(),
             RequestFingerprintGenerator(),
             TagNameGenerator(),
+            ClassSessionTitleGenerator(),
+            ClassSessionNoteGenerator(),
         ).associateBy { it.targetClass() }
 
     override fun getGeneratorProvider(): InstancioServiceProvider.GeneratorProvider =

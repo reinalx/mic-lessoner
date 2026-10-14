@@ -1,0 +1,93 @@
+package com.proactivedevs.lessoner.domain.classsession
+
+import com.proactivedevs.lessoner.domain.exceptions.ErrorCode
+import com.proactivedevs.lessoner.domain.exceptions.FunctionalException
+import com.proactivedevs.lessoner.domain.owner.OwnerId
+import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
+import org.instancio.Instancio
+import org.junit.jupiter.api.Test
+import java.time.Instant
+
+class ClassSessionTest {
+    private val now = Instant.parse("2026-10-13T10:00:00Z")
+
+    private fun aSession(endedAt: Instant? = null): ClassSession =
+        Instancio.create(ClassSession::class.java).copy(startedAt = this.now.minusSeconds(3600), endedAt = endedAt)
+
+    @Test
+    fun givenNoActiveSession_whenStart_thenStartsWithoutEndTime() {
+        // Given
+        val ownerId = Instancio.create(OwnerId::class.java)
+        val title = ClassSessionTitle.of("Clase con Sarah")
+
+        // When
+        val session = ClassSession.start(ownerId, title, null, this.now, active = null)
+
+        // Then
+        assertThat(session.ownerId).isEqualTo(ownerId)
+        assertThat(session.title).isEqualTo(title)
+        assertThat(session.note).isNull()
+        assertThat(session.startedAt).isEqualTo(this.now)
+        assertThat(session.endedAt).isNull()
+        assertThat(session.isActive).isTrue()
+    }
+
+    @Test
+    fun givenActiveSession_whenStart_thenFailsWithItsData() {
+        // Given
+        val active = aSession().copy(title = ClassSessionTitle.of("Clase con Sarah"), note = null)
+
+        // When / Then
+        assertThatThrownBy {
+            ClassSession.start(active.ownerId, null, null, this.now, active)
+        }.isInstanceOfSatisfying(FunctionalException::class.java) {
+            assertThat(it.code).isEqualTo(ErrorCode.CLASS_SESSION_ALREADY_ACTIVE.code)
+            assertThat(it.status).isEqualTo(409)
+            assertThat(it.details).containsEntry(
+                "activeSession",
+                mapOf(
+                    "id" to active.id.value,
+                    "title" to "Clase con Sarah",
+                    "note" to null,
+                    "startedAt" to active.startedAt,
+                    "endedAt" to null,
+                ),
+            )
+        }
+    }
+
+    @Test
+    fun givenActiveSession_whenFinish_thenSetsEndTime() {
+        // When
+        val finished = aSession().finish(this.now)
+
+        // Then
+        assertThat(finished.endedAt).isEqualTo(this.now)
+        assertThat(finished.isActive).isFalse()
+    }
+
+    @Test
+    fun givenFinishedSession_whenFinish_thenFails() {
+        // Given
+        val finished = aSession(endedAt = this.now)
+
+        // When / Then
+        assertThatThrownBy { finished.finish(this.now.plusSeconds(1)) }.isInstanceOf(IllegalStateException::class.java)
+    }
+
+    @Test
+    fun givenSession_whenDescribe_thenReplacesTitleAndNoteKeepingTimes() {
+        // Given
+        val session = aSession(endedAt = this.now)
+
+        // When
+        val described = session.describe(null, ClassSessionNote.of("Unit 4"))
+
+        // Then
+        assertThat(described.title).isNull()
+        assertThat(described.note).isEqualTo(ClassSessionNote.of("Unit 4"))
+        assertThat(described.startedAt).isEqualTo(session.startedAt)
+        assertThat(described.endedAt).isEqualTo(session.endedAt)
+    }
+}
