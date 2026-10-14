@@ -1,0 +1,45 @@
+package com.proactivedevs.lessoner.infrastructure.postgresql.adapters
+
+import com.proactivedevs.lessoner.application.ports.output.entry.EntryRepository
+import com.proactivedevs.lessoner.application.ports.output.entry.IdempotentEntry
+import com.proactivedevs.lessoner.domain.entry.Entry
+import com.proactivedevs.lessoner.domain.idempotency.IdempotencyKey
+import com.proactivedevs.lessoner.domain.idempotency.RequestFingerprint
+import com.proactivedevs.lessoner.domain.owner.OwnerId
+import com.proactivedevs.lessoner.infrastructure.postgresql.mappers.EntryMapper
+import com.proactivedevs.lessoner.infrastructure.postgresql.repositories.EntryJpaRepository
+import org.springframework.stereotype.Repository
+
+@Repository
+class EntryPostgresqlAdapter(
+    private val jpaRepository: EntryJpaRepository,
+    private val mapper: EntryMapper,
+) : EntryRepository {
+    override fun insertIfAbsent(
+        entry: Entry,
+        key: IdempotencyKey,
+        fingerprint: RequestFingerprint,
+    ): Boolean {
+        val db = this.mapper.toDb(entry, key, fingerprint)
+        return this.jpaRepository.insertIfAbsent(
+            db.id,
+            db.ownerId,
+            db.originalText,
+            db.correctedText,
+            db.explanation,
+            db.occurredAt,
+            db.createdAt,
+            db.updatedAt,
+            db.idempotencyKey,
+            db.requestFingerprint,
+        ) == 1
+    }
+
+    override fun findByIdempotencyKey(
+        ownerId: OwnerId,
+        key: IdempotencyKey,
+    ): IdempotentEntry? =
+        this.jpaRepository
+            .findByOwnerIdAndIdempotencyKey(ownerId.value, key.value)
+            ?.let(this.mapper::toIdempotentEntry)
+}

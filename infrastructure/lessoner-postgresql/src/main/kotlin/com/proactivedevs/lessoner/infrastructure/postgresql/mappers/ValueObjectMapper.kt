@@ -2,6 +2,11 @@ package com.proactivedevs.lessoner.infrastructure.postgresql.mappers
 
 import com.proactivedevs.lessoner.domain.auth.PasswordFingerprint
 import com.proactivedevs.lessoner.domain.auth.Username
+import com.proactivedevs.lessoner.domain.entry.EntryId
+import com.proactivedevs.lessoner.domain.entry.EntryText
+import com.proactivedevs.lessoner.domain.entry.Explanation
+import com.proactivedevs.lessoner.domain.idempotency.IdempotencyKey
+import com.proactivedevs.lessoner.domain.idempotency.RequestFingerprint
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import org.springframework.stereotype.Component
 import java.util.UUID
@@ -19,4 +24,22 @@ class ValueObjectMapper {
     fun toPasswordFingerprint(value: String): PasswordFingerprint = PasswordFingerprint.restore(value)
 
     fun toValue(fingerprint: PasswordFingerprint): String = fingerprint.value
+
+    fun toEntryId(value: UUID): EntryId = EntryId(value)
+
+    fun toValue(entryId: EntryId): UUID = entryId.value
+
+    fun toEntryText(value: String): EntryText = EntryText.of(value)
+
+    fun toValue(text: EntryText): String = text.value
+
+    fun toExplanation(value: String?): Explanation? = Explanation.ofNullable(value)
+
+    fun toValue(explanation: Explanation?): String? = explanation?.value
+
+    fun toValue(key: IdempotencyKey): UUID = key.value
+
+    fun toRequestFingerprint(value: String): RequestFingerprint = RequestFingerprint.restore(value)
+
+    fun toValue(fingerprint: RequestFingerprint): String = fingerprint.value
 }
