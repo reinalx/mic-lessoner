@@ -1,0 +1,42 @@
+post:
+  tags: [entries]
+  operationId: registerEntry
+  summary: Register an entry
+  description: >
+    Registers what the owner said wrong and how it is said right. The date is the moment of the registration.
+    Repeating the same Idempotency-Key with the same content returns the entry already registered (200) instead of
+    creating another one; with other content it fails with IDEMPOTENCY_KEY_REUSED.
+  security:
+    - sessionCookie: []
+      csrfHeader: []
+  parameters:
+    - $ref: '../../components/entries/components.yml#/components/parameters/IdempotencyKey'
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '../../components/entries/components.yml#/components/schemas/RegisterEntryRequest'
+  responses:
+    '200':
+      description: The key was already used with the same content. The entry registered then.
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/entries/components.yml#/components/schemas/Entry'
+    '201':
+      description: Entry registered
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/entries/components.yml#/components/schemas/Entry'
+    '400':
+      $ref: '../../components/errors/components.yml#/components/responses/BadRequest'
+    '401':
+      $ref: '../../components/errors/components.yml#/components/responses/Unauthorized'
+    '403':
+      $ref: '../../components/errors/components.yml#/components/responses/Forbidden'
+    '409':
+      $ref: '../../components/errors/components.yml#/components/responses/Conflict'
+    '500':
+      $ref: '../../components/errors/components.yml#/components/responses/InternalServerError'
