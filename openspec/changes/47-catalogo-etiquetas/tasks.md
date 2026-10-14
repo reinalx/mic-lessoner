@@ -43,45 +43,45 @@
 
 ## 4. Persistencia (`infrastructure/lessoner-postgresql`)
 
-- [ ] 4.1 Migración `V<AAAAMMDDHHmm>__create_tag.sql` (design.md §6), posterior a la de `entry`. Verificar con
+- [x] 4.1 Migración `V<AAAAMMDDHHmm>__create_tag.sql` (design.md §6), posterior a la de `entry`. Verificar con
   `DatabaseMigrationIT` y Hibernate en `validate`.
-- [ ] 4.2 `TagDb`, `TagMapper`, métodos nuevos de `ValueObjectMapper`, `TagJpaRepository` (marca nativa con
+- [x] 4.2 `TagDb`, `TagMapper`, métodos nuevos de `ValueObjectMapper`, `TagJpaRepository` (marca nativa con
   `ON CONFLICT DO NOTHING` y consulta de uso con `LEFT JOIN` y `GROUP BY`) y `TagPostgresqlAdapter`. Verificar con
   `TagRepositoryIT` en `boot`: `claimInitialCatalog` devuelve `true` la primera vez y `false` después, también con dos
   hilos a la vez; `findUsages` cuenta por propietario e incluye las de uso `0`; `findAllByIds` no devuelve etiquetas de
   otro propietario; el índice rechaza «gramática» si ya existe «Gramática» para el mismo propietario.
-- [ ] 4.3 `EntryDb.tagIds` sobre `entry_tag`, y `insertIfAbsent`, `findByIdempotencyKey`, `findForUpdate` y `update`
+- [x] 4.3 `EntryDb.tagIds` sobre `entry_tag`, y `insertIfAbsent`, `findByIdempotencyKey`, `findForUpdate` y `update`
   con las etiquetas. Verificar con `EntryRepositoryIT`: inserta las filas de `entry_tag` solo si inserta la entrada;
   lee el conjunto; `update` sustituye el conjunto y deja igual el resto de columnas que ya probaba #37.
   «QueryDSL para búsquedas» no aplica: no hay búsquedas con filtros.
 
 ## 5. API REST (`api-rest`)
 
-- [ ] 5.1 `TagsController` y `TagRestMapper`. Verificar con `TagsControllerTest` (`@WebMvcTest`): `200` con la lista en
+- [x] 5.1 `TagsController` y `TagRestMapper`. Verificar con `TagsControllerTest` (`@WebMvcTest`): `200` con la lista en
   el orden del caso de uso y `color` como clave.
-- [ ] 5.2 `EntryRestMapper` y `EntriesController` con `tagIds` y `tags` (de `TaggedEntry`). Verificar con
+- [x] 5.2 `EntryRestMapper` y `EntriesController` con `tagIds` y `tags` (de `TaggedEntry`). Verificar con
   `EntriesControllerTest`: `tagIds` ausente → comando sin etiquetas en el alta y `null` en la edición; `tags` en el
   `201`, el `200` del reintento y el `200` del `PATCH`; `404` con `code` `TAG_NOT_FOUND` y `details.tagIds`.
 
 ## 6. Arranque y tests de integración (`boot`)
 
-- [ ] 6.1 `ApplicationRunner` que lanza `SeedInitialTagCatalog` con `AuthProperties.ownerId` (design.md §3). Verificar
+- [x] 6.1 `ApplicationRunner` que lanza `SeedInitialTagCatalog` con `AuthProperties.ownerId` (design.md §3). Verificar
   con un test que, al arrancar el contexto de `@IntegrationTest`, `TestAuth.OWNER_ID` tiene las 12 etiquetas, y que
   volver a lanzar el comando no añade ninguna.
-- [ ] 6.2 `TagsIT` (`@IntegrationTest`, borrando antes de cada caso las entradas del propietario de prueba). Verificar
+- [x] 6.2 `TagsIT` (`@IntegrationTest`, borrando antes de cada caso las entradas del propietario de prueba). Verificar
   cada escenario de `specs/tags/spec.md`: catálogo y colores, orden alfabético sin entradas, las más usadas primero y
   el cambio de orden, etiqueta de otro propietario (insertada por SQL) que no aparece, y `401` sin sesión.
-- [ ] 6.3 Casos de etiquetas en `EntriesIT`. Verificar cada escenario de `specs/entries/spec.md`: alta con dos, sin,
+- [x] 6.3 Casos de etiquetas en `EntriesIT`. Verificar cada escenario de `specs/entries/spec.md`: alta con dos, sin,
   repetidas, de otro propietario y que no existen (`404` y ninguna fila nueva); orden de `tags`; `pending` en el alta y
   al editar (completar explicación con y sin etiquetas, completar y quitar etiquetas); edición que sustituye, quita,
   conserva y reenvía en otro orden sin mover `updatedAt`; `TAG_NOT_FOUND` al editar sin cambiar nada; reintento con
   las etiquetas en otro orden (`200`) y con otras (`409`).
-- [ ] 6.4 Si `ListClassSessionEntries` de #18 ya está en la rama base, que sus entradas lleven `tags` usando
+- [x] 6.4 Si `ListClassSessionEntries` de #18 ya está en la rama base, que sus entradas lleven `tags` usando
   `TaggedEntries`. Verificar con un caso en su IT de una entrada con etiquetas. Si #18 aún no está, anotarlo en la PR
   para que lo haga #18.
 
 ## 7. Cierre
 
-- [ ] 7.1 `./mvnw verify` en verde (Spotless, ktlint y JaCoCo) y checklist de la definición de hecho de
+- [x] 7.1 `./mvnw verify` en verde (Spotless, ktlint y JaCoCo) y checklist de la definición de hecho de
   reinalx/mic-lessoner#47 actualizado. Comprobar que todas las consultas nuevas filtran por el propietario autenticado
   (o por el configurado, en el arranque).
