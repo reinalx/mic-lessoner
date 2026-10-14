@@ -1,0 +1,21 @@
+.github/workflows/project-status.yml
+  s_b839fb1a18e3ab::t_de7f999026c8db 43-44,105-107
+CONTRIBUTING.md
+  s_b839fb1a18e3ab::t_21bb5013aa6f77 38-50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "76b1cd73339e61dee38c77210eecec2b6b3113d4",
+  "prompts": {},
+  "sessions": {
+    "s_b839fb1a18e3ab": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "0e8a7067-c86f-4b1f-b1b9-3b92f053d46d",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
