@@ -72,6 +72,8 @@ components:
       $ref: 'v1/components/auth/components.yml#/components/schemas/LoginRequest'
     LoginLockedProblem:
       $ref: 'v1/components/auth/components.yml#/components/schemas/LoginLockedProblem'
+    ClassSessionAssignment:
+      $ref: 'v1/components/entries/components.yml#/components/schemas/ClassSessionAssignment'
     RegisterEntryRequest:
       $ref: 'v1/components/entries/components.yml#/components/schemas/RegisterEntryRequest'
     EditEntryRequest:
