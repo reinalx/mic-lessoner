@@ -1,0 +1,23 @@
+boot/src/test/kotlin/com/proactivedevs/lessoner/config/AuthClient.kt
+  s_48eaf81900e522::t_5a7bd5be191b0c 4,9,50-56,69-77,80
+boot/src/test/kotlin/com/proactivedevs/lessoner/entries/EntriesIT.kt
+  s_48eaf81900e522::t_9f34edc4847ba9 259-503
+openspec/changes/37-editar-entrada/tasks.md
+  s_48eaf81900e522::t_6cc75768a9aa05 49,51,61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a33d77e19d65f1a13a1b4e8e32bce9c311d261be",
+  "prompts": {},
+  "sessions": {
+    "s_48eaf81900e522": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bcae4059-4b5a-449d-a562-5afe16afaf73",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
