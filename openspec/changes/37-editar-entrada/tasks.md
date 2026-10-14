@@ -46,9 +46,9 @@
 
 ## 6. Tests de integración (`boot`)
 
-- [ ] 6.1 Ampliar `AuthClient` con un `patch(path, session, body)` que añada la cookie y la cabecera CSRF, como el
+- [x] 6.1 Ampliar `AuthClient` con un `patch(path, session, body)` que añada la cookie y la cabecera CSRF, como el
   `post` de #28. Verificar que `AuthIT` y `EntriesIT` siguen en verde.
-- [ ] 6.2 Casos de edición en `EntriesIT` (`@IntegrationTest`), uno por escenario de `specs/entries/spec.md`: cada
+- [x] 6.2 Casos de edición en `EntriesIT` (`@IntegrationTest`), uno por escenario de `specs/entries/spec.md`: cada
   campo, los tres a la vez, espacios, quitar la explicación, `{}`, campos en blanco o largos (y nada cambia), `occurredAt`
   del cuerpo ignorado, completar la explicación (`pending` `false`) y quitarla (`true`), `updatedAt` que cambia y que no
   cambia sin cambios ni al repetir el `PATCH`, entrada de otro propietario (insertada por SQL) y que no existe (`404`),
@@ -58,6 +58,6 @@
 
 ## 7. Cierre
 
-- [ ] 7.1 `./mvnw verify` en verde (Spotless, ktlint y JaCoCo) y checklist de la definición de hecho de
+- [x] 7.1 `./mvnw verify` en verde (Spotless, ktlint y JaCoCo) y checklist de la definición de hecho de
   reinalx/mic-lessoner#37 actualizado. «Migraciones Flyway» y «QueryDSL para búsquedas» no aplican: no cambia el
   esquema ni hay búsquedas.

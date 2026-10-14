@@ -1,11 +1,12 @@
 package com.proactivedevs.lessoner.config
 
 import jakarta.servlet.http.Cookie
+import org.springframework.http.HttpMethod
 import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.MvcResult
 import org.springframework.test.web.servlet.get
-import org.springframework.test.web.servlet.post
+import org.springframework.test.web.servlet.request
 
 class AuthClient(
     private val mockMvc: MockMvc,
@@ -46,6 +47,13 @@ class AuthClient(
         csrf: Cookie? = newCsrfCookie(),
     ): MvcResult = postWithCsrf(path, csrf, session, body, headers)
 
+    fun patch(
+        path: String,
+        session: Cookie?,
+        body: String,
+        csrf: Cookie? = newCsrfCookie(),
+    ): MvcResult = sendWithCsrf(HttpMethod.PATCH, path, csrf, session, body)
+
     fun newSession(): Cookie {
         val result = logIn()
         check(result.response.status == 204) { "Login failed with ${result.response.status}" }
@@ -58,9 +66,18 @@ class AuthClient(
         session: Cookie?,
         body: String?,
         headers: Map<String, String> = emptyMap(),
+    ): MvcResult = sendWithCsrf(HttpMethod.POST, path, csrf, session, body, headers)
+
+    private fun sendWithCsrf(
+        method: HttpMethod,
+        path: String,
+        csrf: Cookie?,
+        session: Cookie?,
+        body: String?,
+        headers: Map<String, String> = emptyMap(),
     ): MvcResult =
         this.mockMvc
-            .post(path) {
+            .request(method, path) {
                 contentType = MediaType.APPLICATION_JSON
                 body?.let { content = it }
                 csrf?.let {
