@@ -1,0 +1,35 @@
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/classsession/ClassEntryStats.kt
+  s_48eaf81900e522::t_3707dd65e5dadb 1-19
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/classsession/ClassSession.kt
+  s_48eaf81900e522::t_d06b63741cf47a 7-8,35-36
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/classsession/ClassSessionOverview.kt
+  s_48eaf81900e522::t_17158d0602eb7c 1-22
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/classsession/ClassSessionSummary.kt
+  s_48eaf81900e522::t_67ca8efd4add90 24-26,29-31,34
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/classsession/MonthRange.kt
+  s_48eaf81900e522::t_6d5c4cce1fbd3c 1-26
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/classsession/ClassEntryStatsTest.kt
+  s_48eaf81900e522::t_a7815eef1f3f4c 1-54
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/classsession/ClassSessionOverviewTest.kt
+  s_48eaf81900e522::t_f45438ad759c2d 1-87
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/classsession/ClassSessionTest.kt
+  s_48eaf81900e522::t_11800e933c8809 11-12,132-141
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/classsession/MonthRangeTest.kt
+  s_48eaf81900e522::t_95e4578c4a8664 1-29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "926d8abdd006cba9630fef6ed1bd3d90d7236bba",
+  "prompts": {},
+  "sessions": {
+    "s_48eaf81900e522": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bcae4059-4b5a-449d-a562-5afe16afaf73",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
