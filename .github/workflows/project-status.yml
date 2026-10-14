@@ -40,7 +40,8 @@ jobs:
         with:
           github-token: ${{ env.PROJECT_TOKEN }}
           script: |
-            // A parent issue takes the least advanced status of its sub-issues.
+            // A parent follows its sub-issues: Done when all are done, In review when all are at least in review,
+            // In progress as soon as one has started, otherwise the least advanced of them (e.g. Ready when all are).
             const ORDER = ['Backlog', 'To refinement', 'Ready', 'In progress', 'In review', 'Done']
 
             const { user } = await github.graphql(
@@ -101,7 +102,9 @@ jobs:
                 .filter((status) => ORDER.includes(status))
               if (statuses.length === 0 || !itemOf(parent) || discarded(parent)) return false
 
-              const status = ORDER[Math.min(...statuses.map((s) => ORDER.indexOf(s)))]
+              const ranks = statuses.map((s) => ORDER.indexOf(s))
+              const [least, most] = [Math.min(...ranks), Math.max(...ranks)]
+              const status = ORDER[least >= ORDER.indexOf('In review') ? least : most >= ORDER.indexOf('In progress') ? ORDER.indexOf('In progress') : least]
               const current = itemOf(parent).fieldValueByName?.name
               const done = status === 'Done'
               const toggle = done !== (parent.state === 'CLOSED')

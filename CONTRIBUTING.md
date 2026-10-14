@@ -35,11 +35,19 @@ entra y aprueba; Claude especifica e implementa lo que se le manda.
 
 #### Estado de las issues padre
 
-Una issue con sub-issues (historia o épica) no se mueve a mano: está en el estado **menos avanzado** de sus hijas,
-en el orden de la tabla (`Backlog` < `To refinement` < `Ready` < `In progress` < `In review` < `Done`). Con cuatro
-subtareas en `Done` y una en `In progress`, la historia está en `In progress`; cuando esa pasa a `In review`, la
-historia también; cuando todas están en `Done`, la historia pasa a `Done` y se cierra. Si se reabre una hija, el
-padre vuelve atrás y se reabre. Sube en cadena: subtarea → historia → épica.
+Una issue con sub-issues (historia o épica) no se mueve a mano: su estado sale del de sus hijas.
+
+| Estado de las hijas | Estado del padre |
+|---|---|
+| Todas en `Ready` (o más allá) y ninguna ha empezado | `Ready` |
+| Alguna ha empezado (`In progress`, o ya en `In review` o `Done`) y no todas están en `In review` | `In progress` |
+| Todas en `In review` o `Done` | `In review` |
+| Todas en `Done` | `Done` (y se cierra) |
+| Alguna sin aprobar (`Backlog` o `To refinement`) y ninguna ha empezado | la menos avanzada de ellas |
+
+Así, con cuatro subtareas en `Done` y una en `In progress`, la historia está en `In progress`; cuando esa pasa a
+`In review`, la historia también. Si se reabre una hija, el padre vuelve atrás y se reabre. Sube en cadena:
+subtarea → historia → épica.
 
 - Una hija cerrada cuenta como `Done`; una cerrada como *not planned* o fuera del tablero no cuenta.
 - Lo recalcula el workflow *Project status* cada vez que cambia una hija: al mover las issues de una PR y al cerrarse
