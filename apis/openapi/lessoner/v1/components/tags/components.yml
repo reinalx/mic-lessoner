@@ -1,0 +1,42 @@
+components:
+  schemas:
+    TagColor:
+      type: string
+      description: >
+        Key of the tag palette. The SPA maps each key to its background and text colors; the API never sends colors.
+      enum: [INDIGO, GREEN, ORANGE, PINK, SKY, PURPLE, YELLOW, TEAL, LIME, CYAN, RED, SLATE]
+    Tag:
+      type: object
+      description: A tag to classify entries
+      properties:
+        id:
+          type: string
+          format: uuid
+        name:
+          type: string
+          example: Preposiciones
+        color:
+          $ref: '#/components/schemas/TagColor'
+      required:
+        - id
+        - name
+        - color
+    TagNotFoundProblem:
+      description: Some of the tags sent do not exist or belong to another user
+      allOf:
+        - $ref: '../errors/components.yml#/components/schemas/Problem'
+        - type: object
+          properties:
+            details:
+              type: object
+              properties:
+                tagIds:
+                  type: array
+                  minItems: 1
+                  items:
+                    type: string
+                    format: uuid
+              required:
+                - tagIds
+          required:
+            - details

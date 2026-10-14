@@ -1,10 +1,10 @@
 ## 1. Contrato de API (primer commit tras el change; desbloquea reinalx/spa-lessoner#15)
 
-- [ ] 1.1 Crear `v1/components/tags/components.yml` (`TagColor`, `Tag`, `TagNotFoundProblem`) y
+- [x] 1.1 Crear `v1/components/tags/components.yml` (`TagColor`, `Tag`, `TagNotFoundProblem`) y
   `v1/services/tags/tags.yml` con `GET` (`listTags`), y registrar el tag `tags`, el path `/tags` y los esquemas en
   `openapi-rest.yml` (design.md §1). Verificar que `./mvnw -pl api-rest -am generate-sources` genera
   `TagsApi.listTags(): ResponseEntity<List<TagDTO>>` y el `enum` de colores.
-- [ ] 1.2 Añadir `tagIds` a `RegisterEntryRequest` y a `EditEntryRequest`, `tags` (obligatorio) y la nueva descripción
+- [x] 1.2 Añadir `tagIds` a `RegisterEntryRequest` y a `EditEntryRequest`, `tags` (obligatorio) y la nueva descripción
   de `pending` a `Entry`, el `404` `TagNotFoundProblem` a `POST /api/entries` y la descripción de los dos códigos al
   `404` de `PATCH /api/entries/{id}` (design.md §1). Verificar que los DTO generados tienen `tagIds: List<UUID>?` y
   `tags: List<TagDTO>`, y que `npx @redocly/cli lint apis/openapi/lessoner/openapi-rest.yml` no da errores.

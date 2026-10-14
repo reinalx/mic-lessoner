@@ -16,6 +16,8 @@ tags:
     description: Log in and out of the app
   - name: entries
     description: Register what was said wrong and how it is said right
+  - name: tags
+    description: Classify entries with tags
 
 security:
   - sessionCookie: []
@@ -31,6 +33,8 @@ paths:
     $ref: 'v1/services/entries/entries.yml'
   /entries/{id}:
     $ref: 'v1/services/entries/entries-detail.yml'
+  /tags:
+    $ref: 'v1/services/tags/tags.yml'
 
 components:
   securitySchemes:
@@ -60,6 +64,12 @@ components:
       $ref: 'v1/components/entries/components.yml#/components/schemas/EditEntryRequest'
     Entry:
       $ref: 'v1/components/entries/components.yml#/components/schemas/Entry'
+    TagColor:
+      $ref: 'v1/components/tags/components.yml#/components/schemas/TagColor'
+    Tag:
+      $ref: 'v1/components/tags/components.yml#/components/schemas/Tag'
+    TagNotFoundProblem:
+      $ref: 'v1/components/tags/components.yml#/components/schemas/TagNotFoundProblem'
   parameters:
     IdempotencyKey:
       $ref: 'v1/components/entries/components.yml#/components/parameters/IdempotencyKey'
