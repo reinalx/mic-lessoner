@@ -9,12 +9,12 @@
 
 ## 2. Dominio
 
-- [ ] 2.1 `EntryEdit` y `ExplanationEdit` (`Keep` / `Replace`) en `domain/entry`, y `Entry.edit(edit, now)` según
+- [x] 2.1 `EntryEdit` y `ExplanationEdit` (`Keep` / `Replace`) en `domain/entry`, y `Entry.edit(edit, now)` según
   design.md §2. Verificar con tests: cambia cada campo por separado y varios a la vez; recorta espacios; `Replace(null)`
   quita la explicación; `isPending` pasa a `false` al completar y a `true` al quitar la explicación; sin cambios
   devuelve la misma entrada con el mismo `updatedAt`; con cambios, `updatedAt` es `now` truncado a microsegundos;
   `occurredAt`, `createdAt`, `id`, `ownerId` y la huella del alta no cambian nunca.
-- [ ] 2.2 `ENTRY_NOT_FOUND(404)` en `ErrorCode`. Verificar con `ErrorCodeTest`.
+- [x] 2.2 `ENTRY_NOT_FOUND(404)` en `ErrorCode`. Verificar con `ErrorCodeTest`.
 
 ## 3. Caso de uso (`application`)
 

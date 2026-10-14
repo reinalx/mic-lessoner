@@ -52,4 +52,85 @@ class EntryTest {
         assertThat(register(Explanation.of("x")).registrationFingerprint())
             .isNotEqualTo(register().registrationFingerprint())
     }
+
+    private val later = Instant.parse("2026-10-15T08:00:00.987654321Z")
+    private val laterTruncated = Instant.parse("2026-10-15T08:00:00.987654Z")
+
+    private fun text(raw: String) = EntryText.of(raw)
+
+    @Test
+    fun givenCorrectedText_whenEdit_thenOnlyThatTextAndUpdatedAtChange() {
+        val entry = register(Explanation.of("x"))
+
+        val edited = entry.edit(EntryEdit(correctedText = text("I am thirty")), later)
+
+        assertThat(edited.correctedText).isEqualTo(text("I am thirty"))
+        assertThat(edited.originalText).isEqualTo(entry.originalText)
+        assertThat(edited.explanation).isEqualTo(entry.explanation)
+        assertThat(edited.updatedAt).isEqualTo(laterTruncated)
+    }
+
+    @Test
+    fun givenEveryField_whenEdit_thenAllChange() {
+        val edited =
+            register().edit(
+                EntryEdit(text("a"), text("b"), ExplanationEdit.Replace(Explanation.of("c"))),
+                later,
+            )
+
+        assertThat(edited.originalText).isEqualTo(text("a"))
+        assertThat(edited.correctedText).isEqualTo(text("b"))
+        assertThat(edited.explanation).isEqualTo(Explanation.of("c"))
+    }
+
+    @Test
+    fun givenPendingEntry_whenCompleteExplanation_thenNotPending() {
+        val edited = register().edit(EntryEdit(explanation = ExplanationEdit.Replace(Explanation.of("x"))), later)
+
+        assertThat(edited.isPending).isFalse()
+    }
+
+    @Test
+    fun givenCompleteEntry_whenRemoveExplanation_thenPendingAgain() {
+        val edited = register(Explanation.of("x")).edit(EntryEdit(explanation = ExplanationEdit.Replace(null)), later)
+
+        assertThat(edited.explanation).isNull()
+        assertThat(edited.isPending).isTrue()
+    }
+
+    @Test
+    fun givenPendingEntry_whenEditOnlyText_thenStillPending() {
+        assertThat(register().edit(EntryEdit(correctedText = text("other")), later).isPending).isTrue()
+    }
+
+    @Test
+    fun givenNoChanges_whenEdit_thenSameEntry() {
+        val entry = register(Explanation.of("x"))
+
+        assertThat(entry.edit(EntryEdit(), later)).isSameAs(entry)
+    }
+
+    @Test
+    fun givenSameValues_whenEdit_thenSameEntryAndUpdatedAt() {
+        val entry = register(Explanation.of("x"))
+        val sameValues =
+            EntryEdit(entry.originalText, entry.correctedText, ExplanationEdit.Replace(entry.explanation))
+
+        val edited = entry.edit(sameValues, later)
+
+        assertThat(edited).isSameAs(entry)
+        assertThat(edited.updatedAt).isEqualTo(entry.updatedAt)
+    }
+
+    @Test
+    fun givenEdit_whenEdit_thenIdentityAndDatesStay() {
+        val entry = register()
+
+        val edited = entry.edit(EntryEdit(correctedText = text("other")), later)
+
+        assertThat(edited.id).isEqualTo(entry.id)
+        assertThat(edited.ownerId).isEqualTo(entry.ownerId)
+        assertThat(edited.occurredAt).isEqualTo(entry.occurredAt)
+        assertThat(edited.createdAt).isEqualTo(entry.createdAt)
+    }
 }

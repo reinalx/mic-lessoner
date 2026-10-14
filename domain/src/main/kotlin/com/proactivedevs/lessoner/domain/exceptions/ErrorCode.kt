@@ -5,6 +5,7 @@ enum class ErrorCode(
     val message: String,
 ) {
     RESOURCE_NOT_FOUND(404, "Resource not found"),
+    ENTRY_NOT_FOUND(404, "Entry not found"),
     INVALID_CREDENTIALS(401, "Invalid credentials"),
     LOGIN_LOCKED(429, "Too many failed login attempts"),
     UNAUTHENTICATED(401, "Authentication is required"),
