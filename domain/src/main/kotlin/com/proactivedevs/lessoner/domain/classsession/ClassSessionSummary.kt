@@ -21,15 +21,17 @@ data class ClassSessionSummary(
             session: ClassSession,
             entries: List<Entry>,
             tags: List<Tag>,
-        ): ClassSessionSummary =
-            ClassSessionSummary(
+        ): ClassSessionSummary {
+            val stats = ClassEntryStats.of(entries)
+            return ClassSessionSummary(
                 session = session,
                 durationMinutes = session.durationMinutes(),
-                counts = EntryCounts.of(entries),
-                entryCount = entries.size,
-                pendingCount = entries.count { it.isPending },
+                counts = stats.counts,
+                entryCount = stats.entryCount,
+                pendingCount = stats.pendingCount,
                 topTags = topTags(entries, tags),
             )
+        }
 
         private fun topTags(
             entries: List<Entry>,

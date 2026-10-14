@@ -8,6 +8,8 @@ import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.instancio.Instancio
 import org.junit.jupiter.api.Test
 import java.time.Instant
+import java.time.YearMonth
+import java.time.ZoneId
 
 class ClassSessionTest {
     private val now = Instant.parse("2026-10-13T10:00:00Z")
@@ -126,5 +128,15 @@ class ClassSessionTest {
         assertThat(described.note).isEqualTo(ClassSessionNote.of("Unit 4"))
         assertThat(described.startedAt).isEqualTo(session.startedAt)
         assertThat(described.endedAt).isEqualTo(session.endedAt)
+    }
+
+    @Test
+    fun givenSessionStartedAtTheEndOfOctober_whenStartMonth_thenDependsOnTheZone() {
+        // Given
+        val session = aSession().copy(startedAt = Instant.parse("2026-10-31T23:30:00Z"))
+
+        // When / Then
+        assertThat(session.startMonth(ZoneId.of("Europe/Madrid"))).isEqualTo(YearMonth.of(2026, 11))
+        assertThat(session.startMonth(ZoneId.of("UTC"))).isEqualTo(YearMonth.of(2026, 10))
     }
 }
