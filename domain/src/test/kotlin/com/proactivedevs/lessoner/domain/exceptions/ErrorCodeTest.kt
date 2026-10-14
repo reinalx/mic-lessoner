@@ -37,4 +37,10 @@ class ErrorCodeTest {
         assertThat(ErrorCode.ENTRY_NOT_FOUND.status).isEqualTo(404)
         assertThat(ErrorCode.ENTRY_NOT_FOUND.message).isEqualTo("Entry not found")
     }
+
+    @Test
+    fun tagNotFound_hasNotFoundStatusAndMessage() {
+        assertThat(ErrorCode.TAG_NOT_FOUND.status).isEqualTo(404)
+        assertThat(ErrorCode.TAG_NOT_FOUND.message).isEqualTo("Tag not found")
+    }
 }

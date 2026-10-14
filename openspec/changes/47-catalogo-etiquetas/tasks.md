@@ -11,18 +11,18 @@
 
 ## 2. Dominio
 
-- [ ] 2.1 `domain/tag`: `TagId`, `TagName` (con su `DomainGenerator` en `DomainInstancioServiceProvider`), `TagColor`
+- [x] 2.1 `domain/tag`: `TagId`, `TagName` (con su `DomainGenerator` en `DomainInstancioServiceProvider`), `TagColor`
   en el orden de la paleta, `Tag` con `Tag.create(ownerId, name, color, now)` y el comparador por nombre (`Collator`
   `es`, fuerza primaria, y después `id`). Verificar con tests: recorte, vacío y más de 40 caracteres rechazados;
   «árbol» y «Arbol» empatan por nombre y se ordenan por `id`.
-- [ ] 2.2 `InitialTagCatalog` y `TagUsage` + `TagRanking.byUsage` (design.md §3 y §4). Verificar con tests: los 12
+- [x] 2.2 `InitialTagCatalog` y `TagUsage` + `TagRanking.byUsage` (design.md §3 y §4). Verificar con tests: los 12
   nombres del criterio, 12 colores distintos y la asignación de design.md §2; orden por uso descendente, empate
   alfabético con tildes y mayúsculas, y todo a cero en orden alfabético.
-- [ ] 2.3 `Entry` con `tagIds` (`register`, `isPending`, `registrationFingerprint()`) y `EntryEdit.tagIds` en
+- [x] 2.3 `Entry` con `tagIds` (`register`, `isPending`, `registrationFingerprint()`) y `EntryEdit.tagIds` en
   `Entry.edit` (design.md §5). Verificar con tests: pendiente sin explicación, sin etiquetas y sin nada, y no pendiente
   con las dos; huella igual con las etiquetas en otro orden, distinta con otras etiquetas e idéntica a la de #28 sin
   etiquetas; `edit` con `null` conserva, vacío quita, lista sustituye, y el mismo conjunto no mueve `updatedAt`.
-- [ ] 2.4 `TAG_NOT_FOUND(404)` en `ErrorCode`. Verificar con `ErrorCodeTest`.
+- [x] 2.4 `TAG_NOT_FOUND(404)` en `ErrorCode`. Verificar con `ErrorCodeTest`.
 
 ## 3. Casos de uso (`application`)
 
