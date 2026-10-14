@@ -1,0 +1,23 @@
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/classsessions/ClassSessionRestMapper.kt
+  s_48eaf81900e522::t_8b05bc0ce6f7cd 4,6,8,12-13,15,18,28-34
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/classsessions/ClassSessionsController.kt
+  s_48eaf81900e522::t_f036fc382dda75 6,9-10,15-16,28,31,58-65
+api-rest/src/test/kotlin/com/proactivedevs/lessoner/apirest/classsessions/ClassSessionsControllerTest.kt
+  s_48eaf81900e522::t_243e07d33b2df0 5-6,13-14,22,30-33,78-83,102-103,339-461,475-480
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "f034e76e4beac433f1732a83523372674a495fcf",
+  "prompts": {},
+  "sessions": {
+    "s_48eaf81900e522": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bcae4059-4b5a-449d-a562-5afe16afaf73",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
