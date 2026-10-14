@@ -70,9 +70,11 @@ class EntryRepositoryIT {
         Instant.parse(occurredAt),
     )
 
-    private fun newSession(owner: OwnerId = this.ownerId) =
-        ClassSession(ClassSessionId.new(), owner, null, null, Instant.parse("2026-10-14T09:00:00Z"))
-            .also { this.transactionTemplate.executeWithoutResult { _ -> this.classSessionRepository.save(it) } }
+    private fun newSession(
+        owner: OwnerId = this.ownerId,
+        endedAt: Instant? = null,
+    ) = ClassSession(ClassSessionId.new(), owner, null, null, Instant.parse("2026-10-14T09:00:00Z"), endedAt)
+        .also { this.transactionTemplate.executeWithoutResult { _ -> this.classSessionRepository.save(it) } }
 
     private fun newFinishedSession(): ClassSession =
         newSession().also {
@@ -413,7 +415,7 @@ class EntryRepositoryIT {
     @Test
     fun givenEntryInASession_whenUpdateMovesItToAnotherSession_thenOnlyTheSessionAndUpdatedAtChange() {
         // Given
-        val entry = newEntry(classSession = newSession())
+        val entry = newEntry(classSession = newSession(endedAt = Instant.parse("2026-10-14T10:00:00Z")))
         insert(entry)
         val target = newSession()
         val moved =
