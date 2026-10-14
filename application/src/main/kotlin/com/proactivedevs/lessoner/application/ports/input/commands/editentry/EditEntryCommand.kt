@@ -1,5 +1,6 @@
 package com.proactivedevs.lessoner.application.ports.input.commands.editentry
 
+import com.proactivedevs.lessoner.domain.entry.ClassSessionRequest
 import java.util.UUID
 
 data class EditEntryCommand(
@@ -8,4 +9,5 @@ data class EditEntryCommand(
     val correctedText: String?,
     val explanation: String?,
     val tagIds: Set<UUID>? = null,
+    val classSession: ClassSessionRequest = ClassSessionRequest.Unspecified,
 )
