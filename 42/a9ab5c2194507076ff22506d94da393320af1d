@@ -1,0 +1,33 @@
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/classsessions/ClassSessionRestMapper.kt
+  s_48eaf81900e522::t_903750eaaca692 1-22
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/classsessions/ClassSessionValueMapper.kt
+  s_48eaf81900e522::t_cd1d06d7858d7a 1-23
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/classsessions/ClassSessionsController.kt
+  s_48eaf81900e522::t_71d061f246fab8 1-48
+api-rest/src/test/kotlin/com/proactivedevs/lessoner/apirest/classsessions/ClassSessionsControllerTest.kt
+  s_48eaf81900e522::t_43aa6826b191d5 1-242
+boot/src/test/kotlin/com/proactivedevs/lessoner/classsessions/ClassSessionsIT.kt
+  s_48eaf81900e522::t_74fc64235e1231 1-410
+boot/src/test/kotlin/com/proactivedevs/lessoner/persistence/ClassSessionRepositoryIT.kt
+  s_48eaf81900e522::t_7d2e402bf7770e 1-165
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/mappers/ValueObjectMapper.kt
+  s_48eaf81900e522::t_f986a9dbd945c2 30,32,34,36
+openspec/changes/15-iniciar-sesion-clase/tasks.md
+  s_48eaf81900e522::t_c0bf5e6e22944d 3,13,15,19,23,25,29,32,37,39,46,52,62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "42a9ab5c2194507076ff22506d94da393320af1d",
+  "prompts": {},
+  "sessions": {
+    "s_48eaf81900e522": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bcae4059-4b5a-449d-a562-5afe16afaf73",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
