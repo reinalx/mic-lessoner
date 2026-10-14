@@ -1,14 +1,8 @@
 package com.proactivedevs.lessoner.domain.auth
 
-class Username private constructor(
+data class Username private constructor(
     val value: String,
 ) {
-    override fun equals(other: Any?): Boolean = other is Username && other.value == this.value
-
-    override fun hashCode(): Int = this.value.hashCode()
-
-    override fun toString(): String = "Username($value)"
-
     companion object {
         const val MAX_LENGTH = 100
 
