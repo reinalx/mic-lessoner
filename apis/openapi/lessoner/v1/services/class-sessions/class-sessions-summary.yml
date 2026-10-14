@@ -1,0 +1,29 @@
+get:
+  tags: [class-sessions]
+  operationId: getClassSessionSummary
+  summary: Summary of a class
+  description: >
+    The class with its duration, the number of mistakes, improvements and pending entries, and its most repeated
+    tags. It works for any class of the authenticated owner, in progress or finished.
+  parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  responses:
+    '200':
+      description: The summary of the class
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/class-sessions/components.yml#/components/schemas/ClassSessionSummary'
+    '400':
+      $ref: '../../components/errors/components.yml#/components/responses/BadRequest'
+    '401':
+      $ref: '../../components/errors/components.yml#/components/responses/Unauthorized'
+    '404':
+      $ref: '../../components/errors/components.yml#/components/responses/NotFound'
+    '500':
+      $ref: '../../components/errors/components.yml#/components/responses/InternalServerError'

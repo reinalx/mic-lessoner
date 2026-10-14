@@ -46,6 +46,56 @@ components:
           description: Every entry of the class, most recent first (occurredAt, then createdAt)
           items:
             $ref: '../entries/components.yml#/components/schemas/Entry'
+    ClassSessionSummary:
+      type: object
+      required: [session, durationMinutes, entryCount, errorCount, improvementCount, pendingCount, topTags]
+      properties:
+        session:
+          $ref: '#/components/schemas/ClassSession'
+        durationMinutes:
+          type: integer
+          format: int32
+          minimum: 0
+          nullable: true
+          description: >
+            Minutes between the clock minutes of startedAt and endedAt (18:00 to 19:05 is 65). Null while in
+            progress.
+        entryCount:
+          type: integer
+          format: int32
+          minimum: 0
+        errorCount:
+          type: integer
+          format: int32
+          minimum: 0
+          description: Same count as listClassSessionEntries. Until entries have a type, every entry counts as a mistake.
+        improvementCount:
+          type: integer
+          format: int32
+          minimum: 0
+        pendingCount:
+          type: integer
+          format: int32
+          minimum: 0
+          description: Entries of the class whose pending is true
+        topTags:
+          type: array
+          maxItems: 3
+          description: >
+            Most repeated tags in the entries of the class, by number of entries, then by name (Spanish alphabetical
+            order, ignoring case and accents). Only tags used in the class.
+          items:
+            $ref: '#/components/schemas/TagCount'
+    TagCount:
+      type: object
+      required: [tag, count]
+      properties:
+        tag:
+          $ref: '../tags/components.yml#/components/schemas/Tag'
+        count:
+          type: integer
+          format: int32
+          minimum: 1
     StartClassSessionRequest:
       type: object
       properties:

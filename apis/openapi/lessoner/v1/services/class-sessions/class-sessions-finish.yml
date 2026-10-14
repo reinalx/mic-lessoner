@@ -1,0 +1,41 @@
+post:
+  tags: [class-sessions]
+  operationId: finishClassSession
+  summary: Finish a class
+  description: >
+    Finishes a class in progress of the authenticated owner. The server sets the end time to the moment it processes
+    the request, even if the class has been open for hours. A class without entries can be finished too. A class
+    that is already finished answers 409 CLASS_SESSION_ALREADY_FINISHED and keeps its end time.
+  security:
+    - sessionCookie: []
+      csrfHeader: []
+  parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  responses:
+    '200':
+      description: The finished class
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/class-sessions/components.yml#/components/schemas/ClassSession'
+    '400':
+      $ref: '../../components/errors/components.yml#/components/responses/BadRequest'
+    '401':
+      $ref: '../../components/errors/components.yml#/components/responses/Unauthorized'
+    '403':
+      $ref: '../../components/errors/components.yml#/components/responses/Forbidden'
+    '404':
+      $ref: '../../components/errors/components.yml#/components/responses/NotFound'
+    '409':
+      description: The class is already finished. The code is CLASS_SESSION_ALREADY_FINISHED.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/errors/components.yml#/components/schemas/Problem'
+    '500':
+      $ref: '../../components/errors/components.yml#/components/responses/InternalServerError'
