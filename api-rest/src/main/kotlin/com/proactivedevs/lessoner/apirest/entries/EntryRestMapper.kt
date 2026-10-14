@@ -7,6 +7,7 @@ import com.proactivedevs.lessoner.apirest.tags.TagRestMapper
 import com.proactivedevs.lessoner.application.ports.input.commands.editentry.EditEntryCommand
 import com.proactivedevs.lessoner.application.ports.input.commands.registerentry.RegisterEntryCommand
 import com.proactivedevs.lessoner.application.readmodels.entry.TaggedEntry
+import com.proactivedevs.lessoner.domain.classsession.ClassSessionId
 import com.proactivedevs.lessoner.domain.entry.Entry
 import com.proactivedevs.lessoner.domain.entry.EntryId
 import com.proactivedevs.lessoner.domain.entry.EntryText
@@ -46,6 +47,8 @@ abstract class EntryRestMapper {
     fun toIdempotencyKey(value: UUID): IdempotencyKey = IdempotencyKey(value)
 
     fun toValue(id: EntryId): UUID = id.value
+
+    fun toValue(id: ClassSessionId?): UUID? = id?.value
 
     fun toValue(text: EntryText): String = text.value
 
