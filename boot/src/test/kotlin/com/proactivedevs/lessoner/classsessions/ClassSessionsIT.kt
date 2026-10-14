@@ -39,6 +39,7 @@ class ClassSessionsIT {
 
     @BeforeEach
     fun cleanState() {
+        this.jdbcTemplate.update("delete from lessoner.entry where class_session_id is not null")
         this.jdbcTemplate.update("delete from lessoner.class_session")
         this.jdbcTemplate.update("delete from lessoner.login_attempt")
         this.client = AuthClient(this.mockMvc)

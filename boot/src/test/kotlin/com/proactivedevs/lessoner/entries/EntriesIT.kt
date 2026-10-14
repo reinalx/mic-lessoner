@@ -13,6 +13,7 @@ import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.MvcResult
+import java.sql.Timestamp
 import java.time.Duration
 import java.time.Instant
 import java.util.UUID
@@ -36,6 +37,8 @@ class EntriesIT {
 
     @BeforeEach
     fun logIn() {
+        this.jdbcTemplate.update("delete from lessoner.entry where class_session_id is not null")
+        this.jdbcTemplate.update("delete from lessoner.class_session")
         this.client = AuthClient(this.mockMvc)
         this.session = this.client.newSession()
     }
@@ -87,6 +90,21 @@ class EntriesIT {
     private fun explanation(text: String) = ",\"explanation\": \"$text\""
 
     private fun json(result: MvcResult): JsonNode = this.objectMapper.readTree(result.response.contentAsString)
+
+    private fun insertSession(
+        ownerId: String = TestAuth.OWNER_ID,
+        endedAt: Instant? = null,
+    ): UUID {
+        val id = UUID.randomUUID()
+        this.jdbcTemplate.update(
+            "insert into lessoner.class_session (id, owner_id, started_at, ended_at) values (?, ?::uuid, ?, ?)",
+            id,
+            ownerId,
+            Timestamp.from(Instant.now().minusSeconds(3600)),
+            endedAt?.let(Timestamp::from),
+        )
+        return id
+    }
 
     private fun countRows(key: String = this.key) =
         this.jdbcTemplate.queryForObject(
@@ -202,6 +220,79 @@ class EntriesIT {
                 this.key,
             )
         assertThat(stored).isEqualTo("I am 30 years old")
+    }
+
+    @Test
+    fun register_withAnActiveSession_putsTheEntryInIt() {
+        // Given
+        val active = insertSession()
+
+        // When
+        val entry = json(register(body()))
+
+        // Then
+        assertThat(entry["classSessionId"].asText()).isEqualTo(active.toString())
+        val stored =
+            this.jdbcTemplate.queryForObject(
+                "select class_session_id from lessoner.entry where id = ?::uuid",
+                UUID::class.java,
+                entry["id"].asText(),
+            )
+        assertThat(stored).isEqualTo(active)
+    }
+
+    @Test
+    fun register_withoutActiveSession_leavesTheEntryWithoutOne() {
+        // Given
+        insertSession(endedAt = Instant.now().minusSeconds(60))
+
+        // When
+        val entry = json(register(body()))
+
+        // Then
+        assertThat(entry.has("classSessionId")).isTrue()
+        assertThat(entry["classSessionId"].isNull).isTrue()
+    }
+
+    @Test
+    fun register_withClassSessionIdInTheBody_ignoresItAndUsesTheActiveOne() {
+        // Given
+        val finished = insertSession(endedAt = Instant.now().minusSeconds(60))
+        val active = insertSession()
+
+        // When
+        val entry = json(register(body(extra = ",\"classSessionId\": \"$finished\"")))
+
+        // Then
+        assertThat(entry["classSessionId"].asText()).isEqualTo(active.toString())
+    }
+
+    @Test
+    fun register_withAnActiveSessionOfAnotherOwner_leavesTheEntryWithoutSession() {
+        // Given
+        insertSession(ownerId = UUID.randomUUID().toString())
+
+        // When
+        val entry = json(register(body()))
+
+        // Then
+        assertThat(entry["classSessionId"].isNull).isTrue()
+    }
+
+    @Test
+    fun register_repeatingKeyAfterTheSessionFinished_respondsOkWithTheSameSession() {
+        // Given
+        val active = insertSession()
+        val first = register(body())
+        this.jdbcTemplate.update("update lessoner.class_session set ended_at = now() where id = ?", active)
+
+        // When
+        val second = register(body())
+
+        // Then
+        assertThat(second.response.status).isEqualTo(200)
+        assertThat(json(second)["classSessionId"].asText()).isEqualTo(active.toString())
+        assertThat(json(second)).isEqualTo(json(first))
     }
 
     @Test
