@@ -24,6 +24,11 @@ interface EntryRepository {
         classSessionId: ClassSessionId,
     ): List<Entry>
 
+    fun findByClassSessions(
+        ownerId: OwnerId,
+        classSessionIds: Collection<ClassSessionId>,
+    ): List<Entry>
+
     fun findForUpdate(
         ownerId: OwnerId,
         id: EntryId,
