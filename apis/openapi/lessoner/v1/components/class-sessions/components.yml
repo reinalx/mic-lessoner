@@ -1,0 +1,72 @@
+components:
+  schemas:
+    ClassSession:
+      type: object
+      required: [id, title, note, startedAt, endedAt]
+      properties:
+        id:
+          type: string
+          format: uuid
+        title:
+          type: string
+          nullable: true
+          maxLength: 120
+          description: Null when the class has no title. The SPA then shows a default name; it is not stored.
+          example: Clase con Sarah
+        note:
+          type: string
+          nullable: true
+          maxLength: 1000
+          example: Passive voice
+        startedAt:
+          type: string
+          format: date-time
+          description: Set by the server when the class starts
+        endedAt:
+          type: string
+          format: date-time
+          nullable: true
+          description: Null while the class is in progress
+    StartClassSessionRequest:
+      type: object
+      properties:
+        title:
+          type: string
+          nullable: true
+          maxLength: 120
+        note:
+          type: string
+          nullable: true
+          maxLength: 1000
+        finishActive:
+          type: boolean
+          default: false
+          description: >
+            Finish the class in progress, if any, at the same instant the new one starts. Without it, starting while
+            a class is in progress answers 409 CLASS_SESSION_ALREADY_ACTIVE.
+    UpdateClassSessionRequest:
+      type: object
+      description: >
+        Title and note the class must have. A missing, null or blank field leaves the class without it.
+      properties:
+        title:
+          type: string
+          nullable: true
+          maxLength: 120
+        note:
+          type: string
+          nullable: true
+          maxLength: 1000
+    ClassSessionAlreadyActiveProblem:
+      description: There is already a class in progress. The code is CLASS_SESSION_ALREADY_ACTIVE.
+      allOf:
+        - $ref: '../errors/components.yml#/components/schemas/Problem'
+        - type: object
+          required: [details]
+          properties:
+            details:
+              type: object
+              required: [activeSession]
+              properties:
+                activeSession:
+                  $ref: '#/components/schemas/ClassSession'

@@ -1,0 +1,39 @@
+patch:
+  tags: [class-sessions]
+  operationId: updateClassSession
+  summary: Change the title and the note of a class
+  description: >
+    Replaces the title and the note of a class, in progress or finished. The start and end times do not change.
+  security:
+    - sessionCookie: []
+      csrfHeader: []
+  parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '../../components/class-sessions/components.yml#/components/schemas/UpdateClassSessionRequest'
+  responses:
+    '200':
+      description: The updated class
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/class-sessions/components.yml#/components/schemas/ClassSession'
+    '400':
+      $ref: '../../components/errors/components.yml#/components/responses/BadRequest'
+    '401':
+      $ref: '../../components/errors/components.yml#/components/responses/Unauthorized'
+    '403':
+      $ref: '../../components/errors/components.yml#/components/responses/Forbidden'
+    '404':
+      $ref: '../../components/errors/components.yml#/components/responses/NotFound'
+    '500':
+      $ref: '../../components/errors/components.yml#/components/responses/InternalServerError'
