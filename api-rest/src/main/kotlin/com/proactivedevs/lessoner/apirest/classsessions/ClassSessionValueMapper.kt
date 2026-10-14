@@ -6,6 +6,7 @@ import com.proactivedevs.lessoner.domain.classsession.ClassSessionTitle
 import org.springframework.stereotype.Component
 import java.time.Instant
 import java.time.OffsetDateTime
+import java.time.YearMonth
 import java.time.ZoneOffset
 import java.util.UUID
 
@@ -18,6 +19,8 @@ class ClassSessionValueMapper {
     fun toValue(note: ClassSessionNote?): String? = note?.value
 
     fun toOffsetDateTime(instant: Instant?): OffsetDateTime? = instant?.atOffset(ZoneOffset.UTC)
+
+    fun toValue(month: YearMonth): String = month.toString()
 
     fun toFinishActive(value: Boolean?): Boolean = value == true
 }

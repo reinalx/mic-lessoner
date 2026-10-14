@@ -14,11 +14,18 @@ import com.proactivedevs.lessoner.application.ports.input.queries.getclasssessio
 import com.proactivedevs.lessoner.application.ports.input.queries.getclasssessionsummary.GetClassSessionSummaryUseCase
 import com.proactivedevs.lessoner.application.ports.input.queries.listclasssessionentries.ListClassSessionEntriesQuery
 import com.proactivedevs.lessoner.application.ports.input.queries.listclasssessionentries.ListClassSessionEntriesUseCase
+import com.proactivedevs.lessoner.application.ports.input.queries.listclasssessions.ListClassSessionsQuery
+import com.proactivedevs.lessoner.application.ports.input.queries.listclasssessions.ListClassSessionsUseCase
 import com.proactivedevs.lessoner.application.readmodels.classsession.ClassSessionEntries
+import com.proactivedevs.lessoner.application.readmodels.classsession.ClassSessionList
+import com.proactivedevs.lessoner.application.readmodels.classsession.ClassSessionMonthCount
 import com.proactivedevs.lessoner.application.readmodels.entry.TaggedEntry
+import com.proactivedevs.lessoner.application.utils.searchs.SearchResult
+import com.proactivedevs.lessoner.domain.classsession.ClassEntryStats
 import com.proactivedevs.lessoner.domain.classsession.ClassSession
 import com.proactivedevs.lessoner.domain.classsession.ClassSessionId
 import com.proactivedevs.lessoner.domain.classsession.ClassSessionNote
+import com.proactivedevs.lessoner.domain.classsession.ClassSessionOverview
 import com.proactivedevs.lessoner.domain.classsession.ClassSessionSummary
 import com.proactivedevs.lessoner.domain.classsession.ClassSessionTitle
 import com.proactivedevs.lessoner.domain.entry.Entry
@@ -37,6 +44,9 @@ import io.mockk.mockk
 import io.mockk.verify
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
+import org.junit.jupiter.params.provider.ValueSource
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest
 import org.springframework.boot.test.context.TestConfiguration
@@ -48,6 +58,8 @@ import org.springframework.test.web.servlet.get
 import org.springframework.test.web.servlet.patch
 import org.springframework.test.web.servlet.post
 import java.time.Instant
+import java.time.YearMonth
+import java.time.ZoneId
 import java.util.UUID
 
 @WebMvcTest(controllers = [ClassSessionsController::class])
@@ -81,6 +93,9 @@ class ClassSessionsControllerTest {
     @Autowired
     private lateinit var getClassSessionSummaryUseCase: GetClassSessionSummaryUseCase
 
+    @Autowired
+    private lateinit var listClassSessionsUseCase: ListClassSessionsUseCase
+
     private val id = UUID.fromString("0f8fad5b-d9cb-469f-a165-70867728950e")
     private val startedAt = Instant.parse("2026-10-13T10:00:00Z")
     private val session =
@@ -101,6 +116,7 @@ class ClassSessionsControllerTest {
             this.listClassSessionEntriesUseCase,
             this.finishClassSessionUseCase,
             this.getClassSessionSummaryUseCase,
+            this.listClassSessionsUseCase,
         )
     }
 
@@ -459,6 +475,92 @@ class ClassSessionsControllerTest {
         verify(exactly = 0) { getClassSessionSummaryUseCase.execute(any()) }
     }
 
+    private fun classList(): ClassSessionList {
+        val finished = this.session.copy(endedAt = this.endedAt)
+        val overview =
+            ClassSessionOverview(finished, 65, ClassEntryStats(EntryCounts(errors = 6, improvements = 0), 6, 2))
+        return ClassSessionList(
+            SearchResult(listOf(overview), totalElements = 45, totalPages = 3, page = 1, size = 20),
+            listOf(ClassSessionMonthCount(YearMonth.of(2026, 10), 4)),
+        )
+    }
+
+    @Test
+    fun list_respondsWithEveryField() {
+        // Given
+        every { listClassSessionsUseCase.execute(ListClassSessionsQuery(1, 20, ZoneId.of("Europe/Madrid"))) } returns
+            classList()
+
+        // When / Then
+        this.mockMvc.get("/api/class-sessions?timeZone=Europe/Madrid&page=1").andExpect {
+            status { isOk() }
+            jsonPath("$.items.length()") { value(1) }
+            jsonPath("$.items[0].session.id") { value(id.toString()) }
+            jsonPath("$.items[0].session.endedAt") { value("2026-10-13T11:05:00Z") }
+            jsonPath("$.items[0].durationMinutes") { value(65) }
+            jsonPath("$.items[0].entryCount") { value(6) }
+            jsonPath("$.items[0].errorCount") { value(6) }
+            jsonPath("$.items[0].improvementCount") { value(0) }
+            jsonPath("$.items[0].pendingCount") { value(2) }
+            jsonPath("$.items[0].topTags") { doesNotExist() }
+            jsonPath("$.months[0].month") { value("2026-10") }
+            jsonPath("$.months[0].classCount") { value(4) }
+            jsonPath("$.page") { value(1) }
+            jsonPath("$.size") { value(20) }
+            jsonPath("$.totalElements") { value(45) }
+            jsonPath("$.totalPages") { value(3) }
+        }
+    }
+
+    @Test
+    fun list_withoutPageNorSize_asksForTheFirstPageOfTwenty() {
+        // Given
+        every { listClassSessionsUseCase.execute(any()) } returns classList()
+
+        // When
+        this.mockMvc.get("/api/class-sessions?timeZone=UTC").andExpect { status { isOk() } }
+
+        // Then
+        verify { listClassSessionsUseCase.execute(ListClassSessionsQuery(0, 20, ZoneId.of("UTC"))) }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["Europe/Atlantis", "+02:00", "Z", "", "not a zone"])
+    fun list_withATimeZoneThatIsNotARegion_respondsBadRequestOnTimeZone(timeZone: String) {
+        // When / Then
+        this.mockMvc.get("/api/class-sessions") { param("timeZone", timeZone) }.andExpect {
+            status { isBadRequest() }
+            jsonPath("$.code") { value("VALIDATION_ERROR") }
+            jsonPath("$.errors[0].field") { value("timeZone") }
+        }
+        verify(exactly = 0) { listClassSessionsUseCase.execute(any()) }
+    }
+
+    @Test
+    fun list_withoutTimeZone_respondsBadRequestOnTimeZone() {
+        // When / Then
+        this.mockMvc.get("/api/class-sessions").andExpect {
+            status { isBadRequest() }
+            jsonPath("$.code") { value("VALIDATION_ERROR") }
+            jsonPath("$.errors[0].field") { value("timeZone") }
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource("size,0", "size,51", "size,abc", "page,-1", "page,abc")
+    fun list_withAPageOrSizeOutOfRange_respondsBadRequestOnThatParameter(
+        parameter: String,
+        value: String,
+    ) {
+        // When / Then
+        this.mockMvc.get("/api/class-sessions?timeZone=UTC&$parameter=$value").andExpect {
+            status { isBadRequest() }
+            jsonPath("$.code") { value("VALIDATION_ERROR") }
+            jsonPath("$.errors[0].field") { value(parameter) }
+        }
+        verify(exactly = 0) { listClassSessionsUseCase.execute(any()) }
+    }
+
     @TestConfiguration(proxyBeanMethods = false)
     class UseCases {
         @Bean
@@ -478,5 +580,8 @@ class ClassSessionsControllerTest {
 
         @Bean
         fun getClassSessionSummaryUseCase(): GetClassSessionSummaryUseCase = mockk()
+
+        @Bean
+        fun listClassSessionsUseCase(): ListClassSessionsUseCase = mockk()
     }
 }

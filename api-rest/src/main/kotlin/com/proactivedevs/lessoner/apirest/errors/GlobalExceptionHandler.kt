@@ -13,10 +13,12 @@ import org.springframework.http.ResponseEntity
 import org.springframework.http.converter.HttpMessageNotReadableException
 import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.MissingRequestHeaderException
+import org.springframework.web.bind.MissingServletRequestParameterException
 import org.springframework.web.bind.ServletRequestBindingException
 import org.springframework.web.bind.annotation.ExceptionHandler
 import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestHeader
+import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestControllerAdvice
 import org.springframework.web.context.request.WebRequest
 import org.springframework.web.method.annotation.HandlerMethodValidationException
@@ -38,6 +40,12 @@ class GlobalExceptionHandler : ResponseEntityExceptionHandler() {
                 ERRORS,
                 ex.constraintViolations.map { FieldError(it.propertyPath.last().name, it.message) },
             )
+        }
+
+    @ExceptionHandler(InvalidRequestParameterException::class)
+    fun handleInvalidRequestParameter(ex: InvalidRequestParameterException): ProblemDetail =
+        problem(HttpStatus.BAD_REQUEST, INVALID_REQUEST, VALIDATION_ERROR).apply {
+            setProperty(ERRORS, listOf(FieldError(ex.field, INVALID_VALUE)))
         }
 
     @ExceptionHandler(Exception::class)
@@ -109,6 +117,13 @@ class GlobalExceptionHandler : ResponseEntityExceptionHandler() {
         return invalidHeader(ex, header, IS_REQUIRED, headers, status, request)
     }
 
+    override fun handleMissingServletRequestParameter(
+        ex: MissingServletRequestParameterException,
+        headers: HttpHeaders,
+        status: HttpStatusCode,
+        request: WebRequest,
+    ): ResponseEntity<Any>? = invalidHeader(ex, ex.parameterName, IS_REQUIRED, headers, status, request)
+
     override fun handleTypeMismatch(
         ex: TypeMismatchException,
         headers: HttpHeaders,
@@ -124,6 +139,7 @@ class GlobalExceptionHandler : ResponseEntityExceptionHandler() {
     private fun requestParameterName(ex: MethodArgumentTypeMismatchException): String? =
         ex.parameter.getParameterAnnotation(RequestHeader::class.java)?.name
             ?: ex.parameter.getParameterAnnotation(PathVariable::class.java)?.name
+            ?: ex.parameter.getParameterAnnotation(RequestParam::class.java)?.let { ex.name }
 
     private fun invalidHeader(
         ex: Exception,

@@ -87,6 +87,36 @@ class GlobalExceptionHandlerTest {
     }
 
     @Test
+    fun missingRequiredParameter_returnsBadRequestListingIt() {
+        this.mockMvc.get("/test/params").andExpect {
+            status { isBadRequest() }
+            content { contentType(MediaType.APPLICATION_PROBLEM_JSON) }
+            jsonPath("$.code") { value(GlobalExceptionHandler.VALIDATION_ERROR) }
+            jsonPath("$.errors[0].field") { value("size") }
+            jsonPath("$.errors[0].message") { value("is required") }
+        }
+    }
+
+    @Test
+    fun parameterThatIsNotANumber_returnsBadRequestListingIt() {
+        this.mockMvc.get("/test/params?size=abc").andExpect {
+            status { isBadRequest() }
+            jsonPath("$.code") { value(GlobalExceptionHandler.VALIDATION_ERROR) }
+            jsonPath("$.errors[0].field") { value("size") }
+        }
+    }
+
+    @Test
+    fun invalidRequestParameterException_returnsBadRequestListingItsField() {
+        this.mockMvc.get("/test/invalid-parameter").andExpect {
+            status { isBadRequest() }
+            content { contentType(MediaType.APPLICATION_PROBLEM_JSON) }
+            jsonPath("$.code") { value(GlobalExceptionHandler.VALIDATION_ERROR) }
+            jsonPath("$.errors[0].field") { value("timeZone") }
+        }
+    }
+
+    @Test
     fun unreadableBody_returnsBadRequestFromSpringMvcHandling() {
         this.mockMvc
             .post("/test/body") {
@@ -124,6 +154,9 @@ class ErrorsTestController {
     fun params(
         @RequestParam @Min(1) size: Int,
     ): Int = size
+
+    @GetMapping("/test/invalid-parameter")
+    fun invalidParameter(): Unit = throw InvalidRequestParameterException("timeZone")
 
     @GetMapping("/test/unexpected")
     fun unexpected(): Unit = throw IllegalStateException("database password leaked in a message")
