@@ -1,0 +1,29 @@
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/editentry/EditEntryCommand.kt
+  s_48eaf81900e522::t_c83b8a67993b8c 3,12
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/editentry/EditEntryHandler.kt
+  s_48eaf81900e522::t_a0d0718f83e4e2 3,8-9,17,26,34-36,40,45,50-62,66,75
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/registerentry/RegisterEntryCommand.kt
+  s_48eaf81900e522::t_c738093b88f797 3,13
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/registerentry/RegisterEntryHandler.kt
+  s_48eaf81900e522::t_6188e0c30e85d2 5,9-10,16-17,34-36,38-43,46-47,51-53,55,57,67-85
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/editentry/EditEntryHandlerTest.kt
+  s_48eaf81900e522::t_5d290a5d4a559a 3,8-10,21-22,29,40,48,72-90,254-422
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/registerentry/RegisterEntryHandlerTest.kt
+  s_48eaf81900e522::t_26b34379b5746a 11,60,65-78,152,155,164-165,182-212,268,278-414
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "dca4195e516c5c7a2550f3857301e15b0818649e",
+  "prompts": {},
+  "sessions": {
+    "s_48eaf81900e522": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bcae4059-4b5a-449d-a562-5afe16afaf73",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
