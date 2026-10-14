@@ -28,7 +28,7 @@
 
 ## 4. Persistencia (`infrastructure/lessoner-postgresql`)
 
-- [ ] 4.1 `EntryJpaRepository.findForUpdate` (`@Lock(PESSIMISTIC_WRITE)`, por `id` y `ownerId`), el método
+- [x] 4.1 `EntryJpaRepository.findForUpdate` (`@Lock(PESSIMISTIC_WRITE)`, por `id` y `ownerId`), el método
   `@MappingTarget` de `EntryMapper` y `findForUpdate` y `update` en `EntryPostgresqlAdapter` (design.md §4). Verificar
   con `EntryRepositoryIT` en `boot`: `findForUpdate` devuelve la entrada propia y `null` para la de otro propietario;
   `update` cambia frases, explicación y `updated_at`, y deja igual `occurred_at`, `created_at`, `owner_id`,
@@ -36,11 +36,11 @@
 
 ## 5. API REST (`api-rest`)
 
-- [ ] 5.1 `EntriesController.editEntry` y el mapeo de `EditEntryRequestDTO` a `EditEntryCommand` en `EntryRestMapper`.
+- [x] 5.1 `EntriesController.editEntry` y el mapeo de `EditEntryRequestDTO` a `EditEntryCommand` en `EntryRestMapper`.
   Verificar con `EntriesControllerTest` (`@WebMvcTest`): `200` con el cuerpo de `Entry`; `400 VALIDATION_ERROR` con
   `errors` para `correctedText` en blanco, `originalText` de 501 caracteres y `explanation` de 2001; `404
   ENTRY_NOT_FOUND`; `{}` llega como comando sin cambios.
-- [ ] 5.2 `GlobalExceptionHandler`: `id` de la ruta que no es un UUID → `400 VALIDATION_ERROR` con `field` `id`
+- [x] 5.2 `GlobalExceptionHandler`: `id` de la ruta que no es un UUID → `400 VALIDATION_ERROR` con `field` `id`
   (design.md §4). Verificar en `EntriesControllerTest` con `PATCH /api/entries/abc` y mantener en verde
   `GlobalExceptionHandlerTest` y los casos de `Idempotency-Key` de #28.
 

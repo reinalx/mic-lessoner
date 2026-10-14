@@ -3,8 +3,10 @@ package com.proactivedevs.lessoner.persistence
 import com.proactivedevs.lessoner.application.ports.output.entry.EntryRepository
 import com.proactivedevs.lessoner.config.IntegrationTest
 import com.proactivedevs.lessoner.domain.entry.Entry
+import com.proactivedevs.lessoner.domain.entry.EntryEdit
 import com.proactivedevs.lessoner.domain.entry.EntryText
 import com.proactivedevs.lessoner.domain.entry.Explanation
+import com.proactivedevs.lessoner.domain.entry.ExplanationEdit
 import com.proactivedevs.lessoner.domain.idempotency.IdempotencyKey
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import org.assertj.core.api.Assertions.assertThat
@@ -100,5 +102,57 @@ class EntryRepositoryIT {
     @Test
     fun givenUnknownKey_whenFindByIdempotencyKey_thenNull() {
         assertThat(this.repository.findByIdempotencyKey(this.ownerId, IdempotencyKey(UUID.randomUUID()))).isNull()
+    }
+
+    @Test
+    fun givenOwnEntry_whenFindForUpdate_thenReturnsIt() {
+        // Given
+        val entry = newEntry()
+        insert(entry)
+
+        // When
+        val found = this.transactionTemplate.execute { this.repository.findForUpdate(this.ownerId, entry.id) }
+
+        // Then
+        assertThat(found).isEqualTo(entry)
+    }
+
+    @Test
+    fun givenEntryOfOtherOwner_whenFindForUpdate_thenNull() {
+        // Given
+        val entry = newEntry(owner = OwnerId(UUID.randomUUID()))
+        insert(entry)
+
+        // When
+        val found = this.transactionTemplate.execute { this.repository.findForUpdate(this.ownerId, entry.id) }
+
+        // Then
+        assertThat(found).isNull()
+    }
+
+    @Test
+    fun givenEdit_whenUpdate_thenOnlyEditableFieldsChange() {
+        // Given
+        val entry = newEntry()
+        insert(entry)
+        val edited =
+            entry.edit(
+                EntryEdit(
+                    originalText = EntryText.of("I has 30 years"),
+                    correctedText = EntryText.of("I am thirty"),
+                    explanation = ExplanationEdit.Replace(Explanation.of("Age goes with to be")),
+                ),
+                Instant.parse("2026-10-15T08:00:00.5Z"),
+            )
+
+        // When
+        this.transactionTemplate.executeWithoutResult { this.repository.update(edited) }
+
+        // Then
+        val found = this.repository.findByIdempotencyKey(this.ownerId, this.key)
+        assertThat(found?.entry).isEqualTo(edited)
+        assertThat(found?.entry?.occurredAt).isEqualTo(entry.occurredAt)
+        assertThat(found?.entry?.createdAt).isEqualTo(entry.createdAt)
+        assertThat(found?.fingerprint).isEqualTo(entry.registrationFingerprint())
     }
 }

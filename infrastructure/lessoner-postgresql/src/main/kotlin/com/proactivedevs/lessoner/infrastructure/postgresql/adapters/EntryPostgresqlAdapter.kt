@@ -3,6 +3,7 @@ package com.proactivedevs.lessoner.infrastructure.postgresql.adapters
 import com.proactivedevs.lessoner.application.ports.output.entry.EntryRepository
 import com.proactivedevs.lessoner.application.ports.output.entry.IdempotentEntry
 import com.proactivedevs.lessoner.domain.entry.Entry
+import com.proactivedevs.lessoner.domain.entry.EntryId
 import com.proactivedevs.lessoner.domain.idempotency.IdempotencyKey
 import com.proactivedevs.lessoner.domain.idempotency.RequestFingerprint
 import com.proactivedevs.lessoner.domain.owner.OwnerId
@@ -42,4 +43,14 @@ class EntryPostgresqlAdapter(
         this.jpaRepository
             .findByOwnerIdAndIdempotencyKey(ownerId.value, key.value)
             ?.let(this.mapper::toIdempotentEntry)
+
+    override fun findForUpdate(
+        ownerId: OwnerId,
+        id: EntryId,
+    ): Entry? = this.jpaRepository.findForUpdate(id.value, ownerId.value)?.let(this.mapper::toDomain)
+
+    override fun update(entry: Entry) {
+        val db = this.jpaRepository.getReferenceById(entry.id.value)
+        this.mapper.updateDb(entry, db)
+    }
 }
