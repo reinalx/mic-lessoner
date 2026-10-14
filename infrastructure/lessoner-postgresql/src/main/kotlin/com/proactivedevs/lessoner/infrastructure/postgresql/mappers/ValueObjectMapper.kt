@@ -2,14 +2,14 @@ package com.proactivedevs.lessoner.infrastructure.postgresql.mappers
 
 import com.proactivedevs.lessoner.domain.auth.PasswordFingerprint
 import com.proactivedevs.lessoner.domain.auth.Username
+import com.proactivedevs.lessoner.domain.classsession.ClassSessionId
+import com.proactivedevs.lessoner.domain.classsession.ClassSessionNote
+import com.proactivedevs.lessoner.domain.classsession.ClassSessionTitle
 import com.proactivedevs.lessoner.domain.entry.EntryId
 import com.proactivedevs.lessoner.domain.entry.EntryText
 import com.proactivedevs.lessoner.domain.entry.Explanation
 import com.proactivedevs.lessoner.domain.idempotency.IdempotencyKey
 import com.proactivedevs.lessoner.domain.idempotency.RequestFingerprint
-import com.proactivedevs.lessoner.domain.classsession.ClassSessionId
-import com.proactivedevs.lessoner.domain.classsession.ClassSessionNote
-import com.proactivedevs.lessoner.domain.classsession.ClassSessionTitle
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import com.proactivedevs.lessoner.domain.tag.TagId
 import com.proactivedevs.lessoner.domain.tag.TagName

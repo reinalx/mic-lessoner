@@ -29,6 +29,7 @@ class EntryDb(
     @CollectionTable(name = "entry_tag", joinColumns = [JoinColumn(name = "entry_id")])
     @Column(name = "tag_id")
     var tagIds: MutableSet<UUID> = mutableSetOf(),
+    var classSessionId: UUID? = null,
     var occurredAt: Instant = Instant.EPOCH,
     var createdAt: Instant = Instant.EPOCH,
     var updatedAt: Instant = Instant.EPOCH,

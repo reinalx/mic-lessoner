@@ -19,6 +19,7 @@ abstract class EntryMapper {
     @Mapping(source = "entry.correctedText", target = "correctedText")
     @Mapping(source = "entry.explanation", target = "explanation")
     @Mapping(source = "entry.tagIds", target = "tagIds")
+    @Mapping(source = "entry.classSessionId", target = "classSessionId")
     @Mapping(source = "entry.occurredAt", target = "occurredAt")
     @Mapping(source = "entry.createdAt", target = "createdAt")
     @Mapping(source = "entry.updatedAt", target = "updatedAt")
@@ -49,6 +50,7 @@ abstract class EntryMapper {
             correctedText = this.valueObjectMapper.toEntryText(db.correctedText),
             explanation = this.valueObjectMapper.toExplanation(db.explanation),
             tagIds = db.tagIds.mapTo(mutableSetOf(), this.valueObjectMapper::toTagId),
+            classSessionId = db.classSessionId?.let(this.valueObjectMapper::toClassSessionId),
             occurredAt = db.occurredAt,
             createdAt = db.createdAt,
             updatedAt = db.updatedAt,

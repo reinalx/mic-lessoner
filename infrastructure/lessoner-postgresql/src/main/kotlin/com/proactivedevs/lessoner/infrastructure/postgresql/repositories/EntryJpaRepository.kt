@@ -14,10 +14,10 @@ interface EntryJpaRepository : JpaRepository<EntryDb, UUID> {
     @Modifying
     @Query(
         value =
-            "INSERT INTO lessoner.entry (id, owner_id, original_text, corrected_text, explanation, occurred_at, " +
-                "created_at, updated_at, idempotency_key, request_fingerprint) " +
-                "VALUES (:id, :ownerId, :originalText, :correctedText, :explanation, :occurredAt, :createdAt, " +
-                ":updatedAt, :idempotencyKey, :requestFingerprint) " +
+            "INSERT INTO lessoner.entry (id, owner_id, original_text, corrected_text, explanation, " +
+                "class_session_id, occurred_at, created_at, updated_at, idempotency_key, request_fingerprint) " +
+                "VALUES (:id, :ownerId, :originalText, :correctedText, :explanation, :classSessionId, :occurredAt, " +
+                ":createdAt, :updatedAt, :idempotencyKey, :requestFingerprint) " +
                 "ON CONFLICT (owner_id, idempotency_key) DO NOTHING",
         nativeQuery = true,
     )
@@ -27,6 +27,7 @@ interface EntryJpaRepository : JpaRepository<EntryDb, UUID> {
         @Param("originalText") originalText: String,
         @Param("correctedText") correctedText: String,
         @Param("explanation") explanation: String?,
+        @Param("classSessionId") classSessionId: UUID?,
         @Param("occurredAt") occurredAt: Instant,
         @Param("createdAt") createdAt: Instant,
         @Param("updatedAt") updatedAt: Instant,
@@ -48,6 +49,11 @@ interface EntryJpaRepository : JpaRepository<EntryDb, UUID> {
         ownerId: UUID,
         idempotencyKey: UUID,
     ): EntryDb?
+
+    fun findByOwnerIdAndClassSessionIdOrderByOccurredAtDescCreatedAtDesc(
+        ownerId: UUID,
+        classSessionId: UUID,
+    ): List<EntryDb>
 
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select e from EntryDb e where e.id = :id and e.ownerId = :ownerId")
