@@ -10,6 +10,7 @@ enum class ErrorCode(
     UNAUTHENTICATED(401, "Authentication is required"),
     SESSION_EXPIRED(401, "The session has expired"),
     ACCESS_DENIED(403, "Access denied"),
+    IDEMPOTENCY_KEY_REUSED(409, "The idempotency key was already used with other content"),
     ;
 
     val code: String get() = name

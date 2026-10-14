@@ -26,4 +26,9 @@ class ErrorCodeTest {
         assertThat(ErrorCode.SESSION_EXPIRED.status).isEqualTo(401)
         assertThat(ErrorCode.ACCESS_DENIED.status).isEqualTo(403)
     }
+
+    @Test
+    fun idempotencyKeyReused_hasConflictStatus() {
+        assertThat(ErrorCode.IDEMPOTENCY_KEY_REUSED.status).isEqualTo(409)
+    }
 }
