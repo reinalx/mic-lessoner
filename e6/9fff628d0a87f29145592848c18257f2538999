@@ -1,0 +1,23 @@
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/auth/PasswordFingerprint.kt
+  s_8f1856a197c775::t_804b3e41b3cc05 5
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/auth/Username.kt
+  s_8f1856a197c775::t_5f89535d4ba304 3
+pom.xml
+  s_8f1856a197c775::t_0072b4dcabb132 130-139
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "e69fff628d0a87f29145592848c18257f2538999",
+  "prompts": {},
+  "sessions": {
+    "s_8f1856a197c775": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "79a80122-ade4-4757-98da-20ae102799b4",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
