@@ -1,5 +1,7 @@
 package com.proactivedevs.lessoner.apirest.errors
 
+import com.fasterxml.jackson.databind.JsonMappingException
+import com.fasterxml.jackson.databind.exc.MismatchedInputException
 import com.fasterxml.jackson.module.kotlin.MissingKotlinParameterException
 import com.proactivedevs.lessoner.domain.exceptions.FunctionalException
 import jakarta.validation.ConstraintViolationException
@@ -76,15 +78,31 @@ class GlobalExceptionHandler : ResponseEntityExceptionHandler() {
         status: HttpStatusCode,
         request: WebRequest,
     ): ResponseEntity<Any>? {
-        val missing =
-            ex.cause as? MissingKotlinParameterException
+        val mismatch =
+            ex.cause as? MismatchedInputException
+                ?: return super.handleHttpMessageNotReadable(ex, headers, status, request)
+        val error =
+            invalidBodyField(mismatch)
                 ?: return super.handleHttpMessageNotReadable(ex, headers, status, request)
         val body =
             problem(status, INVALID_REQUEST, VALIDATION_ERROR).apply {
-                setProperty(ERRORS, listOf(FieldError(missing.parameter.name.orEmpty(), IS_REQUIRED)))
+                setProperty(ERRORS, listOf(error))
             }
         return handleExceptionInternal(ex, body, headers, status, request)
     }
+
+    private fun invalidBodyField(mismatch: MismatchedInputException): FieldError? =
+        when (mismatch) {
+            is MissingKotlinParameterException ->
+                FieldError(fieldPath(mismatch.path).ifEmpty { mismatch.parameter.name.orEmpty() }, IS_REQUIRED)
+            else -> invalidValue(mismatch)
+        }
+
+    private fun invalidValue(mismatch: MismatchedInputException): FieldError? =
+        mismatch.path.takeIf { it.isNotEmpty() }?.let { FieldError(fieldPath(it), INVALID_VALUE) }
+
+    private fun fieldPath(path: List<JsonMappingException.Reference>): String =
+        path.joinToString(".") { it.fieldName ?: it.index.toString() }
 
     override fun handleHandlerMethodValidationException(
         ex: HandlerMethodValidationException,
