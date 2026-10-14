@@ -1,0 +1,31 @@
+apis/openapi/lessoner/openapi-rest.yml
+  s_48eaf81900e522::t_119e49bb4219d6 19-20,36-37,67-72
+apis/openapi/lessoner/v1/components/entries/components.yml
+  s_48eaf81900e522::t_6e059353a5c3f5 43-48,74-80,97-102,119
+apis/openapi/lessoner/v1/components/tags/components.yml
+  s_48eaf81900e522::t_efa2c96aed9172 1-42
+apis/openapi/lessoner/v1/services/entries/entries-detail.yml
+  s_48eaf81900e522::t_fd156c9a2eb480 33-39
+apis/openapi/lessoner/v1/services/entries/entries.yml
+  s_48eaf81900e522::t_496f6dd640f9fe 39-44
+apis/openapi/lessoner/v1/services/tags/tags.yml
+  s_48eaf81900e522::t_25eba0269465dc 1-19
+openspec/changes/47-catalogo-etiquetas/tasks.md
+  s_48eaf81900e522::t_913359c78bb484 3,7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b20c457efd3b1c96f6dca427940d56281311efa8",
+  "prompts": {},
+  "sessions": {
+    "s_48eaf81900e522": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bcae4059-4b5a-449d-a562-5afe16afaf73",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
