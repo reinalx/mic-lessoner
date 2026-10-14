@@ -8,6 +8,8 @@ import com.proactivedevs.lessoner.domain.entry.Explanation
 import com.proactivedevs.lessoner.domain.idempotency.IdempotencyKey
 import com.proactivedevs.lessoner.domain.idempotency.RequestFingerprint
 import com.proactivedevs.lessoner.domain.owner.OwnerId
+import com.proactivedevs.lessoner.domain.tag.TagId
+import com.proactivedevs.lessoner.domain.tag.TagName
 import org.springframework.stereotype.Component
 import java.util.UUID
 
@@ -42,4 +44,12 @@ class ValueObjectMapper {
     fun toRequestFingerprint(value: String): RequestFingerprint = RequestFingerprint.restore(value)
 
     fun toValue(fingerprint: RequestFingerprint): String = fingerprint.value
+
+    fun toTagId(value: UUID): TagId = TagId(value)
+
+    fun toValue(tagId: TagId): UUID = tagId.value
+
+    fun toTagName(value: String): TagName = TagName.of(value)
+
+    fun toValue(name: TagName): String = name.value
 }

@@ -34,6 +34,16 @@ interface EntryJpaRepository : JpaRepository<EntryDb, UUID> {
         @Param("requestFingerprint") requestFingerprint: String,
     ): Int
 
+    @Modifying
+    @Query(
+        value = "INSERT INTO lessoner.entry_tag (entry_id, tag_id) VALUES (:entryId, :tagId)",
+        nativeQuery = true,
+    )
+    fun insertTag(
+        @Param("entryId") entryId: UUID,
+        @Param("tagId") tagId: UUID,
+    )
+
     fun findByOwnerIdAndIdempotencyKey(
         ownerId: UUID,
         idempotencyKey: UUID,
