@@ -1,0 +1,31 @@
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/registerentry/RegisterEntryCommand.kt
+  s_48eaf81900e522::t_8d8a064a288299 1-10
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/registerentry/RegisterEntryHandler.kt
+  s_48eaf81900e522::t_e332d98fa4392a 1-43
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/registerentry/RegisterEntryUseCase.kt
+  s_48eaf81900e522::t_688d0a570a97a3 1-5
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/registerentry/RegisteredEntry.kt
+  s_48eaf81900e522::t_8f0f5b6fbb780c 1-8
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/output/entry/EntryRepository.kt
+  s_48eaf81900e522::t_be3bde165285cf 1-19
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/output/entry/IdempotentEntry.kt
+  s_48eaf81900e522::t_3fa8c8eaa9a68a 1-9
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/registerentry/RegisterEntryHandlerTest.kt
+  s_48eaf81900e522::t_72139c30af9c6d 1-109
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "9599f2a7442d00c406b6c388ab391d8671b89841",
+  "prompts": {},
+  "sessions": {
+    "s_48eaf81900e522": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bcae4059-4b5a-449d-a562-5afe16afaf73",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
