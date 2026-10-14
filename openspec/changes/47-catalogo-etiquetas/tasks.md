@@ -26,17 +26,17 @@
 
 ## 3. Casos de uso (`application`)
 
-- [ ] 3.1 Puerto `ports/output/tag/TagRepository` (`claimInitialCatalog`, `saveAll`, `findAllByIds`, `findUsages`),
+- [x] 3.1 Puerto `ports/output/tag/TagRepository` (`claimInitialCatalog`, `saveAll`, `findAllByIds`, `findUsages`),
   `readmodels/entry/TaggedEntry` y el componente `TaggedEntries` (carga de etiquetas en una consulta, orden por nombre y
   `TAG_NOT_FOUND` con `details.tagIds`). Verificar con tests MockK + Instancio: una sola llamada a `findAllByIds` para
   varias entradas; ids que faltan → excepción con exactamente esos ids; el módulo compila sin dependencias web.
-- [ ] 3.2 Comando `SeedInitialTagCatalog` (`ports/input/commands/seedtagcatalog`, transaccional, con `Clock`). Verificar
+- [x] 3.2 Comando `SeedInitialTagCatalog` (`ports/input/commands/seedtagcatalog`, transaccional, con `Clock`). Verificar
   con tests: si `claimInitialCatalog` devuelve `true`, guarda las 12 etiquetas del propietario con la fecha del reloj;
   si devuelve `false`, no guarda nada.
-- [ ] 3.3 Consulta `ListTags` (`ports/input/queries/listtags`, con `CurrentOwner`). Verificar con tests: devuelve las
+- [x] 3.3 Consulta `ListTags` (`ports/input/queries/listtags`, con `CurrentOwner`). Verificar con tests: devuelve las
   etiquetas en el orden de `TagRanking`; sin sesión, el `UNAUTHENTICATED` de `CurrentOwner` se propaga sin tocar el
   repositorio.
-- [ ] 3.4 `RegisterEntryHandler` y `EditEntryHandler` con etiquetas (design.md §5): validan antes de escribir y
+- [x] 3.4 `RegisterEntryHandler` y `EditEntryHandler` con etiquetas (design.md §5): validan antes de escribir y
   devuelven `TaggedEntry`. Verificar con tests: alta con etiquetas válidas, `TAG_NOT_FOUND` sin `insertIfAbsent`,
   reintento que devuelve las etiquetas de la entrada guardada; edición con `ENTRY_NOT_FOUND` antes que
   `TAG_NOT_FOUND`, `TAG_NOT_FOUND` sin `update` y `tagIds` `null` sin consultar etiquetas.
