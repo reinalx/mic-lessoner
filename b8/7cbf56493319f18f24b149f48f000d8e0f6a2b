@@ -1,0 +1,21 @@
+boot/src/test/kotlin/com/proactivedevs/lessoner/classsessions/ClassSessionFinishIT.kt
+  s_48eaf81900e522::t_d960b2e621acb3 1-277
+boot/src/test/kotlin/com/proactivedevs/lessoner/classsessions/ClassSessionSummaryIT.kt
+  s_48eaf81900e522::t_bbb6ab4da990c2 1-300
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "b87cbf56493319f18f24b149f48f000d8e0f6a2b",
+  "prompts": {},
+  "sessions": {
+    "s_48eaf81900e522": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bcae4059-4b5a-449d-a562-5afe16afaf73",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
