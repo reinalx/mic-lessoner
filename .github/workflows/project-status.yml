@@ -3,18 +3,26 @@ name: Project status
 on:
   pull_request:
     types: [opened, reopened, ready_for_review, converted_to_draft, edited]
+  issues:
+    types: [closed, reopened]
+  workflow_dispatch:
+    inputs:
+      issue:
+        description: Issue of this repo whose parents are recalculated (after moving it on the board by hand)
+        required: true
+        type: number
 
 permissions:
   contents: read
 
 concurrency:
-  group: project-status-${{ github.event.pull_request.number }}
+  group: project-status-${{ github.event.pull_request.number || github.event.issue.number || inputs.issue }}
   cancel-in-progress: true
 
 jobs:
   sync:
-    name: Move the PR's issues on the board
-    if: github.event.pull_request.head.repo.full_name == github.repository
+    name: Move the issues and their parents on the board
+    if: github.event_name != 'pull_request' || github.event.pull_request.head.repo.full_name == github.repository
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
@@ -32,18 +40,8 @@ jobs:
         with:
           github-token: ${{ env.PROJECT_TOKEN }}
           script: |
-            const pr = context.payload.pull_request
-            const status = pr.draft ? 'In progress' : 'In review'
-            const closingKeywords = /\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+(?:([\w.-]+)\/([\w.-]+))?#(\d+)/gi
-            const issues = [...(pr.body ?? '').matchAll(closingKeywords)].map(([, owner, repo, number]) => ({
-              owner: owner ?? context.repo.owner,
-              repo: repo ?? context.repo.repo,
-              number: Number(number),
-            }))
-            if (issues.length === 0) {
-              core.info('The PR body has no "Closes #N": nothing to move.')
-              return
-            }
+            // A parent issue takes the least advanced status of its sub-issues.
+            const ORDER = ['Backlog', 'To refinement', 'Ready', 'In progress', 'In review', 'Done']
 
             const { user } = await github.graphql(
               `query($owner: String!, $number: Int!) {
@@ -57,28 +55,33 @@ jobs:
               { owner: process.env.PROJECT_OWNER, number: Number(process.env.PROJECT_NUMBER) },
             )
             const project = user.projectV2
-            const option = project.field.options.find(({ name }) => name === status)
 
-            for (const issue of issues) {
-              const { repository } = await github.graphql(
-                `query($owner: String!, $repo: String!, $number: Int!) {
-                  repository(owner: $owner, name: $repo) {
-                    issue(number: $number) {
-                      state
-                      projectItems(first: 20) {
-                        nodes { id project { id } fieldValueByName(name: "Status") { ... on ProjectV2ItemFieldSingleSelectValue { name } } }
-                      }
-                    }
-                  }
-                }`,
-                issue,
+            const ISSUE = `id number state stateReason repository { owner { login } name }
+              projectItems(first: 20) {
+                nodes { id project { id } fieldValueByName(name: "Status") { ... on ProjectV2ItemFieldSingleSelectValue { name } } }
+              }`
+            const load = async (id) => {
+              const { node } = await github.graphql(
+                `query($id: ID!) { node(id: $id) { ... on Issue { ${ISSUE} parent { id } subIssues(first: 50) { nodes { ${ISSUE} } } } } }`,
+                { id },
               )
-              const item = repository?.issue?.projectItems.nodes.find((node) => node.project.id === project.id)
-              const label = `${issue.owner}/${issue.repo}#${issue.number}`
-              if (!item || repository.issue.state === 'CLOSED' || item.fieldValueByName?.name === 'Done') {
-                core.info(`${label}: skipped (not on the board, closed or done)`)
-                continue
-              }
+              return node
+            }
+            const find = async ({ owner, repo, number }) => {
+              const { repository } = await github.graphql(
+                `query($owner: String!, $repo: String!, $number: Int!) { repository(owner: $owner, name: $repo) { issue(number: $number) { id } } }`,
+                { owner, repo, number },
+              )
+              return repository?.issue && load(repository.issue.id)
+            }
+            const label = (issue) => `${issue.repository.owner.login}/${issue.repository.name}#${issue.number}`
+            const itemOf = (issue) => issue.projectItems.nodes.find((node) => node.project.id === project.id)
+            const discarded = (issue) => issue.state === 'CLOSED' && issue.stateReason !== 'COMPLETED'
+            const statusOf = (issue) => (issue.state === 'CLOSED' ? 'Done' : itemOf(issue)?.fieldValueByName?.name)
+
+            const setStatus = async (issue, status) => {
+              const item = itemOf(issue)
+              const option = project.field.options.find(({ name }) => name === status)
               await github.graphql(
                 `mutation($project: ID!, $item: ID!, $field: ID!, $option: String!) {
                   updateProjectV2ItemFieldValue(input: {
@@ -87,5 +90,70 @@ jobs:
                 }`,
                 { project: project.id, item: item.id, field: project.field.id, option: option.id },
               )
-              core.info(`${label}: ${item.fieldValueByName?.name ?? 'no status'} → ${status}`)
+              core.info(`${label(issue)}: ${item.fieldValueByName?.name ?? 'no status'} → ${status}`)
+            }
+
+            // Returns whether the parent changed, so that the change keeps going up.
+            const recalculate = async (parent) => {
+              const statuses = parent.subIssues.nodes
+                .filter((child) => !discarded(child))
+                .map(statusOf)
+                .filter((status) => ORDER.includes(status))
+              if (statuses.length === 0 || !itemOf(parent) || discarded(parent)) return false
+
+              const status = ORDER[Math.min(...statuses.map((s) => ORDER.indexOf(s)))]
+              const current = itemOf(parent).fieldValueByName?.name
+              const done = status === 'Done'
+              const toggle = done !== (parent.state === 'CLOSED')
+              if (current !== status) await setStatus(parent, status)
+              if (toggle) {
+                await github.rest.issues.update({
+                  owner: parent.repository.owner.login,
+                  repo: parent.repository.name,
+                  issue_number: parent.number,
+                  state: done ? 'closed' : 'open',
+                  ...(done && { state_reason: 'completed' }),
+                })
+                core.info(`${label(parent)}: ${done ? 'closed' : 'reopened'}`)
+              }
+              return current !== status || toggle
+            }
+
+            const syncParents = async (issue) => {
+              if (issue.subIssues.nodes.length > 0) await recalculate(issue)
+              for (let id = issue.parent?.id; id; ) {
+                const parent = await load(id)
+                if (!(await recalculate(parent))) break
+                id = parent.parent?.id
+              }
+            }
+
+            const moveFromPullRequest = async () => {
+              const pr = context.payload.pull_request
+              const status = pr.draft ? 'In progress' : 'In review'
+              const closingKeywords = /\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+(?:([\w.-]+)\/([\w.-]+))?#(\d+)/gi
+              const refs = [...(pr.body ?? '').matchAll(closingKeywords)].map(([, owner, repo, number]) => ({
+                owner: owner ?? context.repo.owner,
+                repo: repo ?? context.repo.repo,
+                number: Number(number),
+              }))
+              if (refs.length === 0) core.info('The PR body has no "Closes #N": nothing to move.')
+
+              for (const ref of refs) {
+                const issue = await find(ref)
+                if (!issue || !itemOf(issue) || issue.state === 'CLOSED' || statusOf(issue) === 'Done') {
+                  core.info(`${ref.owner}/${ref.repo}#${ref.number}: skipped (not on the board, closed or done)`)
+                  continue
+                }
+                if (statusOf(issue) !== status) await setStatus(issue, status)
+                await syncParents(issue)
+              }
+            }
+
+            if (context.eventName === 'pull_request') {
+              await moveFromPullRequest()
+            } else {
+              const number = context.eventName === 'issues' ? context.payload.issue.number : Number(context.payload.inputs.issue)
+              const issue = await find({ ...context.repo, number })
+              if (issue) await syncParents(issue)
             }

@@ -33,6 +33,21 @@ entra y aprueba; Claude especifica e implementa lo que se le manda.
 | `In review` | Terminada: la PR está lista y espera la revisión del usuario. Aprobada, la mergea él. | Automático al pasar la PR a *ready for review* (workflow *Project status*). |
 | `Done` | Issue cerrada, normalmente porque su PR ha llegado a `main`. | Automático: workflows *Item closed* y *Pull request merged* del Project. |
 
+#### Estado de las issues padre
+
+Una issue con sub-issues (historia o épica) no se mueve a mano: está en el estado **menos avanzado** de sus hijas,
+en el orden de la tabla (`Backlog` < `To refinement` < `Ready` < `In progress` < `In review` < `Done`). Con cuatro
+subtareas en `Done` y una en `In progress`, la historia está en `In progress`; cuando esa pasa a `In review`, la
+historia también; cuando todas están en `Done`, la historia pasa a `Done` y se cierra. Si se reabre una hija, el
+padre vuelve atrás y se reabre. Sube en cadena: subtarea → historia → épica.
+
+- Una hija cerrada cuenta como `Done`; una cerrada como *not planned* o fuera del tablero no cuenta.
+- Lo recalcula el workflow *Project status* cada vez que cambia una hija: al mover las issues de una PR y al cerrarse
+  o reabrirse una issue, en los dos repos.
+- Un Project de usuario no avisa de los cambios hechos a mano en el tablero. Tras mover una issue a mano, se lanza
+  el recálculo: `gh workflow run project-status.yml -R reinalx/<repo> -f issue=<nº>` (la hija o el propio padre).
+- Un cambio manual del padre se respeta hasta que vuelve a cambiar alguna de sus hijas.
+
 #### De `To refinement` a `Ready`: especificación con OpenSpec
 
 1. `/especificar-epica <nº>` especifica las historias de una épica: un agente por historia propone con OpenSpec sus
