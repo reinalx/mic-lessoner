@@ -1,0 +1,27 @@
+apis/openapi/lessoner/openapi-rest.yml
+  s_48eaf81900e522::t_fd3f35734076ad 17-18,30-35,59-66
+apis/openapi/lessoner/v1/components/class-sessions/components.yml
+  s_48eaf81900e522::t_5c662c1e84668a 1-72
+apis/openapi/lessoner/v1/services/class-sessions/class-sessions-active.yml
+  s_48eaf81900e522::t_9176dd8f7e391b 1-17
+apis/openapi/lessoner/v1/services/class-sessions/class-sessions-detail.yml
+  s_48eaf81900e522::t_72162c821fa771 1-39
+apis/openapi/lessoner/v1/services/class-sessions/class-sessions.yml
+  s_48eaf81900e522::t_4972bd4ae6e4b4 1-43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "80d1534c66a9ab89097b07f003370bd5f9ef2243",
+  "prompts": {},
+  "sessions": {
+    "s_48eaf81900e522": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bcae4059-4b5a-449d-a562-5afe16afaf73",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
