@@ -19,7 +19,7 @@ abstract class EntryMapper {
     @Mapping(source = "entry.correctedText", target = "correctedText")
     @Mapping(source = "entry.explanation", target = "explanation")
     @Mapping(source = "entry.tagIds", target = "tagIds")
-    @Mapping(source = "entry.classSessionId", target = "classSessionId")
+    @Mapping(source = "entry.classSessionId.value", target = "classSessionId")
     @Mapping(source = "entry.occurredAt", target = "occurredAt")
     @Mapping(source = "entry.createdAt", target = "createdAt")
     @Mapping(source = "entry.updatedAt", target = "updatedAt")
@@ -32,6 +32,7 @@ abstract class EntryMapper {
     ): EntryDb
 
     @Mapping(target = "id", ignore = true)
+    @Mapping(target = "classSessionId", ignore = true)
     @Mapping(target = "ownerId", ignore = true)
     @Mapping(target = "occurredAt", ignore = true)
     @Mapping(target = "createdAt", ignore = true)
