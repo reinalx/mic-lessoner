@@ -29,6 +29,8 @@ paths:
     $ref: 'v1/services/auth/me.yml'
   /entries:
     $ref: 'v1/services/entries/entries.yml'
+  /entries/{id}:
+    $ref: 'v1/services/entries/entries-detail.yml'
 
 components:
   securitySchemes:
@@ -54,8 +56,12 @@ components:
       $ref: 'v1/components/auth/components.yml#/components/schemas/LoginLockedProblem'
     RegisterEntryRequest:
       $ref: 'v1/components/entries/components.yml#/components/schemas/RegisterEntryRequest'
+    EditEntryRequest:
+      $ref: 'v1/components/entries/components.yml#/components/schemas/EditEntryRequest'
     Entry:
       $ref: 'v1/components/entries/components.yml#/components/schemas/Entry'
   parameters:
     IdempotencyKey:
       $ref: 'v1/components/entries/components.yml#/components/parameters/IdempotencyKey'
+    EntryId:
+      $ref: 'v1/components/entries/components.yml#/components/parameters/EntryId'

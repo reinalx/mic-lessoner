@@ -1,6 +1,6 @@
 ## 1. Contrato de API (primer commit tras el change; desbloquea reinalx/spa-lessoner#12)
 
-- [ ] 1.1 Añadir a `v1/components/entries/components.yml` el esquema `EditEntryRequest` y el parámetro `EntryId`, crear
+- [x] 1.1 Añadir a `v1/components/entries/components.yml` el esquema `EditEntryRequest` y el parámetro `EntryId`, crear
   `v1/services/entries/entries-detail.yml` con `PATCH` (`editEntry`), sus respuestas y `security` con `sessionCookie`
   y `csrfHeader` (design.md §1), y registrar el path `/entries/{id}` y el esquema en `openapi-rest.yml`. Verificar que
   `./mvnw -pl api-rest -am generate-sources` genera `EntriesApi.editEntry(id: UUID, editEntryRequestDTO)` con los
