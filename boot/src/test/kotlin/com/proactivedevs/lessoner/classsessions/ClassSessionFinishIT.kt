@@ -97,7 +97,7 @@ class ClassSessionFinishIT {
     @Test
     fun finish_theClassInProgress_setsTheServerEndTimeAndLeavesNoActiveClass() {
         // Given
-        val startedAt = Instant.now().minusSeconds(3900)
+        val startedAt = Instant.now().minusSeconds(3900).truncatedTo(java.time.temporal.ChronoUnit.MICROS)
         val id = insertSession(startedAt = startedAt)
         val before = Instant.now()
 
@@ -110,7 +110,7 @@ class ClassSessionFinishIT {
         assertThat(body["id"].asText()).isEqualTo(id.toString())
         assertThat(
             Instant.parse(body["startedAt"].asText()),
-        ).isEqualTo(startedAt.truncatedTo(java.time.temporal.ChronoUnit.MICROS))
+        ).isEqualTo(startedAt)
         assertThat(
             Instant.parse(body["endedAt"].asText()),
         ).isBetween(before.minusSeconds(1), Instant.now().plusSeconds(1))
