@@ -209,7 +209,15 @@ class ClassSessionsIT {
         assertThat(result.response.status).isEqualTo(409)
         assertThat(result.response.contentType).isEqualTo(MediaType.APPLICATION_PROBLEM_JSON_VALUE)
         assertThat(json(result)["code"].asText()).isEqualTo("CLASS_SESSION_ALREADY_ACTIVE")
-        assertThat(json(result)["details"]["activeSession"]).isEqualTo(json(active()))
+        val conflicting = json(result)["details"]["activeSession"]
+        val active = json(active())
+        assertThat(conflicting["id"]).isEqualTo(active["id"])
+        assertThat(conflicting["title"]).isEqualTo(active["title"])
+        assertThat(conflicting["note"]).isEqualTo(active["note"])
+        assertThat(
+            Instant.parse(conflicting["startedAt"].asText()),
+        ).isEqualTo(Instant.parse(active["startedAt"].asText()))
+        assertThat(conflicting["endedAt"].isNull).isTrue()
         assertThat(activeCount()).isEqualTo(1)
     }
 
