@@ -1,0 +1,381 @@
+openspec/changes/28-registro-rapido/design.md
+  s_48eaf81900e522::t_511ad0449fff50 1-213
+openspec/changes/28-registro-rapido/proposal.md
+  s_48eaf81900e522::t_0899a29ffe81c0 1-69
+openspec/changes/28-registro-rapido/specs/entries/spec.md
+  s_48eaf81900e522::t_af07d4c8971edc 1-134
+openspec/changes/28-registro-rapido/tasks.md
+  s_48eaf81900e522::t_dc796f82eb2e9f 1-2,4-11,13-14,16-17,19-20,22-24,26,28-33,35,37-42,44-46,48-52,54,56-62,64
+  s_48eaf81900e522::t_c23f4340836884 3,12,15,18,21,25,27,34,36,43,47,53,55,63
+apis/openapi/lessoner/openapi-rest.yml
+  s_48eaf81900e522::t_42cbfcd9771c0d 17-18,34-35,75-76,79-80,97-99
+  s_48eaf81900e522::t_0a3910ac032a4f 36-37,77-78,100-101
+  s_48eaf81900e522::t_119e49bb4219d6 19-20,38-39,81-86
+  s_48eaf81900e522::t_2b1804c525971c 46-47,104-105
+apis/openapi/lessoner/v1/components/entries/components.yml
+  s_48eaf81900e522::t_74756617b7fc40 1-12,21-42,49-51,81-96,110-125,128-130
+  s_48eaf81900e522::t_0f87271d383032 13-20,52-73
+  s_48eaf81900e522::t_6e059353a5c3f5 43-48,74-80,97-102,126
+  s_48eaf81900e522::t_42aa3c9eaa9bac 103-109,127
+apis/openapi/lessoner/v1/services/entries/entries.yml
+  s_48eaf81900e522::t_d912a74ede0ecf 1-38,45-48
+  s_48eaf81900e522::t_496f6dd640f9fe 39-44
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/entry/Entry.kt
+  s_48eaf81900e522::t_c55f2ae25c4087 1-2,5-6,8-16,19-22,24-25,63-69,72-73,77-83,86-97,100-102,116-117
+  s_48eaf81900e522::t_c8a6b7d7657d20 40-54,57-63
+  s_48eaf81900e522::t_8af452ff3ed486 7,17,23,26-38,55,70,84,98,103
+  s_48eaf81900e522::t_54695041b091c0 3-4,18,56,71,74-76,85,99,104-115
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/entry/EntryId.kt
+  s_48eaf81900e522::t_dcc23842610e51 1-11
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/entry/EntryText.kt
+  s_48eaf81900e522::t_a9862869e6e447 1-18
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/entry/Explanation.kt
+  s_48eaf81900e522::t_7ddcf567b3f325 1-18
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/exceptions/ErrorCode.kt
+  s_48eaf81900e522::t_c34c59c3614215 15
+  s_48eaf81900e522::t_aaeaf432e96d19 8
+  s_48eaf81900e522::t_924cdc15f9c697 9
+  s_48eaf81900e522::t_04e595fd26ebcf 16
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/idempotency/IdempotencyKey.kt
+  s_48eaf81900e522::t_6f0dd08d1f91ed 1-7
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/idempotency/RequestFingerprint.kt
+  s_48eaf81900e522::t_87ec94df8e93a1 1-24
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/entry/EntryTest.kt
+  s_48eaf81900e522::t_f6065eebd8dfe9 1-2,6,8-9,11-17,21-23,40-51,90-99,110-125,266
+  s_48eaf81900e522::t_7261923cda0faf 126,147-226
+  s_48eaf81900e522::t_1c92ffb93f3c88 5,7,18-20,24,100-109,127-146,227-265
+  s_48eaf81900e522::t_c5ad5bdf0d3947 3-4,10,25-39,52-89
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/entry/EntryTextTest.kt
+  s_48eaf81900e522::t_b102c11cdcdcd2 1-28
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/entry/ExplanationTest.kt
+  s_48eaf81900e522::t_4f857fac802122 1-34
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/exceptions/ErrorCodeTest.kt
+  s_48eaf81900e522::t_ab9793c72c7470 29-33
+  s_48eaf81900e522::t_b5b66baa197e87 34-39
+  s_48eaf81900e522::t_147abc8c7de2a8 40-45
+  s_48eaf81900e522::t_78b9cadad46fe0 29,47-50
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/idempotency/RequestFingerprintTest.kt
+  s_48eaf81900e522::t_5d901eaa71d430 1-39
+domain/src/test/kotlin/com/proactivedevs/lessoner/generator/DomainInstancioServiceProvider.kt
+  s_48eaf81900e522::t_b7a951a2449aa6 8-13,17
+  s_48eaf81900e522::t_1b9e2d5f16ffed 14
+  s_48eaf81900e522::t_373a0379caf89a 8-10,15-17
+domain/src/test/kotlin/com/proactivedevs/lessoner/generator/EntryTextGenerator.kt
+  s_48eaf81900e522::t_e162c962983dd4 1-10
+domain/src/test/kotlin/com/proactivedevs/lessoner/generator/ExplanationGenerator.kt
+  s_48eaf81900e522::t_33f2758b5569b7 1-11
+domain/src/test/kotlin/com/proactivedevs/lessoner/generator/RequestFingerprintGenerator.kt
+  s_48eaf81900e522::t_583a2354f31b82 1-10
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/registerentry/RegisterEntryCommand.kt
+  s_48eaf81900e522::t_8d8a064a288299 1-3,5-10,12
+  s_48eaf81900e522::t_b5aa18555fd1f4 4,11
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/registerentry/RegisterEntryHandler.kt
+  s_48eaf81900e522::t_e332d98fa4392a 1-2,4-5,8-12,14-20,22,24-28,33-38,41-44,46-52,54-55
+  s_48eaf81900e522::t_29020eebca1d2c 6-7,13,23,29-30,39,45,53
+  s_48eaf81900e522::t_a213510bc76625 3,21,31-32,40
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/registerentry/RegisterEntryUseCase.kt
+  s_48eaf81900e522::t_688d0a570a97a3 1-5
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/registerentry/RegisteredEntry.kt
+  s_48eaf81900e522::t_8f0f5b6fbb780c 1-2,4-5,7-8
+  s_48eaf81900e522::t_77330a644d7d6d 3,6
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/output/entry/EntryRepository.kt
+  s_48eaf81900e522::t_be3bde165285cf 1-2,4,6-20,38
+  s_48eaf81900e522::t_0abdd704ee98af 5,21,32-37
+  s_48eaf81900e522::t_9a2e10544e1cc0 3,22-26
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/output/entry/IdempotentEntry.kt
+  s_48eaf81900e522::t_3fa8c8eaa9a68a 1-9
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/registerentry/RegisterEntryHandlerTest.kt
+  s_48eaf81900e522::t_72139c30af9c6d 1-2,4-6,11-17,23,25-27,29-39,41,43-44,52-55,80-92,133-147,149-177,233
+  s_48eaf81900e522::t_146e690721dfd2 7-8,18-21,42,45-46,48-51,63-74,76-79,93-97,148,178-232
+  s_48eaf81900e522::t_950e9826873ce5 3,9-10,22,24,28,40,47,56-62,75,100-134
+boot/src/test/kotlin/com/proactivedevs/lessoner/persistence/EntryRepositoryIT.kt
+  s_48eaf81900e522::t_15125f3cf848e7 1-2,4,6,9,11-12,14-15,20,22,24,26-34,41-43,47-49,55-57,61-65,69-70,82-146,401
+  s_48eaf81900e522::t_695b8400fb8a6c 10,13,147-198
+  s_48eaf81900e522::t_92da1152a8deb7 5,16-18,38-40,50-54,58,66,199-272
+  s_48eaf81900e522::t_8d2fbd3d273b57 3,7-8,23,25,35-37,59-60,67-68,71-74,273-343
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/adapters/EntryPostgresqlAdapter.kt
+  s_48eaf81900e522::t_129644899a841f 1-4,6,8-10,12-13,15-20,22-28,45-53,90
+  s_48eaf81900e522::t_9c51e4e2248ac0 7,54,77-85
+  s_48eaf81900e522::t_bdf3a4fa2d0fce 29-35,37-44
+  s_48eaf81900e522::t_0d54a5a28181cb 5,36,55-62
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/entities/EntryDb.kt
+  s_48eaf81900e522::t_9d2b8c9978cb7a 1-2,4,6,8,10-27,33-40
+  s_48eaf81900e522::t_84e49ef77b1638 3,5,7,9,28-31
+  s_48eaf81900e522::t_25c45f6cc465d5 32
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/mappers/EntryMapper.kt
+  s_48eaf81900e522::t_5ef384c46a74a0 1-9,11-20,23-33,46-52,55-62
+  s_48eaf81900e522::t_54ba1cff8d28a7 10,34,36-45
+  s_48eaf81900e522::t_f67ca0a5fee4aa 21,53
+  s_48eaf81900e522::t_503528caafa393 54
+  s_48eaf81900e522::t_4a4faf776b0e12 22,35
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/mappers/ValueObjectMapper.kt
+  s_48eaf81900e522::t_43f596d166afc7 8-12,32-49
+  s_48eaf81900e522::t_e9e0d06861ae8c 14-15,50-57
+  s_48eaf81900e522::t_9446f27425416e 5-7
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/repositories/EntryJpaRepository.kt
+  s_48eaf81900e522::t_b8a3f5fcb4c10e 1-3,5,7-16,21-29,31-37,48-51,64
+  s_48eaf81900e522::t_3aa97025e50b84 4,6,52,58-63
+  s_48eaf81900e522::t_0f8fe794d552ab 38-47
+  s_48eaf81900e522::t_93af1bd74b9d54 17-20,30,53-57
+infrastructure/lessoner-postgresql/src/main/resources/db/migration/V202610141200__create_entry.sql
+  s_48eaf81900e522::t_cd294d39f58b30 1-13
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/entries/EntriesController.kt
+  s_48eaf81900e522::t_fcba06570b9fad 1-3,5-6,8-16,18-30,39
+  s_48eaf81900e522::t_acbaf27e64a3ce 4,7,17,31-38
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/entries/EntryRestMapper.kt
+  s_48eaf81900e522::t_55f85b5ea56065 1-2,4-5,8,11-15,17-23,25-26,28-32,46-50,53-58
+  s_48eaf81900e522::t_edf16c719d9d20 3,7,33-38
+  s_48eaf81900e522::t_02a5739232dbf7 6,9,16,24,27,39-45
+  s_48eaf81900e522::t_fdaaef0c74f5cc 10,51-52
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/errors/GlobalExceptionHandler.kt
+  s_48eaf81900e522::t_fe94ec896c2086 7,15,17,20,25,106-119,127-132,135,137-138,144-156
+  s_48eaf81900e522::t_6250b86a87e22c 19,133-134,136,139-141,143
+api-rest/src/test/kotlin/com/proactivedevs/lessoner/apirest/entries/EntriesControllerTest.kt
+  s_48eaf81900e522::t_90331dbee9a108 1-3,7-9,11-17,21-34,36-40,42-48,52-55,57-58,67,69-71,78-105,112-114,117-125,175-178,180-222,366-369,373-374
+  s_48eaf81900e522::t_3f7b08e30aade7 5-6,35,49-51,56,223-233,235-237,243,250-253,255-264,334-365,370-372
+  s_48eaf81900e522::t_59946a688bd3af 4,10,18-20,41,59-66,68,72,74-77,106-111,115,126-174,179,234,238-242,244-249,254,265-333
+  s_48eaf81900e522::t_6e32998b50b4bc 73,116
+boot/src/test/kotlin/com/proactivedevs/lessoner/config/AuthClient.kt
+  s_48eaf81900e522::t_35ce32789bd758 42-49,68,88
+  s_48eaf81900e522::t_5a7bd5be191b0c 4,9,50-56,69-77,80
+boot/src/test/kotlin/com/proactivedevs/lessoner/entries/EntriesIT.kt
+  s_48eaf81900e522::t_a21c07cedb54c2 1-15,17-39,42-65,90-93,109-145,148-224,298-374,844
+  s_48eaf81900e522::t_9f34edc4847ba9 375-442,444-447,450-621
+  s_48eaf81900e522::t_17a69aed4d8fab 66-89,146-147,443,448-449,622-843
+  s_48eaf81900e522::t_32939aa31c70d7 16,40-41,94-108,225-297
+openspec/changes/37-editar-entrada/design.md
+  s_48eaf81900e522::t_96281587754073 1-177
+openspec/changes/37-editar-entrada/proposal.md
+  s_48eaf81900e522::t_a0f94aae039f21 1-73
+openspec/changes/37-editar-entrada/specs/entries/spec.md
+  s_48eaf81900e522::t_346fa86ac2c55e 1-149
+openspec/changes/37-editar-entrada/tasks.md
+  s_48eaf81900e522::t_870ce02b4f14c7 1-2,4-11,13-16,18-20,22,24-30,32-38,40-42,44-48,50,52-60,62-63
+  s_48eaf81900e522::t_7f099e539e0776 3
+  s_48eaf81900e522::t_f906bb32060a3d 12,17
+  s_48eaf81900e522::t_3c14e067da1dfd 21,23
+  s_48eaf81900e522::t_92c6383f77aa01 31,39,43
+  s_48eaf81900e522::t_6cc75768a9aa05 49,51,61
+apis/openapi/lessoner/v1/services/entries/entries-detail.yml
+  s_48eaf81900e522::t_a68338ebcededc 1-32,40-41
+  s_48eaf81900e522::t_fd156c9a2eb480 33-39
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/entry/EntryEdit.kt
+  s_48eaf81900e522::t_98e5f3ed1b7e5a 1-2,5-8,10
+  s_48eaf81900e522::t_37c751b2cffc68 3-4,9
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/entry/ExplanationEdit.kt
+  s_48eaf81900e522::t_1294b397157e8f 1-9
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/editentry/EditEntryCommand.kt
+  s_48eaf81900e522::t_d60a2b7025652a 1-9,11
+  s_48eaf81900e522::t_e77f9226bfafc9 10
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/editentry/EditEntryHandler.kt
+  s_48eaf81900e522::t_59eb7b4021236c 1-4,7-13,15-22,24-26,28-32,37,39-40,53
+  s_48eaf81900e522::t_6910fd908c3d64 5-6,14,23,27,33-36,38,41-52
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/editentry/EditEntryUseCase.kt
+  s_48eaf81900e522::t_58f44b4b7ef8c6 1-2,4-5,7
+  s_48eaf81900e522::t_ff21172af928e4 3,6
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/editentry/EditEntryHandlerTest.kt
+  s_48eaf81900e522::t_d4a7f963a6817f 1-4,7-12,17-33,35-37,44,47-52,55-61,64-67,69-95,101-111,113-125,128-138,140-154,227
+  s_48eaf81900e522::t_d08d0720885469 5-6,13-16,34,38-43,45-46,53,62-63,68,96-100,112,126-127,139,155-226
+  s_48eaf81900e522::t_358a88ba4ac7b8 54
+openspec/changes/47-catalogo-etiquetas/design.md
+  s_48eaf81900e522::t_bcd24cf2a5fda5 1-306
+openspec/changes/47-catalogo-etiquetas/proposal.md
+  s_48eaf81900e522::t_0172451201c481 1-82
+openspec/changes/47-catalogo-etiquetas/specs/entries/spec.md
+  s_48eaf81900e522::t_c6afcfe1fb6400 1-177
+openspec/changes/47-catalogo-etiquetas/specs/tags/spec.md
+  s_48eaf81900e522::t_3af7682df8e580 1-67
+openspec/changes/47-catalogo-etiquetas/tasks.md
+  s_48eaf81900e522::t_c00129443282cf 1-2,4-6,8-13,15-17,19-20,22-24,26-28,30-32,34-35,37-38,40-45,47,49-52,54-59,61,63-67,69-70,72-73,75-78,80-84,86-87
+  s_48eaf81900e522::t_913359c78bb484 3,7
+  s_48eaf81900e522::t_019ca2de03e400 14,18,21,25
+  s_48eaf81900e522::t_448ae673bb8710 29,33,36,39
+  s_48eaf81900e522::t_facd79036eeed3 46,48,53,60,62,68,71,74,79,85
+apis/openapi/lessoner/v1/components/tags/components.yml
+  s_48eaf81900e522::t_efa2c96aed9172 1-42
+apis/openapi/lessoner/v1/services/tags/tags.yml
+  s_48eaf81900e522::t_25eba0269465dc 1-19
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/tag/InitialTagCatalog.kt
+  s_48eaf81900e522::t_a9b74adef25f48 1-27
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/tag/Tag.kt
+  s_48eaf81900e522::t_5940946fbf7e6a 1-43
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/tag/TagColor.kt
+  s_48eaf81900e522::t_3077f5ee880497 1-16
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/tag/TagId.kt
+  s_48eaf81900e522::t_1fa62a3d291113 1-11
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/tag/TagName.kt
+  s_48eaf81900e522::t_68db870ee1bc42 1-18
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/tag/TagRanking.kt
+  s_48eaf81900e522::t_a7402ba0f281cc 1-8
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/tag/TagUsage.kt
+  s_48eaf81900e522::t_9cc30606e71917 1-6
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/tag/InitialTagCatalogTest.kt
+  s_48eaf81900e522::t_705456b3fc5b99 1-68
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/tag/TagNameTest.kt
+  s_48eaf81900e522::t_263a2c0c77574d 1-28
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/tag/TagRankingTest.kt
+  s_48eaf81900e522::t_3cf850315ae3a3 1-48
+domain/src/test/kotlin/com/proactivedevs/lessoner/generator/TagNameGenerator.kt
+  s_48eaf81900e522::t_1f319aa21f313a 1-11
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/seedtagcatalog/SeedInitialTagCatalogCommand.kt
+  s_48eaf81900e522::t_60444614bef6b5 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/seedtagcatalog/SeedInitialTagCatalogHandler.kt
+  s_48eaf81900e522::t_318e3321e1f1ba 1-23
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/seedtagcatalog/SeedInitialTagCatalogUseCase.kt
+  s_48eaf81900e522::t_c217b169c01cbd 1-5
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listtags/ListTagsHandler.kt
+  s_48eaf81900e522::t_84402f7550c0ab 1-18
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listtags/ListTagsQuery.kt
+  s_48eaf81900e522::t_b15d8da7695dde 1-3
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listtags/ListTagsUseCase.kt
+  s_48eaf81900e522::t_5c1570cf2b56f4 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/output/tag/TagRepository.kt
+  s_48eaf81900e522::t_bbc525bf034359 1-23
+application/src/main/kotlin/com/proactivedevs/lessoner/application/readmodels/entry/TaggedEntries.kt
+  s_48eaf81900e522::t_a8a80a2184ea3e 1-46
+application/src/main/kotlin/com/proactivedevs/lessoner/application/readmodels/entry/TaggedEntry.kt
+  s_48eaf81900e522::t_dbac5d1278d6ca 1-9
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/seedtagcatalog/SeedInitialTagCatalogHandlerTest.kt
+  s_48eaf81900e522::t_a4aca89ee4f58c 1-55
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listtags/ListTagsHandlerTest.kt
+  s_48eaf81900e522::t_84992e74c496a2 1-59
+application/src/test/kotlin/com/proactivedevs/lessoner/application/readmodels/entry/TaggedEntriesTest.kt
+  s_48eaf81900e522::t_e218947b7549a2 1-39,41-89
+  s_48eaf81900e522::t_09d87bc813e0b2 40
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/tags/TagRestMapper.kt
+  s_48eaf81900e522::t_d235da6be51e23 1-17
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/tags/TagsController.kt
+  s_48eaf81900e522::t_b1affb1b8cfba2 1-17
+api-rest/src/test/kotlin/com/proactivedevs/lessoner/apirest/tags/TagsControllerTest.kt
+  s_48eaf81900e522::t_10dc1756889d37 1-60
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/adapters/TagPostgresqlAdapter.kt
+  s_48eaf81900e522::t_8d6c3a29aca787 1-40
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/entities/TagDb.kt
+  s_48eaf81900e522::t_4134824c091ad9 1-25
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/mappers/TagMapper.kt
+  s_48eaf81900e522::t_22586f2e95e590 1-21
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/repositories/TagJpaRepository.kt
+  s_48eaf81900e522::t_5244a9c16a039e 1-36
+infrastructure/lessoner-postgresql/src/main/resources/db/migration/V202610141300__create_tag.sql
+  s_48eaf81900e522::t_d83d263f409f29 1-20
+boot/src/main/kotlin/com/proactivedevs/lessoner/tags/InitialTagCatalogRunner.kt
+  s_48eaf81900e522::t_62b799ad0aea56 1-20
+boot/src/test/kotlin/com/proactivedevs/lessoner/persistence/TagRepositoryIT.kt
+  s_48eaf81900e522::t_826e0de6782444 1-59,61-155
+  s_48eaf81900e522::t_0a708b4918f911 60
+boot/src/test/kotlin/com/proactivedevs/lessoner/tags/TagsIT.kt
+  s_48eaf81900e522::t_0d160f76befabf 1-182
+openspec/changes/15-iniciar-sesion-clase/design.md
+  s_48eaf81900e522::t_60b971a6fa67a7 1-205
+openspec/changes/15-iniciar-sesion-clase/proposal.md
+  s_48eaf81900e522::t_b19e12de1b550d 1-59
+openspec/changes/15-iniciar-sesion-clase/specs/class-sessions/spec.md
+  s_48eaf81900e522::t_11db07b47e98f6 1-143
+openspec/changes/15-iniciar-sesion-clase/tasks.md
+  s_48eaf81900e522::t_49ae7ccf77489d 1-2,4-12,14,16-18,20-22,24,26-28,30-31,33-36,38,40-45,47-51,53-61,63
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/classsession/ClassSession.kt
+  s_48eaf81900e522::t_a3e497fcada10f 1-6,10-21,23-25,37-68
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/classsession/ClassSessionId.kt
+  s_48eaf81900e522::t_de4b97a228b4c0 1-11
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/classsession/ClassSessionNote.kt
+  s_48eaf81900e522::t_ecfe9c521d4f4a 1-17
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/classsession/ClassSessionTitle.kt
+  s_48eaf81900e522::t_840353e26998c2 1-21
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/classsession/ClassSessionNoteTest.kt
+  s_48eaf81900e522::t_ee2c0feac069ba 1-51
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/classsession/ClassSessionTest.kt
+  s_48eaf81900e522::t_689c8248f60a5f 1-10,13-77,116-131,142
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/classsession/ClassSessionTitleTest.kt
+  s_48eaf81900e522::t_7d4e0773555906 1-51
+domain/src/test/kotlin/com/proactivedevs/lessoner/generator/ClassSessionNoteGenerator.kt
+  s_48eaf81900e522::t_c0b95719fc5aa4 1-11
+domain/src/test/kotlin/com/proactivedevs/lessoner/generator/ClassSessionTitleGenerator.kt
+  s_48eaf81900e522::t_a3ebc795ab7d7c 1-11
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/startclasssession/StartClassSessionCommand.kt
+  s_48eaf81900e522::t_f8504c7f0ef380 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/startclasssession/StartClassSessionHandler.kt
+  s_48eaf81900e522::t_d7fe4b405e8ad6 1-20,21,23-36
+  s_48eaf81900e522::t_b8517749f6ff7c 22
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/startclasssession/StartClassSessionUseCase.kt
+  s_48eaf81900e522::t_7a5c30117ee587 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/updateclasssession/UpdateClassSessionCommand.kt
+  s_48eaf81900e522::t_cd1ffe1a3f2049 1-9
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/updateclasssession/UpdateClassSessionHandler.kt
+  s_48eaf81900e522::t_7259e9a5c85f37 1-29
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/updateclasssession/UpdateClassSessionUseCase.kt
+  s_48eaf81900e522::t_172694e9fb86be 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/getactiveclasssession/GetActiveClassSessionHandler.kt
+  s_48eaf81900e522::t_5cc68a40cdeb8f 1-17
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/getactiveclasssession/GetActiveClassSessionQuery.kt
+  s_48eaf81900e522::t_37912a9773930d 1-3
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/getactiveclasssession/GetActiveClassSessionUseCase.kt
+  s_48eaf81900e522::t_bc14bf0e5e98a7 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/output/classsession/ClassSessionRepository.kt
+  s_48eaf81900e522::t_9a9d3502927eb6 1-2,4-6,8-18,31-32
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/startclasssession/StartClassSessionHandlerTest.kt
+  s_48eaf81900e522::t_2ffddc8ae60aad 1-109,128
+  s_48eaf81900e522::t_4840a8500dc302 110-127
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/updateclasssession/UpdateClassSessionHandlerTest.kt
+  s_48eaf81900e522::t_03170f3bca7a0c 1-85
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/getactiveclasssession/GetActiveClassSessionHandlerTest.kt
+  s_48eaf81900e522::t_90e24af763e55c 1-39
+openspec/changes/18-entradas-clase-activa/design.md
+  s_48eaf81900e522::t_135133bf68ba95 1-192
+openspec/changes/18-entradas-clase-activa/proposal.md
+  s_48eaf81900e522::t_9039da8d253e28 1-79
+openspec/changes/18-entradas-clase-activa/specs/class-sessions/spec.md
+  s_48eaf81900e522::t_74b197463e0c0d 1-61
+openspec/changes/18-entradas-clase-activa/specs/entries/spec.md
+  s_48eaf81900e522::t_881c4f6f1854fc 1-48
+openspec/changes/18-entradas-clase-activa/tasks.md
+  s_48eaf81900e522::t_39f5560acb4496 1-2,4-13,15-16,18-21,23-25,27,29-30,32-35,37,39-44,46-51,53-54,56-58,60-64,66-67
+  s_48eaf81900e522::t_468f3c8f0683d6 3,14,17,22,26,28,31,36,38,45,52,55,59,65
+apis/openapi/lessoner/v1/components/class-sessions/components.yml
+  s_48eaf81900e522::t_d67edf17e95ef3 30-48
+apis/openapi/lessoner/v1/services/class-sessions/class-sessions-entries.yml
+  s_48eaf81900e522::t_6709af973c7ac6 1-29
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/entry/EntryCounts.kt
+  s_48eaf81900e522::t_8f3f0e554823f5 1-10
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/entry/EntryCountsTest.kt
+  s_48eaf81900e522::t_eeb85bcea3484e 1-31
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listclasssessionentries/ListClassSessionEntriesHandler.kt
+  s_48eaf81900e522::t_01a245143bfa95 1-31
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listclasssessionentries/ListClassSessionEntriesQuery.kt
+  s_48eaf81900e522::t_51834083ca0149 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listclasssessionentries/ListClassSessionEntriesUseCase.kt
+  s_48eaf81900e522::t_cc5568a351fb82 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/readmodels/classsession/ClassSessionEntries.kt
+  s_48eaf81900e522::t_201868edf9aa03 1-9
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listclasssessionentries/ListClassSessionEntriesHandlerTest.kt
+  s_48eaf81900e522::t_a631baf1ac7e72 1-102
+infrastructure/lessoner-postgresql/src/main/resources/db/migration/V202610141400__add_class_session_to_entry.sql
+  s_48eaf81900e522::t_12faa6ced754d5 1-7
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/classsessions/ClassSessionEntriesRestMapper.kt
+  s_48eaf81900e522::t_5537552642d2ce 1-15
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/classsessions/ClassSessionsController.kt
+  s_48eaf81900e522::t_f09eb10a602e88 5,19-20,37,41,61-65
+api-rest/src/test/kotlin/com/proactivedevs/lessoner/apirest/classsessions/ClassSessionsControllerTest.kt
+  s_48eaf81900e522::t_95dfa2d6c15ab0 3-4,15-16,19,22,31-33,69-71,87-89,112-116,120,284-354,574-576
+boot/src/test/kotlin/com/proactivedevs/lessoner/classsessions/ClassSessionEntriesIT.kt
+  s_48eaf81900e522::t_91276294dd4635 1-264
+boot/src/test/kotlin/com/proactivedevs/lessoner/classsessions/ClassSessionsIT.kt
+  s_48eaf81900e522::t_8c76fb1579e757 42
+boot/src/test/kotlin/com/proactivedevs/lessoner/persistence/ClassSessionRepositoryIT.kt
+  s_48eaf81900e522::t_a62c90ee55f3fc 39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "ed34d7020329bf8bf54b3a5c98e3ab5d6e134558",
+  "prompts": {},
+  "sessions": {
+    "s_48eaf81900e522": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bcae4059-4b5a-449d-a562-5afe16afaf73",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}

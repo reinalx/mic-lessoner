@@ -1,0 +1,25 @@
+openspec/changes/77-asignar-clase-entrada/tasks.md
+  s_48eaf81900e522::t_3cdd44a967d989 3,13,15,18,22,29,35,43,49,56,62,66,72
+boot/src/main/kotlin/com/proactivedevs/lessoner/config/ClockConfig.kt
+  s_48eaf81900e522::t_56b6699ae6aef7 6-7,12-17
+boot/src/test/kotlin/com/proactivedevs/lessoner/config/ClockConfigTest.kt
+  s_48eaf81900e522::t_cd47aa25e9d25b 1-32
+boot/src/test/kotlin/com/proactivedevs/lessoner/classsessions/ClassSessionsIT.kt
+  s_48eaf81900e522::t_78210a0e521d46 212-220
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.5",
+  "base_commit_sha": "a96c85123071abbcc7d520ecc66a511f9111adf3",
+  "prompts": {},
+  "sessions": {
+    "s_48eaf81900e522": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "bcae4059-4b5a-449d-a562-5afe16afaf73",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
