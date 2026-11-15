@@ -1,0 +1,39 @@
+package com.proactivedevs.lessoner.infrastructure.postgresql.repositories
+
+import com.proactivedevs.lessoner.infrastructure.postgresql.entities.EntryDb
+import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Modifying
+import org.springframework.data.jpa.repository.Query
+import org.springframework.data.repository.query.Param
+import java.time.Instant
+import java.util.UUID
+
+interface EntryJpaRepository : JpaRepository<EntryDb, UUID> {
+    @Modifying
+    @Query(
+        value =
+            "INSERT INTO lessoner.entry (id, owner_id, original_text, corrected_text, explanation, occurred_at, " +
+                "created_at, updated_at, idempotency_key, request_fingerprint) " +
+                "VALUES (:id, :ownerId, :originalText, :correctedText, :explanation, :occurredAt, :createdAt, " +
+                ":updatedAt, :idempotencyKey, :requestFingerprint) " +
+                "ON CONFLICT (owner_id, idempotency_key) DO NOTHING",
+        nativeQuery = true,
+    )
+    fun insertIfAbsent(
+        @Param("id") id: UUID,
+        @Param("ownerId") ownerId: UUID,
+        @Param("originalText") originalText: String,
+        @Param("correctedText") correctedText: String,
+        @Param("explanation") explanation: String?,
+        @Param("occurredAt") occurredAt: Instant,
+        @Param("createdAt") createdAt: Instant,
+        @Param("updatedAt") updatedAt: Instant,
+        @Param("idempotencyKey") idempotencyKey: UUID,
+        @Param("requestFingerprint") requestFingerprint: String,
+    ): Int
+
+    fun findByOwnerIdAndIdempotencyKey(
+        ownerId: UUID,
+        idempotencyKey: UUID,
+    ): EntryDb?
+}

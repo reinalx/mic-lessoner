@@ -14,6 +14,8 @@ servers:
 tags:
   - name: auth
     description: Log in and out of the app
+  - name: entries
+    description: Register what was said wrong and how it is said right
 
 security:
   - sessionCookie: []
@@ -25,6 +27,8 @@ paths:
     $ref: 'v1/services/auth/logout.yml'
   /auth/me:
     $ref: 'v1/services/auth/me.yml'
+  /entries:
+    $ref: 'v1/services/entries/entries.yml'
 
 components:
   securitySchemes:
@@ -48,3 +52,10 @@ components:
       $ref: 'v1/components/auth/components.yml#/components/schemas/LoginRequest'
     LoginLockedProblem:
       $ref: 'v1/components/auth/components.yml#/components/schemas/LoginLockedProblem'
+    RegisterEntryRequest:
+      $ref: 'v1/components/entries/components.yml#/components/schemas/RegisterEntryRequest'
+    Entry:
+      $ref: 'v1/components/entries/components.yml#/components/schemas/Entry'
+  parameters:
+    IdempotencyKey:
+      $ref: 'v1/components/entries/components.yml#/components/parameters/IdempotencyKey'

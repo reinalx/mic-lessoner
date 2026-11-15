@@ -4,6 +4,7 @@ import com.fasterxml.jackson.module.kotlin.MissingKotlinParameterException
 import com.proactivedevs.lessoner.domain.exceptions.FunctionalException
 import jakarta.validation.ConstraintViolationException
 import org.slf4j.LoggerFactory
+import org.springframework.beans.TypeMismatchException
 import org.springframework.http.HttpHeaders
 import org.springframework.http.HttpStatus
 import org.springframework.http.HttpStatusCode
@@ -11,10 +12,14 @@ import org.springframework.http.ProblemDetail
 import org.springframework.http.ResponseEntity
 import org.springframework.http.converter.HttpMessageNotReadableException
 import org.springframework.web.bind.MethodArgumentNotValidException
+import org.springframework.web.bind.MissingRequestHeaderException
+import org.springframework.web.bind.ServletRequestBindingException
 import org.springframework.web.bind.annotation.ExceptionHandler
+import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RestControllerAdvice
 import org.springframework.web.context.request.WebRequest
 import org.springframework.web.method.annotation.HandlerMethodValidationException
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler
 
 @RestControllerAdvice
@@ -87,6 +92,48 @@ class GlobalExceptionHandler : ResponseEntityExceptionHandler() {
                         result.resolvableErrors.map { FieldError(field, it.defaultMessage ?: INVALID_VALUE) }
                     },
                 )
+            }
+        return handleExceptionInternal(ex, body, headers, status, request)
+    }
+
+    override fun handleServletRequestBindingException(
+        ex: ServletRequestBindingException,
+        headers: HttpHeaders,
+        status: HttpStatusCode,
+        request: WebRequest,
+    ): ResponseEntity<Any>? {
+        val header =
+            (ex as? MissingRequestHeaderException)?.headerName
+                ?: return super.handleServletRequestBindingException(ex, headers, status, request)
+        return invalidHeader(ex, header, IS_REQUIRED, headers, status, request)
+    }
+
+    override fun handleTypeMismatch(
+        ex: TypeMismatchException,
+        headers: HttpHeaders,
+        status: HttpStatusCode,
+        request: WebRequest,
+    ): ResponseEntity<Any>? {
+        val header =
+            (ex as? MethodArgumentTypeMismatchException)
+                ?.parameter
+                ?.getParameterAnnotation(RequestHeader::class.java)
+                ?.name
+                ?: return super.handleTypeMismatch(ex, headers, status, request)
+        return invalidHeader(ex, header, INVALID_VALUE, headers, status, request)
+    }
+
+    private fun invalidHeader(
+        ex: Exception,
+        header: String,
+        message: String,
+        headers: HttpHeaders,
+        status: HttpStatusCode,
+        request: WebRequest,
+    ): ResponseEntity<Any>? {
+        val body =
+            problem(status, INVALID_REQUEST, VALIDATION_ERROR).apply {
+                setProperty(ERRORS, listOf(FieldError(header, message)))
             }
         return handleExceptionInternal(ex, body, headers, status, request)
     }

@@ -38,6 +38,14 @@ class AuthClient(
             .get(path) { session?.let { cookie(it) } }
             .andReturn()
 
+    fun post(
+        path: String,
+        session: Cookie?,
+        body: String,
+        headers: Map<String, String> = emptyMap(),
+        csrf: Cookie? = newCsrfCookie(),
+    ): MvcResult = postWithCsrf(path, csrf, session, body, headers)
+
     fun newSession(): Cookie {
         val result = logIn()
         check(result.response.status == 204) { "Login failed with ${result.response.status}" }
@@ -49,6 +57,7 @@ class AuthClient(
         csrf: Cookie?,
         session: Cookie?,
         body: String?,
+        headers: Map<String, String> = emptyMap(),
     ): MvcResult =
         this.mockMvc
             .post(path) {
@@ -59,6 +68,7 @@ class AuthClient(
                     header(CSRF_HEADER, it.value)
                 }
                 session?.let { cookie(it) }
+                headers.forEach { (name, value) -> header(name, value) }
             }.andReturn()
 
     companion object {
