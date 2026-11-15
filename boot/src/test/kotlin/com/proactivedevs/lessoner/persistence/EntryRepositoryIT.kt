@@ -16,7 +16,9 @@ import com.proactivedevs.lessoner.domain.owner.OwnerId
 import com.proactivedevs.lessoner.domain.tag.Tag
 import com.proactivedevs.lessoner.domain.tag.TagColor
 import com.proactivedevs.lessoner.domain.tag.TagName
+import jakarta.persistence.EntityManagerFactory
 import org.assertj.core.api.Assertions.assertThat
+import org.hibernate.SessionFactory
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.springframework.beans.factory.annotation.Autowired
@@ -38,6 +40,9 @@ class EntryRepositoryIT {
 
     @Autowired
     private lateinit var transactionTemplate: TransactionTemplate
+
+    @Autowired
+    private lateinit var entityManagerFactory: EntityManagerFactory
 
     private val ownerId = OwnerId(UUID.randomUUID())
     private val key = IdempotencyKey(UUID.randomUUID())
@@ -66,6 +71,13 @@ class EntryRepositoryIT {
     private fun newSession(owner: OwnerId = this.ownerId) =
         ClassSession(ClassSessionId.new(), owner, null, null, Instant.parse("2026-10-14T09:00:00Z"))
             .also { this.transactionTemplate.executeWithoutResult { _ -> this.classSessionRepository.save(it) } }
+
+    private fun newFinishedSession(): ClassSession =
+        newSession().also {
+            this.transactionTemplate.executeWithoutResult { _ ->
+                this.classSessionRepository.save(it.finish(it.startedAt.plusSeconds(3600)))
+            }
+        }
 
     private fun insert(
         entry: Entry,
@@ -328,5 +340,62 @@ class EntryRepositoryIT {
 
         // When / Then
         assertThrows<DataIntegrityViolationException> { insert(newEntry(classSession = missing)) }
+    }
+
+    @Test
+    fun givenEntriesOfSeveralSessions_whenFindByClassSessions_thenOnlyThoseOfTheGivenOnesWithTheirTags() {
+        // Given
+        val first = newFinishedSession()
+        val second = newFinishedSession()
+        val other = newFinishedSession()
+        val grammar = newTag("Grammar")
+        val vocabulary = newTag("Vocabulary")
+        val withTags =
+            newEntry(classSession = first, tags = setOf(grammar, vocabulary), explanation = Explanation.of("x"))
+        val withoutTags = newEntry(classSession = second)
+        val ofOther = newEntry(classSession = other)
+        listOf(withTags, withoutTags, ofOther, newEntry()).forEach { insert(it, IdempotencyKey(UUID.randomUUID())) }
+
+        // When
+        val found = this.repository.findByClassSessions(this.ownerId, listOf(first.id, second.id))
+
+        // Then
+        assertThat(found).containsExactlyInAnyOrder(withTags, withoutTags)
+        assertThat(found.first { it.id == withTags.id }.tagIds).containsExactlyInAnyOrder(grammar.id, vocabulary.id)
+    }
+
+    @Test
+    fun givenSessionOfAnotherOwner_whenFindByClassSessions_thenEmpty() {
+        // Given
+        val other = OwnerId(UUID.randomUUID())
+        val session = newSession(other)
+        insert(newEntry(owner = other, classSession = session))
+
+        // When / Then
+        assertThat(this.repository.findByClassSessions(this.ownerId, listOf(session.id))).isEmpty()
+    }
+
+    @Test
+    fun givenManyTaggedEntries_whenFindByClassSessions_thenReadsThemWithASingleStatement() {
+        // Given
+        val session = newSession()
+        val tags = setOf(newTag("Grammar"), newTag("Vocabulary"))
+        repeat(5) {
+            insert(
+                newEntry(classSession = session, tags = tags, explanation = Explanation.of("x")),
+                IdempotencyKey(UUID.randomUUID()),
+            )
+        }
+        val statistics = this.entityManagerFactory.unwrap(SessionFactory::class.java).statistics
+        statistics.isStatisticsEnabled = true
+        statistics.clear()
+
+        // When
+        val found = this.repository.findByClassSessions(this.ownerId, listOf(session.id))
+
+        // Then
+        assertThat(found).hasSize(5)
+        assertThat(statistics.prepareStatementCount).isEqualTo(1)
+        statistics.isStatisticsEnabled = false
     }
 }

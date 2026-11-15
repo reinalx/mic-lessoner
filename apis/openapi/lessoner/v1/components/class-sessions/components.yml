@@ -86,6 +86,79 @@ components:
             order, ignoring case and accents). Only tags used in the class.
           items:
             $ref: '#/components/schemas/TagCount'
+    ClassSessionPage:
+      type: object
+      required: [items, months, page, size, totalElements, totalPages]
+      properties:
+        items:
+          type: array
+          description: Finished classes, most recent first (startedAt, then id). The one in progress is never listed.
+          items:
+            $ref: '#/components/schemas/ClassSessionOverview'
+        months:
+          type: array
+          description: >
+            One element per month with some class in items, most recent first. classCount is the owner's total of
+            finished classes starting in that month, in the requested time zone, whether or not they are in this page.
+          items:
+            $ref: '#/components/schemas/ClassSessionMonth'
+        page:
+          type: integer
+          format: int32
+          minimum: 0
+        size:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 50
+        totalElements:
+          type: integer
+          format: int64
+          minimum: 0
+        totalPages:
+          type: integer
+          format: int32
+          minimum: 0
+    ClassSessionOverview:
+      type: object
+      description: Same values as ClassSessionSummary of the class, without topTags
+      required: [session, durationMinutes, entryCount, errorCount, improvementCount, pendingCount]
+      properties:
+        session:
+          $ref: '#/components/schemas/ClassSession'
+        durationMinutes:
+          type: integer
+          format: int32
+          minimum: 0
+        entryCount:
+          type: integer
+          format: int32
+          minimum: 0
+        errorCount:
+          type: integer
+          format: int32
+          minimum: 0
+          description: Until entries have a type, every entry counts as a mistake.
+        improvementCount:
+          type: integer
+          format: int32
+          minimum: 0
+        pendingCount:
+          type: integer
+          format: int32
+          minimum: 0
+    ClassSessionMonth:
+      type: object
+      required: [month, classCount]
+      properties:
+        month:
+          type: string
+          pattern: '^\d{4}-(0[1-9]|1[0-2])$'
+          example: '2026-10'
+        classCount:
+          type: integer
+          format: int32
+          minimum: 1
     TagCount:
       type: object
       required: [tag, count]

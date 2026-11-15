@@ -4,6 +4,8 @@ import com.proactivedevs.lessoner.domain.exceptions.ErrorCode
 import com.proactivedevs.lessoner.domain.exceptions.FunctionalException
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import java.time.Instant
+import java.time.YearMonth
+import java.time.ZoneId
 import java.time.temporal.ChronoUnit
 
 data class ClassSession(
@@ -29,6 +31,8 @@ data class ClassSession(
                     it.truncatedTo(ChronoUnit.MINUTES),
                 ).toInt()
         }
+
+    fun startMonth(zone: ZoneId): YearMonth = YearMonth.from(this.startedAt.atZone(zone))
 
     fun describe(
         title: ClassSessionTitle?,
