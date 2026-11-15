@@ -1,5 +1,6 @@
 package com.proactivedevs.lessoner.application.ports.input.commands.registerentry
 
+import com.proactivedevs.lessoner.application.ports.output.classsession.ClassSessionRepository
 import com.proactivedevs.lessoner.application.ports.output.entry.EntryRepository
 import com.proactivedevs.lessoner.application.ports.output.owner.CurrentOwner
 import com.proactivedevs.lessoner.application.readmodels.entry.TaggedEntries
@@ -17,6 +18,7 @@ import java.time.Clock
 @Service
 class RegisterEntryHandler(
     private val entryRepository: EntryRepository,
+    private val classSessionRepository: ClassSessionRepository,
     private val currentOwner: CurrentOwner,
     private val taggedEntries: TaggedEntries,
     private val clock: Clock,
@@ -26,6 +28,8 @@ class RegisterEntryHandler(
         val ownerId = this.currentOwner.get()
         val tagIds = command.tagIds.mapTo(mutableSetOf(), ::TagId)
         val tags = this.taggedEntries.tagsOf(ownerId, tagIds)
+        this.classSessionRepository.lockOwner(ownerId)
+        val activeSession = this.classSessionRepository.findActive(ownerId)
         val entry =
             Entry.register(
                 ownerId,
@@ -33,6 +37,7 @@ class RegisterEntryHandler(
                 EntryText.of(command.correctedText),
                 Explanation.ofNullable(command.explanation),
                 tagIds,
+                activeSession,
                 this.clock.instant(),
             )
         val fingerprint = entry.registrationFingerprint()

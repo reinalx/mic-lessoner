@@ -57,6 +57,7 @@ class TagRepositoryIT {
                 EntryText.of("I am 30 years old"),
                 null,
                 tags.map { it.id }.toSet(),
+                null,
                 this.now,
             )
         this.transactionTemplate.execute {

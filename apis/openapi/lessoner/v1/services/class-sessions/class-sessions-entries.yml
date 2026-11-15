@@ -1,0 +1,29 @@
+get:
+  tags: [class-sessions]
+  operationId: listClassSessionEntries
+  summary: List the entries of a class
+  description: >
+    Every entry of a class of the authenticated owner, in progress or finished, most recent first, with the number of
+    mistakes and improvements. It is not paginated.
+  parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  responses:
+    '200':
+      description: The entries of the class and their counters
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/class-sessions/components.yml#/components/schemas/ClassSessionEntries'
+    '400':
+      $ref: '../../components/errors/components.yml#/components/responses/BadRequest'
+    '401':
+      $ref: '../../components/errors/components.yml#/components/responses/Unauthorized'
+    '404':
+      $ref: '../../components/errors/components.yml#/components/responses/NotFound'
+    '500':
+      $ref: '../../components/errors/components.yml#/components/responses/InternalServerError'

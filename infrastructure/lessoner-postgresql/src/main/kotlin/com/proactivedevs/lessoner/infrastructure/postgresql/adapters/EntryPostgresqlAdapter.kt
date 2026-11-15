@@ -2,6 +2,7 @@ package com.proactivedevs.lessoner.infrastructure.postgresql.adapters
 
 import com.proactivedevs.lessoner.application.ports.output.entry.EntryRepository
 import com.proactivedevs.lessoner.application.ports.output.entry.IdempotentEntry
+import com.proactivedevs.lessoner.domain.classsession.ClassSessionId
 import com.proactivedevs.lessoner.domain.entry.Entry
 import com.proactivedevs.lessoner.domain.entry.EntryId
 import com.proactivedevs.lessoner.domain.idempotency.IdempotencyKey
@@ -29,6 +30,7 @@ class EntryPostgresqlAdapter(
                 db.originalText,
                 db.correctedText,
                 db.explanation,
+                db.classSessionId,
                 db.occurredAt,
                 db.createdAt,
                 db.updatedAt,
@@ -46,6 +48,14 @@ class EntryPostgresqlAdapter(
         this.jpaRepository
             .findByOwnerIdAndIdempotencyKey(ownerId.value, key.value)
             ?.let(this.mapper::toIdempotentEntry)
+
+    override fun findByClassSession(
+        ownerId: OwnerId,
+        classSessionId: ClassSessionId,
+    ): List<Entry> =
+        this.jpaRepository
+            .findByOwnerIdAndClassSessionIdOrderByOccurredAtDescCreatedAtDesc(ownerId.value, classSessionId.value)
+            .map(this.mapper::toDomain)
 
     override fun findForUpdate(
         ownerId: OwnerId,

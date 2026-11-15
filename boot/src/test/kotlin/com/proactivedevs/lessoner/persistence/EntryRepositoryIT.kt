@@ -1,8 +1,11 @@
 package com.proactivedevs.lessoner.persistence
 
+import com.proactivedevs.lessoner.application.ports.output.classsession.ClassSessionRepository
 import com.proactivedevs.lessoner.application.ports.output.entry.EntryRepository
 import com.proactivedevs.lessoner.application.ports.output.tag.TagRepository
 import com.proactivedevs.lessoner.config.IntegrationTest
+import com.proactivedevs.lessoner.domain.classsession.ClassSession
+import com.proactivedevs.lessoner.domain.classsession.ClassSessionId
 import com.proactivedevs.lessoner.domain.entry.Entry
 import com.proactivedevs.lessoner.domain.entry.EntryEdit
 import com.proactivedevs.lessoner.domain.entry.EntryText
@@ -15,7 +18,9 @@ import com.proactivedevs.lessoner.domain.tag.TagColor
 import com.proactivedevs.lessoner.domain.tag.TagName
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.assertThrows
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.transaction.support.TransactionTemplate
 import java.time.Instant
 import java.util.UUID
@@ -24,6 +29,9 @@ import java.util.UUID
 class EntryRepositoryIT {
     @Autowired
     private lateinit var repository: EntryRepository
+
+    @Autowired
+    private lateinit var classSessionRepository: ClassSessionRepository
 
     @Autowired
     private lateinit var tagRepository: TagRepository
@@ -43,14 +51,21 @@ class EntryRepositoryIT {
         owner: OwnerId = this.ownerId,
         explanation: Explanation? = null,
         tags: Set<Tag> = emptySet(),
+        classSession: ClassSession? = null,
+        occurredAt: String = "2026-10-14T10:15:30.123456Z",
     ) = Entry.register(
         owner,
         EntryText.of("I have 30 years"),
         EntryText.of("I am 30 years old"),
         explanation,
         tags.map { it.id }.toSet(),
-        Instant.parse("2026-10-14T10:15:30.123456Z"),
+        classSession,
+        Instant.parse(occurredAt),
     )
+
+    private fun newSession(owner: OwnerId = this.ownerId) =
+        ClassSession(ClassSessionId.new(), owner, null, null, Instant.parse("2026-10-14T09:00:00Z"))
+            .also { this.transactionTemplate.executeWithoutResult { _ -> this.classSessionRepository.save(it) } }
 
     private fun insert(
         entry: Entry,
@@ -242,5 +257,76 @@ class EntryRepositoryIT {
                 ?.entry
                 ?.tagIds,
         ).isEmpty()
+    }
+
+    @Test
+    fun givenEntryInASession_whenInsertIfAbsent_thenReadsTheSessionBack() {
+        // Given
+        val session = newSession()
+        val entry = newEntry(classSession = session)
+
+        // When
+        insert(entry)
+
+        // Then
+        val found = this.repository.findByIdempotencyKey(this.ownerId, this.key)?.entry
+        assertThat(found?.classSessionId).isEqualTo(session.id)
+        assertThat(found).isEqualTo(entry)
+    }
+
+    @Test
+    fun givenEntryWithoutSession_whenInsertIfAbsent_thenReadsNullBack() {
+        // When
+        insert(newEntry())
+
+        // Then
+        assertThat(
+            this.repository
+                .findByIdempotencyKey(this.ownerId, this.key)
+                ?.entry
+                ?.classSessionId,
+        ).isNull()
+    }
+
+    @Test
+    fun givenEntriesOfSeveralSessionsAndOwners_whenFindByClassSession_thenOnlyThoseOfThatSessionMostRecentFirst() {
+        // Given
+        val session = newSession()
+        val oldest = newEntry(classSession = session, occurredAt = "2026-10-14T10:00:00Z")
+        val newest = newEntry(classSession = session, occurredAt = "2026-10-14T10:40:00Z")
+        val middle = newEntry(classSession = session, occurredAt = "2026-10-14T10:20:00Z")
+        val withoutSession = newEntry()
+        listOf(oldest, newest, middle, withoutSession).forEach { insert(it, IdempotencyKey(UUID.randomUUID())) }
+        this.transactionTemplate.executeWithoutResult {
+            this.classSessionRepository.save(session.finish(Instant.parse("2026-10-14T11:00:00Z")))
+        }
+        insert(newEntry(classSession = newSession()), IdempotencyKey(UUID.randomUUID()))
+
+        // When
+        val found = this.repository.findByClassSession(this.ownerId, session.id)
+
+        // Then
+        assertThat(found).containsExactly(newest, middle, oldest)
+    }
+
+    @Test
+    fun givenSessionOfAnotherOwner_whenFindByClassSession_thenEmpty() {
+        // Given
+        val other = OwnerId(UUID.randomUUID())
+        val session = newSession(other)
+        insert(newEntry(owner = other, classSession = session))
+
+        // When / Then
+        assertThat(this.repository.findByClassSession(this.ownerId, session.id)).isEmpty()
+    }
+
+    @Test
+    fun givenSessionThatDoesNotExist_whenInsertIfAbsent_thenForeignKeyRejectsIt() {
+        // Given
+        val missing =
+            ClassSession(ClassSessionId.new(), this.ownerId, null, null, Instant.parse("2026-10-14T09:00:00Z"))
+
+        // When / Then
+        assertThrows<DataIntegrityViolationException> { insert(newEntry(classSession = missing)) }
     }
 }

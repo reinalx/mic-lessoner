@@ -37,6 +37,7 @@ class TaggedEntriesTest {
             EntryText.of("I am 30 years old"),
             null,
             tags.map { it.id }.toSet(),
+            null,
             this.now,
         )
 

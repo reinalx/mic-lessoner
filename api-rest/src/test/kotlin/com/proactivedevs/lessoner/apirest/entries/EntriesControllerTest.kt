@@ -70,6 +70,7 @@ class EntriesControllerTest {
             EntryText.of("I am 30 years old"),
             explanation,
             tags.map { it.id }.toSet(),
+            null,
             now,
         ),
         tags.toList(),
@@ -112,6 +113,7 @@ class EntriesControllerTest {
             jsonPath("$.explanation") { value(null) }
             jsonPath("$.pending") { value(true) }
             jsonPath("$.tags") { isEmpty() }
+            jsonPath("$.classSessionId") { value(null) }
             jsonPath("$.occurredAt") { value("2026-10-14T10:15:30.123456Z") }
         }
         verify {
