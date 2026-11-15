@@ -45,6 +45,10 @@ paths:
     $ref: 'v1/services/class-sessions/class-sessions-detail.yml'
   /class-sessions/{id}/entries:
     $ref: 'v1/services/class-sessions/class-sessions-entries.yml'
+  /class-sessions/{id}/finish:
+    $ref: 'v1/services/class-sessions/class-sessions-finish.yml'
+  /class-sessions/{id}/summary:
+    $ref: 'v1/services/class-sessions/class-sessions-summary.yml'
 
 components:
   securitySchemes:
@@ -80,6 +84,10 @@ components:
       $ref: 'v1/components/tags/components.yml#/components/schemas/Tag'
     TagNotFoundProblem:
       $ref: 'v1/components/tags/components.yml#/components/schemas/TagNotFoundProblem'
+    ClassSessionSummary:
+      $ref: 'v1/components/class-sessions/components.yml#/components/schemas/ClassSessionSummary'
+    TagCount:
+      $ref: 'v1/components/class-sessions/components.yml#/components/schemas/TagCount'
   parameters:
     IdempotencyKey:
       $ref: 'v1/components/entries/components.yml#/components/parameters/IdempotencyKey'

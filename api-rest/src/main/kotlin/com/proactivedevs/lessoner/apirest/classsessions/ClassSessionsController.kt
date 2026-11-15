@@ -3,12 +3,17 @@ package com.proactivedevs.lessoner.apirest.classsessions
 import com.proactivedevs.lessoner.apigenerator.openapi.api.ClassSessionsApi
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.ClassSessionDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.ClassSessionEntriesDTO
+import com.proactivedevs.lessoner.apigenerator.openapi.api.model.ClassSessionSummaryDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.StartClassSessionRequestDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.UpdateClassSessionRequestDTO
+import com.proactivedevs.lessoner.application.ports.input.commands.finishclasssession.FinishClassSessionCommand
+import com.proactivedevs.lessoner.application.ports.input.commands.finishclasssession.FinishClassSessionUseCase
 import com.proactivedevs.lessoner.application.ports.input.commands.startclasssession.StartClassSessionUseCase
 import com.proactivedevs.lessoner.application.ports.input.commands.updateclasssession.UpdateClassSessionUseCase
 import com.proactivedevs.lessoner.application.ports.input.queries.getactiveclasssession.GetActiveClassSessionQuery
 import com.proactivedevs.lessoner.application.ports.input.queries.getactiveclasssession.GetActiveClassSessionUseCase
+import com.proactivedevs.lessoner.application.ports.input.queries.getclasssessionsummary.GetClassSessionSummaryQuery
+import com.proactivedevs.lessoner.application.ports.input.queries.getclasssessionsummary.GetClassSessionSummaryUseCase
 import com.proactivedevs.lessoner.application.ports.input.queries.listclasssessionentries.ListClassSessionEntriesQuery
 import com.proactivedevs.lessoner.application.ports.input.queries.listclasssessionentries.ListClassSessionEntriesUseCase
 import org.springframework.http.ResponseEntity
@@ -20,8 +25,10 @@ import java.util.UUID
 class ClassSessionsController(
     private val startClassSessionUseCase: StartClassSessionUseCase,
     private val updateClassSessionUseCase: UpdateClassSessionUseCase,
+    private val finishClassSessionUseCase: FinishClassSessionUseCase,
     private val getActiveClassSessionUseCase: GetActiveClassSessionUseCase,
     private val listClassSessionEntriesUseCase: ListClassSessionEntriesUseCase,
+    private val getClassSessionSummaryUseCase: GetClassSessionSummaryUseCase,
     private val mapper: ClassSessionRestMapper,
     private val entriesMapper: ClassSessionEntriesRestMapper,
 ) : ClassSessionsApi {
@@ -46,6 +53,14 @@ class ClassSessionsController(
     override fun listClassSessionEntries(id: UUID): ResponseEntity<ClassSessionEntriesDTO> =
         ResponseEntity.ok(
             this.entriesMapper.toDto(this.listClassSessionEntriesUseCase.execute(ListClassSessionEntriesQuery(id))),
+        )
+
+    override fun finishClassSession(id: UUID): ResponseEntity<ClassSessionDTO> =
+        ResponseEntity.ok(this.mapper.toDto(this.finishClassSessionUseCase.execute(FinishClassSessionCommand(id))))
+
+    override fun getClassSessionSummary(id: UUID): ResponseEntity<ClassSessionSummaryDTO> =
+        ResponseEntity.ok(
+            this.mapper.toDto(this.getClassSessionSummaryUseCase.execute(GetClassSessionSummaryQuery(id))),
         )
 
     override fun updateClassSession(

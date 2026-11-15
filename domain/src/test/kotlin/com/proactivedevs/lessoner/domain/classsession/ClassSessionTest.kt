@@ -73,7 +73,44 @@ class ClassSessionTest {
         val finished = aSession(endedAt = this.now)
 
         // When / Then
-        assertThatThrownBy { finished.finish(this.now.plusSeconds(1)) }.isInstanceOf(IllegalStateException::class.java)
+        assertThatThrownBy { finished.finish(this.now.plusSeconds(1)) }
+            .isInstanceOfSatisfying(FunctionalException::class.java) {
+                assertThat(it.code).isEqualTo(ErrorCode.CLASS_SESSION_ALREADY_FINISHED.code)
+                assertThat(it.status).isEqualTo(409)
+            }
+        assertThat(finished.endedAt).isEqualTo(this.now)
+    }
+
+    @Test
+    fun givenActiveSession_whenDurationMinutes_thenIsNull() {
+        assertThat(aSession().durationMinutes()).isNull()
+    }
+
+    @Test
+    fun givenWholeMinutes_whenDurationMinutes_thenCountsThem() {
+        val session =
+            aSession(endedAt = Instant.parse("2026-10-13T19:05:00Z"))
+                .copy(startedAt = Instant.parse("2026-10-13T18:00:00Z"))
+
+        assertThat(session.durationMinutes()).isEqualTo(65)
+    }
+
+    @Test
+    fun givenSeconds_whenDurationMinutes_thenCountsClockMinutes() {
+        val session =
+            aSession(endedAt = Instant.parse("2026-10-13T19:05:10Z"))
+                .copy(startedAt = Instant.parse("2026-10-13T18:00:40Z"))
+
+        assertThat(session.durationMinutes()).isEqualTo(65)
+    }
+
+    @Test
+    fun givenSameMinute_whenDurationMinutes_thenIsZero() {
+        val session =
+            aSession(endedAt = Instant.parse("2026-10-13T18:00:59Z"))
+                .copy(startedAt = Instant.parse("2026-10-13T18:00:01Z"))
+
+        assertThat(session.durationMinutes()).isZero()
     }
 
     @Test

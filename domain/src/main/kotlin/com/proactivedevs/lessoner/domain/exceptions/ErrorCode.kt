@@ -14,6 +14,7 @@ enum class ErrorCode(
     ACCESS_DENIED(403, "Access denied"),
     IDEMPOTENCY_KEY_REUSED(409, "The idempotency key was already used with other content"),
     CLASS_SESSION_ALREADY_ACTIVE(409, "There is already a class session in progress"),
+    CLASS_SESSION_ALREADY_FINISHED(409, "The class session is already finished"),
     ;
 
     val code: String get() = name
