@@ -1,8 +1,8 @@
 package com.proactivedevs.lessoner.application.ports.input.commands.registerentry
 
-import com.proactivedevs.lessoner.domain.entry.Entry
+import com.proactivedevs.lessoner.application.readmodels.entry.TaggedEntry
 
 data class RegisteredEntry(
-    val entry: Entry,
+    val entry: TaggedEntry,
     val replayed: Boolean,
 )

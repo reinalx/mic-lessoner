@@ -3,13 +3,16 @@ package com.proactivedevs.lessoner.apirest.entries
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EditEntryRequestDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.RegisterEntryRequestDTO
+import com.proactivedevs.lessoner.apirest.tags.TagRestMapper
 import com.proactivedevs.lessoner.application.ports.input.commands.editentry.EditEntryCommand
 import com.proactivedevs.lessoner.application.ports.input.commands.registerentry.RegisterEntryCommand
+import com.proactivedevs.lessoner.application.readmodels.entry.TaggedEntry
 import com.proactivedevs.lessoner.domain.entry.Entry
 import com.proactivedevs.lessoner.domain.entry.EntryId
 import com.proactivedevs.lessoner.domain.entry.EntryText
 import com.proactivedevs.lessoner.domain.entry.Explanation
 import com.proactivedevs.lessoner.domain.idempotency.IdempotencyKey
+import com.proactivedevs.lessoner.domain.tag.Tag
 import org.mapstruct.Mapper
 import org.mapstruct.Mapping
 import java.time.Instant
@@ -17,9 +20,10 @@ import java.time.OffsetDateTime
 import java.time.ZoneOffset
 import java.util.UUID
 
-@Mapper(componentModel = "spring")
+@Mapper(componentModel = "spring", uses = [TagRestMapper::class])
 abstract class EntryRestMapper {
     @Mapping(source = "key", target = "idempotencyKey")
+    @Mapping(source = "request.tagIds", target = "tagIds", defaultExpression = "java(java.util.Set.of())")
     abstract fun toCommand(
         key: UUID,
         request: RegisterEntryRequestDTO,
@@ -31,7 +35,13 @@ abstract class EntryRestMapper {
         request: EditEntryRequestDTO,
     ): EditEntryCommand
 
-    abstract fun toDto(entry: Entry): EntryDTO
+    fun toDto(tagged: TaggedEntry): EntryDTO = this.toDto(tagged.entry, tagged.tags)
+
+    @Mapping(source = "tags", target = "tags")
+    protected abstract fun toDto(
+        entry: Entry,
+        tags: List<Tag>,
+    ): EntryDTO
 
     fun toIdempotencyKey(value: UUID): IdempotencyKey = IdempotencyKey(value)
 

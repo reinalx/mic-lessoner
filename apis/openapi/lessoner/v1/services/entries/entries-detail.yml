@@ -30,6 +30,12 @@ patch:
     '403':
       $ref: '../../components/errors/components.yml#/components/responses/Forbidden'
     '404':
-      $ref: '../../components/errors/components.yml#/components/responses/NotFound'
+      description: >
+        The entry does not exist or does not belong to the authenticated user (ENTRY_NOT_FOUND), or some of the tags
+        sent do not exist or belong to another user (TAG_NOT_FOUND, with details.tagIds).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/errors/components.yml#/components/schemas/Problem'
     '500':
       $ref: '../../components/errors/components.yml#/components/responses/InternalServerError'

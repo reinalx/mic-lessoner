@@ -22,18 +22,21 @@ class EntryPostgresqlAdapter(
         fingerprint: RequestFingerprint,
     ): Boolean {
         val db = this.mapper.toDb(entry, key, fingerprint)
-        return this.jpaRepository.insertIfAbsent(
-            db.id,
-            db.ownerId,
-            db.originalText,
-            db.correctedText,
-            db.explanation,
-            db.occurredAt,
-            db.createdAt,
-            db.updatedAt,
-            db.idempotencyKey,
-            db.requestFingerprint,
-        ) == 1
+        val inserted =
+            this.jpaRepository.insertIfAbsent(
+                db.id,
+                db.ownerId,
+                db.originalText,
+                db.correctedText,
+                db.explanation,
+                db.occurredAt,
+                db.createdAt,
+                db.updatedAt,
+                db.idempotencyKey,
+                db.requestFingerprint,
+            ) == 1
+        if (inserted) db.tagIds.forEach { this.jpaRepository.insertTag(db.id, it) }
+        return inserted
     }
 
     override fun findByIdempotencyKey(

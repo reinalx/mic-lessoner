@@ -36,6 +36,12 @@ post:
       $ref: '../../components/errors/components.yml#/components/responses/Unauthorized'
     '403':
       $ref: '../../components/errors/components.yml#/components/responses/Forbidden'
+    '404':
+      description: Some of the tags sent do not exist or belong to another user (TAG_NOT_FOUND)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/tags/components.yml#/components/schemas/TagNotFoundProblem'
     '409':
       $ref: '../../components/errors/components.yml#/components/responses/Conflict'
     '500':

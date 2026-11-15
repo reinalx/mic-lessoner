@@ -1,0 +1,19 @@
+get:
+  tags: [tags]
+  operationId: listTags
+  summary: List the tags
+  description: >
+    Returns the tags of the authenticated owner, the most used first. Ties are ordered by name.
+  responses:
+    '200':
+      description: The tags, ordered by use
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: '../../components/tags/components.yml#/components/schemas/Tag'
+    '401':
+      $ref: '../../components/errors/components.yml#/components/responses/Unauthorized'
+    '500':
+      $ref: '../../components/errors/components.yml#/components/responses/InternalServerError'

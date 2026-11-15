@@ -7,4 +7,5 @@ data class EditEntryCommand(
     val originalText: String?,
     val correctedText: String?,
     val explanation: String?,
+    val tagIds: Set<UUID>? = null,
 )

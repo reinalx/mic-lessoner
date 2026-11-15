@@ -60,6 +60,30 @@ class EntriesIT {
         extra: String = "",
     ) = """{"originalText": "$original", "correctedText": "$corrected"$extra}"""
 
+    private fun tagId(name: String): String =
+        this.objectMapper
+            .readTree(
+                this.client
+                    .get("/api/tags", this.session)
+                    .response.contentAsString,
+            ).first { it["name"].asText() == name }["id"]
+            .asText()
+
+    private fun tagIds(vararg ids: String) = ",\"tagIds\": [${ids.joinToString(",") { "\"$it\"" }}]"
+
+    private fun insertTagOfOtherOwner(): String {
+        val id = UUID.randomUUID()
+        this.jdbcTemplate.update(
+            "insert into lessoner.tag (id, owner_id, name, color, created_at) values (?, ?, ?, 'RED', now())",
+            id,
+            UUID.randomUUID(),
+            "Ajena ${UUID.randomUUID()}".take(40),
+        )
+        return id.toString()
+    }
+
+    private fun tagNames(entry: JsonNode) = entry["tags"].map { it["name"].asText() }
+
     private fun explanation(text: String) = ",\"explanation\": \"$text\""
 
     private fun json(result: MvcResult): JsonNode = this.objectMapper.readTree(result.response.contentAsString)
@@ -101,7 +125,8 @@ class EntriesIT {
     @Test
     fun register_withExplanation_createsACompleteEntry() {
         // When
-        val entry = json(register(body(extra = explanation("Age goes with the verb to be"))))
+        val entry =
+            json(register(body(extra = explanation("Age goes with the verb to be") + tagIds(tagId("Gramática")))))
 
         // Then
         assertThat(entry["explanation"].asText()).isEqualTo("Age goes with the verb to be")
@@ -324,10 +349,12 @@ class EntriesIT {
     }
 
     @Test
-    fun edit_completingAndRemovingTheExplanation_recalculatesPending() {
+    fun edit_completingAndRemovingTheExplanationOfAnEntryWithTags_recalculatesPending() {
         // Given
         val created = registerEntry()
         val id = created["id"].asText()
+
+        edit(id, """{"tagIds": ["${tagId("Gramática")}"]}""")
 
         // When
         val completed = json(edit(id, """{"explanation": "Age goes with the verb to be"}"""))
@@ -500,5 +527,227 @@ class EntriesIT {
         assertThat(json(repeated)["id"].asText()).isEqualTo(id)
         assertThat(json(repeated)["explanation"].asText()).isEqualTo("Age goes with the verb to be")
         assertThat(countRows()).isEqualTo(1)
+    }
+
+    @Test
+    fun register_withTags_returnsThemOrderedByNameAndStoresThem() {
+        // Given
+        val ids = tagIds(tagId("Vocabulario"), tagId("Artículos"), tagId("Gramática"))
+
+        // When
+        val result = register(body(extra = ids))
+
+        // Then
+        assertThat(result.response.status).isEqualTo(201)
+        val entry = json(result)
+        assertThat(tagNames(entry)).containsExactly("Artículos", "Gramática", "Vocabulario")
+        assertThat(entry["tags"][0]["color"].asText()).isEqualTo("LIME")
+        assertThat(entry["tags"][0]["id"].asText()).isEqualTo(tagId("Artículos"))
+        assertThat(entry["pending"].asBoolean()).isTrue()
+        val stored =
+            this.jdbcTemplate.queryForObject(
+                "select count(*) from lessoner.entry_tag where entry_id = ?::uuid",
+                Int::class.java,
+                entry["id"].asText(),
+            )
+        assertThat(stored).isEqualTo(3)
+    }
+
+    @Test
+    fun register_withoutTagsOrWithAnEmptyList_returnsEmptyTags() {
+        // When
+        val absent = json(register(body(), key = UUID.randomUUID().toString()))
+        val empty = json(register(body(extra = ",\"tagIds\": []"), key = UUID.randomUUID().toString()))
+
+        // Then
+        assertThat(absent["tags"]).isEmpty()
+        assertThat(empty["tags"]).isEmpty()
+    }
+
+    @Test
+    fun register_withRepeatedTag_countsItOnce() {
+        // When
+        val grammar = tagId("Gramática")
+        val entry = json(register(body(extra = tagIds(grammar, grammar))))
+
+        // Then
+        assertThat(tagNames(entry)).containsExactly("Gramática")
+    }
+
+    @Test
+    fun register_withTagOfOtherOwnerOrMissing_respondsNotFoundWithTheMissingIdsAndCreatesNothing() {
+        // Given
+        val other = insertTagOfOtherOwner()
+        val missing = UUID.randomUUID().toString()
+
+        // When
+        val ofOther = register(body(extra = tagIds(tagId("Gramática"), other)))
+        val unknown = register(body(extra = tagIds(tagId("Gramática"), missing)))
+
+        // Then
+        assertThat(ofOther.response.status).isEqualTo(404)
+        assertThat(json(ofOther)["code"].asText()).isEqualTo("TAG_NOT_FOUND")
+        assertThat(json(ofOther)["details"]["tagIds"].map { it.asText() }).containsExactly(other)
+        assertThat(json(unknown)["details"]["tagIds"].map { it.asText() }).containsExactly(missing)
+        assertThat(countRows()).isZero()
+    }
+
+    @Test
+    fun register_withTagsAndExplanation_isNotPendingAndWithoutTagsItIs() {
+        // When
+        val complete = json(register(body(extra = explanation("x") + tagIds(tagId("Gramática")))))
+        val withoutTags = json(register(body(extra = explanation("x")), key = UUID.randomUUID().toString()))
+        val withoutExplanation =
+            json(register(body(extra = tagIds(tagId("Gramática"))), key = UUID.randomUUID().toString()))
+
+        // Then
+        assertThat(complete["pending"].asBoolean()).isFalse()
+        assertThat(withoutTags["pending"].asBoolean()).isTrue()
+        assertThat(withoutExplanation["pending"].asBoolean()).isTrue()
+    }
+
+    @Test
+    fun register_repeatingKeyWithTagsInAnotherOrder_respondsOkWithTheSameEntry() {
+        // Given
+        val grammar = tagId("Gramática")
+        val prepositions = tagId("Preposiciones")
+        val first = register(body(extra = tagIds(grammar, prepositions)))
+
+        // When
+        val second = register(body(extra = tagIds(prepositions, grammar)))
+
+        // Then
+        assertThat(second.response.status).isEqualTo(200)
+        assertThat(json(second)).isEqualTo(json(first))
+    }
+
+    @Test
+    fun register_repeatingKeyWithOtherTags_respondsConflict() {
+        // Given
+        register(body(extra = tagIds(tagId("Gramática"))))
+
+        // When
+        val result = register(body(extra = tagIds(tagId("Preposiciones"))))
+
+        // Then
+        assertThat(result.response.status).isEqualTo(409)
+        assertThat(json(result)["code"].asText()).isEqualTo("IDEMPOTENCY_KEY_REUSED")
+    }
+
+    @Test
+    fun edit_withTags_replacesThem() {
+        // Given
+        val created = registerEntry(extra = tagIds(tagId("Gramática")))
+
+        // When
+        val entry =
+            json(edit(created["id"].asText(), """{"tagIds": ["${tagId("Preposiciones")}", "${tagId("Artículos")}"]}"""))
+
+        // Then
+        assertThat(tagNames(entry)).containsExactly("Artículos", "Preposiciones")
+    }
+
+    @Test
+    fun edit_withEmptyTags_removesThemAndTheEntryIsPending() {
+        // Given
+        val created = registerEntry(extra = explanation("x") + tagIds(tagId("Gramática")))
+
+        // When
+        val entry = json(edit(created["id"].asText(), """{"tagIds": []}"""))
+
+        // Then
+        assertThat(entry["tags"]).isEmpty()
+        assertThat(entry["pending"].asBoolean()).isTrue()
+    }
+
+    @Test
+    fun edit_withoutTagIdsOrWithNull_keepsTheTags() {
+        // Given
+        val created = registerEntry(extra = tagIds(tagId("Gramática")))
+        val id = created["id"].asText()
+
+        // When
+        val withoutField = json(edit(id, """{"correctedText": "I am thirty"}"""))
+        val withNull = json(edit(id, """{"tagIds": null}"""))
+
+        // Then
+        assertThat(tagNames(withoutField)).containsExactly("Gramática")
+        assertThat(tagNames(withNull)).containsExactly("Gramática")
+    }
+
+    @Test
+    fun edit_withTagsOnAnEntryWithExplanationAndNoTags_completesIt() {
+        // Given
+        val created = registerEntry(extra = explanation("x"))
+
+        // When
+        val entry = json(edit(created["id"].asText(), """{"tagIds": ["${tagId("Gramática")}"]}"""))
+
+        // Then
+        assertThat(created["pending"].asBoolean()).isTrue()
+        assertThat(entry["pending"].asBoolean()).isFalse()
+    }
+
+    @Test
+    fun edit_completingOnlyTheExplanationWithoutTags_keepsItPending() {
+        // Given
+        val created = registerEntry()
+
+        // When
+        val entry = json(edit(created["id"].asText(), """{"explanation": "x"}"""))
+
+        // Then
+        assertThat(entry["pending"].asBoolean()).isTrue()
+    }
+
+    @Test
+    fun edit_withTheSameTagsInAnotherOrder_doesNotMoveUpdatedAt() {
+        // Given
+        val grammar = tagId("Gramática")
+        val prepositions = tagId("Preposiciones")
+        val created = registerEntry(extra = tagIds(grammar, prepositions))
+
+        // When
+        val entry = json(edit(created["id"].asText(), """{"tagIds": ["$prepositions", "$grammar"]}"""))
+
+        // Then
+        assertThat(entry["updatedAt"]).isEqualTo(created["updatedAt"])
+    }
+
+    @Test
+    fun edit_withTagsOfOtherOwner_respondsNotFoundAndChangesNothing() {
+        // Given
+        val created = registerEntry(extra = tagIds(tagId("Gramática")))
+        val id = created["id"].asText()
+        val other = insertTagOfOtherOwner()
+        val updatedAtBefore = storedEntry(id)["updated_at"]
+
+        // When
+        val result = edit(id, """{"correctedText": "I am thirty", "tagIds": ["$other"]}""")
+
+        // Then
+        assertThat(result.response.status).isEqualTo(404)
+        assertThat(json(result)["code"].asText()).isEqualTo("TAG_NOT_FOUND")
+        assertThat(json(result)["details"]["tagIds"].map { it.asText() }).containsExactly(other)
+        val stored = storedEntry(id)
+        assertThat(stored["corrected_text"]).isEqualTo("I am 30 years old")
+        assertThat(stored["updated_at"]).isEqualTo(updatedAtBefore)
+        assertThat(
+            this.jdbcTemplate.queryForList(
+                "select tag_id::text from lessoner.entry_tag where entry_id = ?::uuid",
+                String::class.java,
+                id,
+            ),
+        ).containsExactly(tagId("Gramática"))
+    }
+
+    @Test
+    fun edit_ofMissingEntryWithUnknownTags_respondsEntryNotFound() {
+        // When
+        val result = edit(UUID.randomUUID().toString(), """{"tagIds": ["${UUID.randomUUID()}"]}""")
+
+        // Then
+        assertThat(result.response.status).isEqualTo(404)
+        assertThat(json(result)["code"].asText()).isEqualTo("ENTRY_NOT_FOUND")
     }
 }
