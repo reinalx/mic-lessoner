@@ -20,6 +20,28 @@ data class Entry private constructor(
     fun registrationFingerprint(): RequestFingerprint =
         RequestFingerprint.of(originalText.value, correctedText.value, explanation?.value)
 
+    fun edit(
+        edit: EntryEdit,
+        now: Instant,
+    ): Entry {
+        val edited =
+            Entry(
+                id = id,
+                ownerId = ownerId,
+                originalText = edit.originalText ?: originalText,
+                correctedText = edit.correctedText ?: correctedText,
+                explanation =
+                    when (val change = edit.explanation) {
+                        ExplanationEdit.Keep -> explanation
+                        is ExplanationEdit.Replace -> change.explanation
+                    },
+                occurredAt = occurredAt,
+                createdAt = createdAt,
+                updatedAt = updatedAt,
+            )
+        return if (edited == this) this else edited.copy(updatedAt = now.truncatedTo(ChronoUnit.MICROS))
+    }
+
     companion object {
         fun register(
             ownerId: OwnerId,

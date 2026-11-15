@@ -7,6 +7,7 @@ import com.proactivedevs.lessoner.domain.idempotency.RequestFingerprint
 import com.proactivedevs.lessoner.infrastructure.postgresql.entities.EntryDb
 import org.mapstruct.Mapper
 import org.mapstruct.Mapping
+import org.mapstruct.MappingTarget
 
 @Mapper(componentModel = "spring", uses = [ValueObjectMapper::class])
 abstract class EntryMapper {
@@ -27,6 +28,17 @@ abstract class EntryMapper {
         key: IdempotencyKey,
         fingerprint: RequestFingerprint,
     ): EntryDb
+
+    @Mapping(target = "id", ignore = true)
+    @Mapping(target = "ownerId", ignore = true)
+    @Mapping(target = "occurredAt", ignore = true)
+    @Mapping(target = "createdAt", ignore = true)
+    @Mapping(target = "idempotencyKey", ignore = true)
+    @Mapping(target = "requestFingerprint", ignore = true)
+    abstract fun updateDb(
+        entry: Entry,
+        @MappingTarget db: EntryDb,
+    )
 
     fun toDomain(db: EntryDb): Entry =
         Entry.restore(

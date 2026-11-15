@@ -31,4 +31,10 @@ class ErrorCodeTest {
     fun idempotencyKeyReused_hasConflictStatus() {
         assertThat(ErrorCode.IDEMPOTENCY_KEY_REUSED.status).isEqualTo(409)
     }
+
+    @Test
+    fun entryNotFound_hasNotFoundStatusAndMessage() {
+        assertThat(ErrorCode.ENTRY_NOT_FOUND.status).isEqualTo(404)
+        assertThat(ErrorCode.ENTRY_NOT_FOUND.message).isEqualTo("Entry not found")
+    }
 }

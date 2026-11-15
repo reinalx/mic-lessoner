@@ -10,6 +10,14 @@ components:
       schema:
         type: string
         format: uuid
+    EntryId:
+      name: id
+      in: path
+      required: true
+      description: Identifier of the entry
+      schema:
+        type: string
+        format: uuid
   schemas:
     RegisterEntryRequest:
       type: object
@@ -35,6 +43,28 @@ components:
       required:
         - originalText
         - correctedText
+    EditEntryRequest:
+      type: object
+      description: Changes to apply to the entry. A property that is absent or null keeps its current value.
+      properties:
+        originalText:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: '[\s\S]*\S[\s\S]*'
+          example: I have 30 years
+        correctedText:
+          type: string
+          minLength: 1
+          maxLength: 500
+          pattern: '[\s\S]*\S[\s\S]*'
+          example: I am 30 years old
+        explanation:
+          type: string
+          nullable: true
+          maxLength: 2000
+          description: A blank value removes the explanation.
+          example: Age goes with the verb to be
     Entry:
       type: object
       description: A registered entry

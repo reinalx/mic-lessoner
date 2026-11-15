@@ -1,7 +1,9 @@
 package com.proactivedevs.lessoner.apirest.entries
 
+import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EditEntryRequestDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.RegisterEntryRequestDTO
+import com.proactivedevs.lessoner.application.ports.input.commands.editentry.EditEntryCommand
 import com.proactivedevs.lessoner.application.ports.input.commands.registerentry.RegisterEntryCommand
 import com.proactivedevs.lessoner.domain.entry.Entry
 import com.proactivedevs.lessoner.domain.entry.EntryId
@@ -22,6 +24,12 @@ abstract class EntryRestMapper {
         key: UUID,
         request: RegisterEntryRequestDTO,
     ): RegisterEntryCommand
+
+    @Mapping(source = "id", target = "entryId")
+    abstract fun toCommand(
+        id: UUID,
+        request: EditEntryRequestDTO,
+    ): EditEntryCommand
 
     abstract fun toDto(entry: Entry): EntryDTO
 

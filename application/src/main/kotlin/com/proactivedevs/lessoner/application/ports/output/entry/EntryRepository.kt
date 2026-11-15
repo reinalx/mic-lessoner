@@ -1,6 +1,7 @@
 package com.proactivedevs.lessoner.application.ports.output.entry
 
 import com.proactivedevs.lessoner.domain.entry.Entry
+import com.proactivedevs.lessoner.domain.entry.EntryId
 import com.proactivedevs.lessoner.domain.idempotency.IdempotencyKey
 import com.proactivedevs.lessoner.domain.idempotency.RequestFingerprint
 import com.proactivedevs.lessoner.domain.owner.OwnerId
@@ -16,4 +17,11 @@ interface EntryRepository {
         ownerId: OwnerId,
         key: IdempotencyKey,
     ): IdempotentEntry?
+
+    fun findForUpdate(
+        ownerId: OwnerId,
+        id: EntryId,
+    ): Entry?
+
+    fun update(entry: Entry)
 }

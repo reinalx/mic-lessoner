@@ -1,7 +1,9 @@
 package com.proactivedevs.lessoner.infrastructure.postgresql.repositories
 
 import com.proactivedevs.lessoner.infrastructure.postgresql.entities.EntryDb
+import jakarta.persistence.LockModeType
 import org.springframework.data.jpa.repository.JpaRepository
+import org.springframework.data.jpa.repository.Lock
 import org.springframework.data.jpa.repository.Modifying
 import org.springframework.data.jpa.repository.Query
 import org.springframework.data.repository.query.Param
@@ -35,5 +37,12 @@ interface EntryJpaRepository : JpaRepository<EntryDb, UUID> {
     fun findByOwnerIdAndIdempotencyKey(
         ownerId: UUID,
         idempotencyKey: UUID,
+    ): EntryDb?
+
+    @Lock(LockModeType.PESSIMISTIC_WRITE)
+    @Query("select e from EntryDb e where e.id = :id and e.ownerId = :ownerId")
+    fun findForUpdate(
+        @Param("id") id: UUID,
+        @Param("ownerId") ownerId: UUID,
     ): EntryDb?
 }

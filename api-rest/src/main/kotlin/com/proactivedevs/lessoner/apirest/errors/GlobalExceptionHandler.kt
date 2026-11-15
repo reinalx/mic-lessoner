@@ -15,6 +15,7 @@ import org.springframework.web.bind.MethodArgumentNotValidException
 import org.springframework.web.bind.MissingRequestHeaderException
 import org.springframework.web.bind.ServletRequestBindingException
 import org.springframework.web.bind.annotation.ExceptionHandler
+import org.springframework.web.bind.annotation.PathVariable
 import org.springframework.web.bind.annotation.RequestHeader
 import org.springframework.web.bind.annotation.RestControllerAdvice
 import org.springframework.web.context.request.WebRequest
@@ -114,14 +115,15 @@ class GlobalExceptionHandler : ResponseEntityExceptionHandler() {
         status: HttpStatusCode,
         request: WebRequest,
     ): ResponseEntity<Any>? {
-        val header =
-            (ex as? MethodArgumentTypeMismatchException)
-                ?.parameter
-                ?.getParameterAnnotation(RequestHeader::class.java)
-                ?.name
+        val field =
+            (ex as? MethodArgumentTypeMismatchException)?.let(::requestParameterName)
                 ?: return super.handleTypeMismatch(ex, headers, status, request)
-        return invalidHeader(ex, header, INVALID_VALUE, headers, status, request)
+        return invalidHeader(ex, field, INVALID_VALUE, headers, status, request)
     }
+
+    private fun requestParameterName(ex: MethodArgumentTypeMismatchException): String? =
+        ex.parameter.getParameterAnnotation(RequestHeader::class.java)?.name
+            ?: ex.parameter.getParameterAnnotation(PathVariable::class.java)?.name
 
     private fun invalidHeader(
         ex: Exception,

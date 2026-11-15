@@ -1,0 +1,35 @@
+patch:
+  tags: [entries]
+  operationId: editEntry
+  summary: Edit an entry
+  description: >
+    Changes the sent fields of an entry of the authenticated owner; the rest keep their value. A blank explanation
+    removes it. The date of the entry is never changed.
+  security:
+    - sessionCookie: []
+      csrfHeader: []
+  parameters:
+    - $ref: '../../components/entries/components.yml#/components/parameters/EntryId'
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '../../components/entries/components.yml#/components/schemas/EditEntryRequest'
+  responses:
+    '200':
+      description: The entry as it is after the edit
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/entries/components.yml#/components/schemas/Entry'
+    '400':
+      $ref: '../../components/errors/components.yml#/components/responses/BadRequest'
+    '401':
+      $ref: '../../components/errors/components.yml#/components/responses/Unauthorized'
+    '403':
+      $ref: '../../components/errors/components.yml#/components/responses/Forbidden'
+    '404':
+      $ref: '../../components/errors/components.yml#/components/responses/NotFound'
+    '500':
+      $ref: '../../components/errors/components.yml#/components/responses/InternalServerError'

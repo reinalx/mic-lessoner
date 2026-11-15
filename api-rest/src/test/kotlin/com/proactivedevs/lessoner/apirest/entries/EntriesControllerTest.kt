@@ -1,6 +1,8 @@
 package com.proactivedevs.lessoner.apirest.entries
 
 import com.proactivedevs.lessoner.apirest.errors.GlobalExceptionHandler
+import com.proactivedevs.lessoner.application.ports.input.commands.editentry.EditEntryCommand
+import com.proactivedevs.lessoner.application.ports.input.commands.editentry.EditEntryUseCase
 import com.proactivedevs.lessoner.application.ports.input.commands.registerentry.RegisterEntryCommand
 import com.proactivedevs.lessoner.application.ports.input.commands.registerentry.RegisterEntryUseCase
 import com.proactivedevs.lessoner.application.ports.input.commands.registerentry.RegisteredEntry
@@ -25,6 +27,7 @@ import org.springframework.context.annotation.Import
 import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.MockMvcResultMatchersDsl
+import org.springframework.test.web.servlet.patch
 import org.springframework.test.web.servlet.post
 import java.time.Instant
 import java.util.UUID
@@ -38,11 +41,14 @@ class EntriesControllerTest {
     @Autowired
     private lateinit var registerEntryUseCase: RegisterEntryUseCase
 
+    @Autowired
+    private lateinit var editEntryUseCase: EditEntryUseCase
+
     private val key = UUID.randomUUID()
 
     @BeforeEach
     fun resetMocks() {
-        clearMocks(this.registerEntryUseCase)
+        clearMocks(this.registerEntryUseCase, this.editEntryUseCase)
     }
 
     private fun entry(explanation: Explanation? = null) =
@@ -142,9 +148,79 @@ class EntriesControllerTest {
         }
     }
 
+    private fun edit(
+        body: String,
+        id: String = UUID.randomUUID().toString(),
+    ) = this.mockMvc.patch("/api/entries/$id") {
+        contentType = MediaType.APPLICATION_JSON
+        content = body
+    }
+
+    @Test
+    fun editEntry_withValidBody_respondsOkWithTheEntry() {
+        // Given
+        val entry = entry(Explanation.of("Age goes with to be"))
+        every { editEntryUseCase.execute(any()) } returns entry
+
+        // When / Then
+        edit("""{"explanation": "Age goes with to be"}""", entry.id.value.toString()).andExpect {
+            status { isOk() }
+            jsonPath("$.id") { value(entry.id.value.toString()) }
+            jsonPath("$.explanation") { value("Age goes with to be") }
+            jsonPath("$.pending") { value(false) }
+        }
+        verify {
+            editEntryUseCase.execute(EditEntryCommand(entry.id.value, null, null, "Age goes with to be"))
+        }
+    }
+
+    @Test
+    fun editEntry_withEmptyBody_reachesTheUseCaseWithoutChanges() {
+        // Given
+        val entry = entry()
+        every { editEntryUseCase.execute(any()) } returns entry
+
+        // When / Then
+        edit("{}", entry.id.value.toString()).andExpect { status { isOk() } }
+        verify { editEntryUseCase.execute(EditEntryCommand(entry.id.value, null, null, null)) }
+    }
+
+    @Test
+    fun editEntry_withInvalidFields_respondsBadRequestForEachOne() {
+        edit(
+            """{"originalText": "${"a".repeat(501)}", "correctedText": "   ", "explanation": "${"b".repeat(2001)}"}""",
+        ).andExpect {
+            validationError("originalText")
+            validationError("correctedText")
+            validationError("explanation")
+        }
+        verify(exactly = 0) { editEntryUseCase.execute(any()) }
+    }
+
+    @Test
+    fun editEntry_withUnknownEntry_respondsNotFound() {
+        // Given
+        every { editEntryUseCase.execute(any()) } throws FunctionalException(ErrorCode.ENTRY_NOT_FOUND)
+
+        // When / Then
+        edit("{}").andExpect {
+            status { isNotFound() }
+            jsonPath("$.code") { value("ENTRY_NOT_FOUND") }
+        }
+    }
+
+    @Test
+    fun editEntry_withIdThatIsNotAUuid_respondsBadRequestOnId() {
+        edit("{}", "abc").andExpect { validationError("id") }
+        verify(exactly = 0) { editEntryUseCase.execute(any()) }
+    }
+
     @TestConfiguration
     class UseCases {
         @Bean
         fun registerEntryUseCase(): RegisterEntryUseCase = mockk()
+
+        @Bean
+        fun editEntryUseCase(): EditEntryUseCase = mockk()
     }
 }

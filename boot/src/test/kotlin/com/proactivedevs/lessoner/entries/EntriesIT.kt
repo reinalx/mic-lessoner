@@ -256,4 +256,249 @@ class EntriesIT {
         assertThat(json(result)["code"].asText()).isEqualTo("ACCESS_DENIED")
         assertThat(countRows()).isZero()
     }
+
+    private fun edit(
+        id: String,
+        body: String,
+        session: Cookie? = this.session,
+        csrf: Cookie? = this.client.newCsrfCookie(),
+    ): MvcResult = this.client.patch("/api/entries/$id", session, body, csrf)
+
+    private fun registerEntry(
+        original: String = "I have 30 years",
+        extra: String = "",
+    ): JsonNode = json(register(body(original = original, extra = extra), key = UUID.randomUUID().toString()))
+
+    private fun insertEntryOfOtherOwner(): String {
+        val id = UUID.randomUUID()
+        this.jdbcTemplate.update(
+            "insert into lessoner.entry (id, owner_id, original_text, corrected_text, occurred_at, created_at, " +
+                "updated_at, idempotency_key, request_fingerprint) values (?, ?, 'x', 'y', now(), now(), now(), ?, ?)",
+            id,
+            UUID.randomUUID(),
+            UUID.randomUUID(),
+            "0".repeat(64),
+        )
+        return id.toString()
+    }
+
+    private fun storedEntry(id: String): Map<String, Any?> =
+        this.jdbcTemplate.queryForMap("select * from lessoner.entry where id = ?::uuid", id)
+
+    @Test
+    fun edit_withCorrectedTextOnly_changesItAndKeepsTheRest() {
+        // Given
+        val created = registerEntry(extra = explanation("Age goes with to be"))
+
+        // When
+        val result = edit(created["id"].asText(), """{"correctedText": "  I am thirty  "}""")
+
+        // Then
+        assertThat(result.response.status).isEqualTo(200)
+        val entry = json(result)
+        assertThat(entry["correctedText"].asText()).isEqualTo("I am thirty")
+        assertThat(entry["originalText"].asText()).isEqualTo("I have 30 years")
+        assertThat(entry["explanation"].asText()).isEqualTo("Age goes with to be")
+        assertThat(entry["occurredAt"]).isEqualTo(created["occurredAt"])
+        assertThat(entry["createdAt"]).isEqualTo(created["createdAt"])
+    }
+
+    @Test
+    fun edit_withEveryField_changesAllOfThem() {
+        // Given
+        val created = registerEntry()
+
+        // When
+        val entry =
+            json(
+                edit(
+                    created["id"].asText(),
+                    """{"originalText": "I has 30", "correctedText": "I am 30", "explanation": "To be"}""",
+                ),
+            )
+
+        // Then
+        assertThat(entry["originalText"].asText()).isEqualTo("I has 30")
+        assertThat(entry["correctedText"].asText()).isEqualTo("I am 30")
+        assertThat(entry["explanation"].asText()).isEqualTo("To be")
+    }
+
+    @Test
+    fun edit_completingAndRemovingTheExplanation_recalculatesPending() {
+        // Given
+        val created = registerEntry()
+        val id = created["id"].asText()
+
+        // When
+        val completed = json(edit(id, """{"explanation": "Age goes with the verb to be"}"""))
+        val removed = json(edit(id, """{"explanation": "   "}"""))
+
+        // Then
+        assertThat(created["pending"].asBoolean()).isTrue()
+        assertThat(completed["pending"].asBoolean()).isFalse()
+        assertThat(removed["pending"].asBoolean()).isTrue()
+        assertThat(removed["explanation"].isNull).isTrue()
+    }
+
+    @Test
+    fun edit_withChanges_movesUpdatedAtAndRepeatingItDoesNot() {
+        // Given
+        val created = registerEntry()
+        val id = created["id"].asText()
+        val request = """{"explanation": "Age goes with the verb to be"}"""
+
+        // When
+        val first = json(edit(id, request))
+        val repeated = json(edit(id, request))
+
+        // Then
+        val updatedAt = Instant.parse(first["updatedAt"].asText())
+        assertThat(updatedAt).isAfter(Instant.parse(created["createdAt"].asText()))
+        assertThat(repeated).isEqualTo(first)
+    }
+
+    @Test
+    fun edit_withEmptyBodyOrSameValues_changesNothing() {
+        // Given
+        val created = registerEntry()
+        val id = created["id"].asText()
+
+        // When
+        val empty = json(edit(id, "{}"))
+        val same = json(edit(id, """{"correctedText": " I am 30 years old "}"""))
+
+        // Then
+        assertThat(empty).isEqualTo(created)
+        assertThat(same).isEqualTo(created)
+    }
+
+    @Test
+    fun edit_withInvalidFields_respondsBadRequestAndChangesNothing() {
+        // Given
+        val created = registerEntry()
+        val id = created["id"].asText()
+
+        // When
+        val result =
+            edit(id, """{"correctedText": "   ", "originalText": "${"a".repeat(501)}", "explanation": "Valid"}""")
+        val tooLong = edit(id, """{"explanation": "${"a".repeat(2001)}"}""")
+
+        // Then
+        assertThat(result.response.status).isEqualTo(400)
+        assertThat(json(result)["code"].asText()).isEqualTo("VALIDATION_ERROR")
+        assertThat(json(result)["errors"].map { it["field"].asText() }.toSet())
+            .containsExactlyInAnyOrder("correctedText", "originalText")
+        assertThat(tooLong.response.status).isEqualTo(400)
+        val stored = storedEntry(id)
+        assertThat(stored["explanation"]).isNull()
+        assertThat(stored["corrected_text"]).isEqualTo("I am 30 years old")
+    }
+
+    @Test
+    fun edit_withDatesAndUnknownPropertiesInTheBody_ignoresThem() {
+        // Given
+        val created = registerEntry()
+
+        // When
+        val entry =
+            json(
+                edit(
+                    created["id"].asText(),
+                    """{"correctedText": "I am thirty", "occurredAt": "2020-01-01T00:00:00Z", "unknown": 1}""",
+                ),
+            )
+
+        // Then
+        assertThat(entry["correctedText"].asText()).isEqualTo("I am thirty")
+        assertThat(entry["occurredAt"]).isEqualTo(created["occurredAt"])
+    }
+
+    @Test
+    fun edit_ofEntryOfOtherOwnerOrMissing_respondsNotFoundAndChangesNothing() {
+        // Given
+        val otherId = insertEntryOfOtherOwner()
+
+        // When
+        val other = edit(otherId, """{"correctedText": "hacked"}""")
+        val missing = edit(UUID.randomUUID().toString(), """{"correctedText": "x"}""")
+
+        // Then
+        listOf(other, missing).forEach {
+            assertThat(it.response.status).isEqualTo(404)
+            assertThat(json(it)["code"].asText()).isEqualTo("ENTRY_NOT_FOUND")
+        }
+        assertThat(storedEntry(otherId)["corrected_text"]).isEqualTo("y")
+    }
+
+    @Test
+    fun edit_withIdThatIsNotAUuid_respondsBadRequestOnId() {
+        // When
+        val result = edit("abc", "{}")
+
+        // Then
+        assertThat(result.response.status).isEqualTo(400)
+        assertThat(json(result)["code"].asText()).isEqualTo("VALIDATION_ERROR")
+        assertThat(json(result)["errors"][0]["field"].asText()).isEqualTo("id")
+    }
+
+    @Test
+    fun edit_withoutSessionOrCsrfToken_respondsUnauthorizedOrForbiddenAndChangesNothing() {
+        // Given
+        val id = registerEntry()["id"].asText()
+        val body = """{"correctedText": "changed"}"""
+
+        // When
+        val noSession = edit(id, body, session = null)
+        val noCsrf = edit(id, body, csrf = null)
+
+        // Then
+        assertThat(noSession.response.status).isEqualTo(401)
+        assertThat(json(noSession)["code"].asText()).isEqualTo("UNAUTHENTICATED")
+        assertThat(noCsrf.response.status).isEqualTo(403)
+        assertThat(json(noCsrf)["code"].asText()).isEqualTo("ACCESS_DENIED")
+        assertThat(storedEntry(id)["corrected_text"]).isEqualTo("I am 30 years old")
+    }
+
+    @Test
+    fun edit_withSimultaneousEditsOfDifferentFields_keepsBoth() {
+        // Given
+        val id = registerEntry()["id"].asText()
+        val pool = Executors.newFixedThreadPool(2)
+        val csrfs = List(2) { this.client.newCsrfCookie() }
+        val bodies = listOf("""{"explanation": "Age goes with to be"}""", """{"correctedText": "I am thirty"}""")
+
+        // When
+        val statuses =
+            try {
+                pool
+                    .invokeAll(
+                        bodies.mapIndexed { i, b -> Callable { edit(id, b, csrf = csrfs[i]).response.status } },
+                    ).map { it.get() }
+            } finally {
+                pool.shutdown()
+            }
+
+        // Then
+        assertThat(statuses).containsOnly(200)
+        val stored = storedEntry(id)
+        assertThat(stored["explanation"]).isEqualTo("Age goes with to be")
+        assertThat(stored["corrected_text"]).isEqualTo("I am thirty")
+    }
+
+    @Test
+    fun register_repeatingTheOriginalRequestAfterEditing_respondsWithTheEditedEntryAndOneRow() {
+        // Given
+        val first = register(body())
+        val id = json(first)["id"].asText()
+        edit(id, """{"explanation": "Age goes with the verb to be"}""")
+
+        // When
+        val repeated = register(body())
+
+        // Then
+        assertThat(repeated.response.status).isEqualTo(200)
+        assertThat(json(repeated)["id"].asText()).isEqualTo(id)
+        assertThat(json(repeated)["explanation"].asText()).isEqualTo("Age goes with the verb to be")
+        assertThat(countRows()).isEqualTo(1)
+    }
 }
