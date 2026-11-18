@@ -19,6 +19,19 @@ components:
         type: string
         format: uuid
   schemas:
+    ClassSessionAssignment:
+      type: object
+      description: >
+        Class session chosen for the entry; a null id means no class session. Registering, absent means the class in
+        progress, if any, and editing, absent means no change. While a class session is in progress, entries always
+        belong to it and no entry can change its class session (CLASS_SESSION_ALREADY_ACTIVE).
+      properties:
+        id:
+          type: string
+          format: uuid
+          nullable: true
+      required:
+        - id
     RegisterEntryRequest:
       type: object
       description: What the owner said wrong, how it is said right and, optionally, why
@@ -46,6 +59,8 @@ components:
             type: string
             format: uuid
           description: Tags of the entry. Absent, null or empty, the entry has no tags. Repeated ids count once.
+        classSession:
+          $ref: '#/components/schemas/ClassSessionAssignment'
       required:
         - originalText
         - correctedText
@@ -78,6 +93,8 @@ components:
             type: string
             format: uuid
           description: Absent or null keeps the tags, an empty list removes them all and a list replaces them.
+        classSession:
+          $ref: '#/components/schemas/ClassSessionAssignment'
     Entry:
       type: object
       description: A registered entry
@@ -105,8 +122,8 @@ components:
           format: uuid
           nullable: true
           description: >
-            Class session the entry belongs to, or null. On registration the server sets it to the class in progress,
-            if any; the request cannot choose it.
+            Class session the entry belongs to, or null. On registration it is the class chosen in the request or, if
+            none is chosen, the class in progress, if any.
         occurredAt:
           type: string
           format: date-time

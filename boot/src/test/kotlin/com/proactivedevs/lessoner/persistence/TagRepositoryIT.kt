@@ -3,6 +3,7 @@ package com.proactivedevs.lessoner.persistence
 import com.proactivedevs.lessoner.application.ports.output.entry.EntryRepository
 import com.proactivedevs.lessoner.application.ports.output.tag.TagRepository
 import com.proactivedevs.lessoner.config.IntegrationTest
+import com.proactivedevs.lessoner.domain.entry.ClassSessionRequest
 import com.proactivedevs.lessoner.domain.entry.Entry
 import com.proactivedevs.lessoner.domain.entry.EntryText
 import com.proactivedevs.lessoner.domain.idempotency.IdempotencyKey
@@ -64,7 +65,13 @@ class TagRepositoryIT {
             this.entryRepository.insertIfAbsent(
                 entry,
                 IdempotencyKey(UUID.randomUUID()),
-                entry.registrationFingerprint(),
+                Entry.fingerprintOf(
+                    entry.originalText,
+                    entry.correctedText,
+                    entry.explanation,
+                    entry.tagIds,
+                    ClassSessionRequest.Unspecified,
+                ),
             )
         }
     }

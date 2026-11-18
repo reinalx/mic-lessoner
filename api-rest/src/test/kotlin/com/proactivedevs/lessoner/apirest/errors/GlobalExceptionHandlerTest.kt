@@ -1,5 +1,6 @@
 package com.proactivedevs.lessoner.apirest.errors
 
+import com.fasterxml.jackson.annotation.JsonProperty
 import com.proactivedevs.lessoner.domain.exceptions.ErrorCode
 import com.proactivedevs.lessoner.domain.exceptions.FunctionalException
 import jakarta.validation.Valid
@@ -18,6 +19,7 @@ import org.springframework.web.bind.annotation.PostMapping
 import org.springframework.web.bind.annotation.RequestBody
 import org.springframework.web.bind.annotation.RequestParam
 import org.springframework.web.bind.annotation.RestController
+import java.util.UUID
 
 @WebMvcTest(controllers = [ErrorsTestController::class, NotValidatedTestController::class])
 class GlobalExceptionHandlerTest {
@@ -63,6 +65,33 @@ class GlobalExceptionHandlerTest {
                 content { contentType(MediaType.APPLICATION_PROBLEM_JSON) }
                 jsonPath("$.code") { value(GlobalExceptionHandler.VALIDATION_ERROR) }
                 jsonPath("$.errors[0].field") { value("name") }
+            }
+    }
+
+    @Test
+    fun missingRequiredNestedField_returnsBadRequestListingItsPath() {
+        this.mockMvc
+            .post("/test/body") {
+                contentType = MediaType.APPLICATION_JSON
+                content = """{"name": "x", "owner": {}}"""
+            }.andExpect {
+                status { isBadRequest() }
+                jsonPath("$.code") { value(GlobalExceptionHandler.VALIDATION_ERROR) }
+                jsonPath("$.errors[0].field") { value("owner.id") }
+            }
+    }
+
+    @Test
+    fun malformedNestedValue_returnsBadRequestListingItsPath() {
+        this.mockMvc
+            .post("/test/body") {
+                contentType = MediaType.APPLICATION_JSON
+                content = """{"name": "x", "owner": {"id": "abc"}}"""
+            }.andExpect {
+                status { isBadRequest() }
+                content { contentType(MediaType.APPLICATION_PROBLEM_JSON) }
+                jsonPath("$.code") { value(GlobalExceptionHandler.VALIDATION_ERROR) }
+                jsonPath("$.errors[0].field") { value("owner.id") }
             }
     }
 
@@ -163,6 +192,11 @@ class ErrorsTestController {
 
     data class TestBody(
         @field:NotBlank val name: String,
+        val owner: TestOwner? = null,
+    )
+
+    data class TestOwner(
+        @get:JsonProperty("id", required = true) val id: UUID?,
     )
 }
 

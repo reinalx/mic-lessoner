@@ -106,6 +106,14 @@ class EntriesIT {
         return id
     }
 
+    private fun classSession(id: Any?) = ",\"classSession\": {\"id\": ${id?.let { "\"$it\"" } ?: "null"}}"
+
+    private fun finishedSession() = insertSession(endedAt = Instant.now().minusSeconds(60))
+
+    private fun entriesOf(classSessionId: UUID): List<String> =
+        json(this.client.get("/api/class-sessions/$classSessionId/entries", this.session))["entries"]
+            .map { it["id"].asText() }
+
     private fun countRows(key: String = this.key) =
         this.jdbcTemplate.queryForObject(
             "select count(*) from lessoner.entry where idempotency_key = ?::uuid",
@@ -252,19 +260,6 @@ class EntriesIT {
         // Then
         assertThat(entry.has("classSessionId")).isTrue()
         assertThat(entry["classSessionId"].isNull).isTrue()
-    }
-
-    @Test
-    fun register_withClassSessionIdInTheBody_ignoresItAndUsesTheActiveOne() {
-        // Given
-        val finished = insertSession(endedAt = Instant.now().minusSeconds(60))
-        val active = insertSession()
-
-        // When
-        val entry = json(register(body(extra = ",\"classSessionId\": \"$finished\"")))
-
-        // Then
-        assertThat(entry["classSessionId"].asText()).isEqualTo(active.toString())
     }
 
     @Test
@@ -840,5 +835,341 @@ class EntriesIT {
         // Then
         assertThat(result.response.status).isEqualTo(404)
         assertThat(json(result)["code"].asText()).isEqualTo("ENTRY_NOT_FOUND")
+    }
+
+    @Test
+    fun register_withAPastClass_putsTheEntryInItKeepingTheDateOfRegistration() {
+        // Given
+        val past = finishedSession()
+        val before = Instant.now()
+
+        // When
+        val result = register(body(extra = classSession(past)))
+
+        // Then
+        assertThat(result.response.status).isEqualTo(201)
+        val entry = json(result)
+        assertThat(entry["classSessionId"].asText()).isEqualTo(past.toString())
+        assertThat(Instant.parse(entry["occurredAt"].asText())).isAfter(before.minusSeconds(1))
+        assertThat(entriesOf(past)).containsExactly(entry["id"].asText())
+    }
+
+    @Test
+    fun register_withNoClassAndNoActiveSession_leavesTheEntryWithoutOne() {
+        // Given
+        finishedSession()
+
+        // When
+        val entry = json(register(body(extra = classSession(null))))
+
+        // Then
+        assertThat(entry["classSessionId"].isNull).isTrue()
+    }
+
+    @Test
+    fun register_withTheActiveClassChosen_putsTheEntryInIt() {
+        // Given
+        val active = insertSession()
+
+        // When
+        val entry = json(register(body(extra = classSession(active))))
+
+        // Then
+        assertThat(entry["classSessionId"].asText()).isEqualTo(active.toString())
+    }
+
+    @Test
+    fun register_withAnotherClassWhileOneIsActive_respondsConflictWithTheActiveSessionAndCreatesNothing() {
+        // Given
+        val past = finishedSession()
+        val active = insertSession()
+
+        // When
+        val result = register(body(extra = classSession(past)))
+
+        // Then
+        assertThat(result.response.status).isEqualTo(409)
+        assertThat(json(result)["code"].asText()).isEqualTo("CLASS_SESSION_ALREADY_ACTIVE")
+        assertThat(json(result)["details"]["activeSession"]["id"].asText()).isEqualTo(active.toString())
+        assertThat(countRows()).isZero()
+    }
+
+    @Test
+    fun register_withNoClassWhileOneIsActive_respondsConflictAndCreatesNothing() {
+        // Given
+        insertSession()
+
+        // When
+        val result = register(body(extra = classSession(null)))
+
+        // Then
+        assertThat(result.response.status).isEqualTo(409)
+        assertThat(json(result)["code"].asText()).isEqualTo("CLASS_SESSION_ALREADY_ACTIVE")
+        assertThat(countRows()).isZero()
+    }
+
+    @Test
+    fun register_withAClassOfAnotherOwnerOrMissing_respondsNotFoundAndCreatesNothing() {
+        // Given
+        val ofOther = insertSession(ownerId = UUID.randomUUID().toString(), endedAt = Instant.now().minusSeconds(60))
+
+        // When
+        val other = register(body(extra = classSession(ofOther)))
+        val missing = register(body(extra = classSession(UUID.randomUUID())))
+
+        // Then
+        listOf(other, missing).forEach {
+            assertThat(it.response.status).isEqualTo(404)
+            assertThat(json(it)["code"].asText()).isEqualTo("CLASS_SESSION_NOT_FOUND")
+        }
+        assertThat(countRows()).isZero()
+    }
+
+    @Test
+    fun register_withAMalformedClassSession_respondsBadRequestAndCreatesNothing() {
+        // When
+        val withoutId = register(body(extra = ",\"classSession\": {}"))
+        val notAUuid = register(body(extra = classSession("abc")))
+
+        // Then
+        listOf(withoutId, notAUuid).forEach {
+            assertThat(it.response.status).isEqualTo(400)
+            assertThat(json(it)["code"].asText()).isEqualTo("VALIDATION_ERROR")
+        }
+        assertThat(countRows()).isZero()
+    }
+
+    @Test
+    fun register_repeatingKeyAndContentWithTheSamePastClass_respondsOkWithTheSameEntry() {
+        // Given
+        val past = finishedSession()
+        val first = register(body(extra = classSession(past)))
+
+        // When
+        val second = register(body(extra = classSession(past)))
+
+        // Then
+        assertThat(second.response.status).isEqualTo(200)
+        assertThat(json(second)).isEqualTo(json(first))
+        assertThat(countRows()).isEqualTo(1)
+    }
+
+    @Test
+    fun register_repeatingKeyAndContentWithAnotherClass_respondsConflictKeyReused() {
+        // Given
+        register(body(extra = classSession(finishedSession())))
+
+        // When
+        val result = register(body(extra = classSession(finishedSession())))
+
+        // Then
+        assertThat(result.response.status).isEqualTo(409)
+        assertThat(json(result)["code"].asText()).isEqualTo("IDEMPOTENCY_KEY_REUSED")
+    }
+
+    @Test
+    fun register_repeatingTheRequestAfterAClassStarted_respondsOkWithTheOriginalEntry() {
+        // Given
+        val past = finishedSession()
+        val first = register(body(extra = classSession(past)))
+        insertSession()
+
+        // When
+        val second = register(body(extra = classSession(past)))
+
+        // Then
+        assertThat(second.response.status).isEqualTo(200)
+        assertThat(json(second)).isEqualTo(json(first))
+        assertThat(json(second)["classSessionId"].asText()).isEqualTo(past.toString())
+    }
+
+    @Test
+    fun edit_withAnotherClass_movesTheEntryKeepingItsDates() {
+        // Given
+        val from = finishedSession()
+        val to = finishedSession()
+        val created = registerEntry(extra = classSession(from))
+
+        // When
+        val result = edit(created["id"].asText(), """{"classSession": {"id": "$to"}}""")
+
+        // Then
+        assertThat(result.response.status).isEqualTo(200)
+        val moved = json(result)
+        assertThat(moved["classSessionId"].asText()).isEqualTo(to.toString())
+        assertThat(moved["occurredAt"]).isEqualTo(created["occurredAt"])
+        assertThat(moved["createdAt"]).isEqualTo(created["createdAt"])
+        assertThat(Instant.parse(moved["updatedAt"].asText())).isAfter(Instant.parse(created["updatedAt"].asText()))
+        assertThat(entriesOf(to)).containsExactly(created["id"].asText())
+        assertThat(entriesOf(from)).isEmpty()
+    }
+
+    @Test
+    fun edit_withNullClass_takesTheEntryOutOfItsClass() {
+        // Given
+        val from = finishedSession()
+        val created = registerEntry(extra = classSession(from))
+
+        // When
+        val moved = json(edit(created["id"].asText(), """{"classSession": {"id": null}}"""))
+
+        // Then
+        assertThat(moved["classSessionId"].isNull).isTrue()
+        assertThat(entriesOf(from)).isEmpty()
+    }
+
+    @Test
+    fun edit_withAClassOnAnEntryWithoutOne_assignsIt() {
+        // Given
+        val created = registerEntry()
+        val past = finishedSession()
+
+        // When
+        val moved = json(edit(created["id"].asText(), """{"classSession": {"id": "$past"}}"""))
+
+        // Then
+        assertThat(moved["classSessionId"].asText()).isEqualTo(past.toString())
+        assertThat(entriesOf(past)).containsExactly(created["id"].asText())
+    }
+
+    @Test
+    fun edit_withTheClassItAlreadyHas_doesNotMoveUpdatedAt() {
+        // Given
+        val past = finishedSession()
+        val created = registerEntry(extra = classSession(past))
+
+        // When
+        val same = json(edit(created["id"].asText(), """{"classSession": {"id": "$past"}}"""))
+
+        // Then
+        assertThat(same).isEqualTo(created)
+    }
+
+    @Test
+    fun edit_withoutClassSession_keepsTheClass() {
+        // Given
+        val past = finishedSession()
+        val created = registerEntry(extra = classSession(past))
+
+        // When
+        val edited = json(edit(created["id"].asText(), """{"explanation": "Age goes with to be"}"""))
+
+        // Then
+        assertThat(edited["classSessionId"].asText()).isEqualTo(past.toString())
+    }
+
+    @Test
+    fun edit_withAClassOfAnotherOwnerAndOtherFields_respondsNotFoundAndChangesNothing() {
+        // Given
+        val past = finishedSession()
+        val created = registerEntry(extra = classSession(past))
+        val ofOther = insertSession(ownerId = UUID.randomUUID().toString(), endedAt = Instant.now().minusSeconds(60))
+        val id = created["id"].asText()
+
+        // When
+        val other = edit(id, """{"explanation": "changed", "classSession": {"id": "$ofOther"}}""")
+        val missing = edit(id, """{"classSession": {"id": "${UUID.randomUUID()}"}}""")
+
+        // Then
+        listOf(other, missing).forEach {
+            assertThat(it.response.status).isEqualTo(404)
+            assertThat(json(it)["code"].asText()).isEqualTo("CLASS_SESSION_NOT_FOUND")
+        }
+        val stored = storedEntry(id)
+        assertThat(stored["explanation"]).isNull()
+        assertThat(stored["class_session_id"]).isEqualTo(past)
+    }
+
+    @Test
+    fun edit_withAMalformedClassSession_respondsBadRequestAndChangesNothing() {
+        // Given
+        val created = registerEntry()
+        val id = created["id"].asText()
+
+        // When
+        val withoutId = edit(id, """{"classSession": {}}""")
+        val notAUuid = edit(id, """{"classSession": {"id": "abc"}}""")
+
+        // Then
+        listOf(withoutId, notAUuid).forEach { assertThat(it.response.status).isEqualTo(400) }
+    }
+
+    @Test
+    fun edit_changingTheClassWhileOneIsActive_respondsConflictWithTheActiveSessionAndChangesNothing() {
+        // Given
+        val from = finishedSession()
+        val classless = registerEntry()
+        val placed = registerEntry(extra = classSession(from))
+        val another = finishedSession()
+        val active = insertSession()
+
+        // When
+        val attempts =
+            listOf(
+                edit(placed["id"].asText(), """{"classSession": {"id": "$another"}}"""),
+                edit(placed["id"].asText(), """{"classSession": {"id": null}}"""),
+                edit(classless["id"].asText(), """{"classSession": {"id": "$active"}}"""),
+            )
+
+        // Then
+        attempts.forEach {
+            assertThat(it.response.status).isEqualTo(409)
+            assertThat(json(it)["code"].asText()).isEqualTo("CLASS_SESSION_ALREADY_ACTIVE")
+            assertThat(json(it)["details"]["activeSession"]["id"].asText()).isEqualTo(active.toString())
+        }
+        assertThat(storedEntry(placed["id"].asText())["class_session_id"]).isEqualTo(from)
+        assertThat(storedEntry(classless["id"].asText())["class_session_id"]).isNull()
+    }
+
+    @Test
+    fun edit_changingOnlyTheTextWhileOneIsActive_keepsWorking() {
+        // Given
+        val past = finishedSession()
+        val created = registerEntry(extra = classSession(past))
+        insertSession()
+
+        // When
+        val result = edit(created["id"].asText(), """{"explanation": "Age goes with to be"}""")
+
+        // Then
+        assertThat(result.response.status).isEqualTo(200)
+        assertThat(json(result)["classSessionId"].asText()).isEqualTo(past.toString())
+    }
+
+    @Test
+    fun edit_andStartingAClassAtTheSameTime_neverMovesTheEntryOnceTheClassIsInProgress() {
+        // Given
+        val from = finishedSession()
+        val to = finishedSession()
+        val created = registerEntry(extra = classSession(from))
+        val id = created["id"].asText()
+        val pool = Executors.newFixedThreadPool(2)
+        val csrfs = List(2) { this.client.newCsrfCookie() }
+
+        // When
+        val results =
+            try {
+                pool
+                    .invokeAll(
+                        listOf(
+                            Callable { edit(id, """{"classSession": {"id": "$to"}}""", csrf = csrfs[0]) },
+                            Callable { this.client.post("/api/class-sessions", this.session, "{}", csrf = csrfs[1]) },
+                        ),
+                    ).map { it.get() }
+            } finally {
+                pool.shutdown()
+            }
+
+        // Then
+        val (moved, started) = results
+        assertThat(started.response.status).isEqualTo(201)
+        when (moved.response.status) {
+            200 -> assertThat(storedEntry(id)["class_session_id"]).isEqualTo(to)
+            409 -> {
+                assertThat(json(moved)["code"].asText()).isEqualTo("CLASS_SESSION_ALREADY_ACTIVE")
+                assertThat(storedEntry(id)["class_session_id"]).isEqualTo(from)
+            }
+            else -> throw AssertionError("Unexpected status ${moved.response.status}")
+        }
     }
 }

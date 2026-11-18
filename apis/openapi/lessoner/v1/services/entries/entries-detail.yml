@@ -4,7 +4,8 @@ patch:
   summary: Edit an entry
   description: >
     Changes the sent fields of an entry of the authenticated owner; the rest keep their value. A blank explanation
-    removes it. The date of the entry is never changed.
+    removes it, and classSession moves the entry to a class session or out of any. While a class session is in
+    progress the class session of an entry cannot change. The date of the entry is never changed.
   security:
     - sessionCookie: []
       csrfHeader: []
@@ -32,10 +33,19 @@ patch:
     '404':
       description: >
         The entry does not exist or does not belong to the authenticated user (ENTRY_NOT_FOUND), or some of the tags
-        sent do not exist or belong to another user (TAG_NOT_FOUND, with details.tagIds).
+        sent do not exist or belong to another user (TAG_NOT_FOUND, with details.tagIds), or the class session chosen
+        does not exist or belongs to another user (CLASS_SESSION_NOT_FOUND).
       content:
         application/problem+json:
           schema:
             $ref: '../../components/errors/components.yml#/components/schemas/Problem'
+    '409':
+      description: >
+        There is a class session in progress and the request changes the class session of the entry
+        (CLASS_SESSION_ALREADY_ACTIVE), which comes in details.activeSession.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/class-sessions/components.yml#/components/schemas/ClassSessionAlreadyActiveProblem'
     '500':
       $ref: '../../components/errors/components.yml#/components/responses/InternalServerError'

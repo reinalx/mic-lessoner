@@ -6,6 +6,8 @@ import com.proactivedevs.lessoner.application.ports.output.tag.TagRepository
 import com.proactivedevs.lessoner.config.IntegrationTest
 import com.proactivedevs.lessoner.domain.classsession.ClassSession
 import com.proactivedevs.lessoner.domain.classsession.ClassSessionId
+import com.proactivedevs.lessoner.domain.entry.ClassSessionChange
+import com.proactivedevs.lessoner.domain.entry.ClassSessionRequest
 import com.proactivedevs.lessoner.domain.entry.Entry
 import com.proactivedevs.lessoner.domain.entry.EntryEdit
 import com.proactivedevs.lessoner.domain.entry.EntryText
@@ -68,9 +70,11 @@ class EntryRepositoryIT {
         Instant.parse(occurredAt),
     )
 
-    private fun newSession(owner: OwnerId = this.ownerId) =
-        ClassSession(ClassSessionId.new(), owner, null, null, Instant.parse("2026-10-14T09:00:00Z"))
-            .also { this.transactionTemplate.executeWithoutResult { _ -> this.classSessionRepository.save(it) } }
+    private fun newSession(
+        owner: OwnerId = this.ownerId,
+        endedAt: Instant? = null,
+    ) = ClassSession(ClassSessionId.new(), owner, null, null, Instant.parse("2026-10-14T09:00:00Z"), endedAt)
+        .also { this.transactionTemplate.executeWithoutResult { _ -> this.classSessionRepository.save(it) } }
 
     private fun newFinishedSession(): ClassSession =
         newSession().also {
@@ -78,6 +82,15 @@ class EntryRepositoryIT {
                 this.classSessionRepository.save(it.finish(it.startedAt.plusSeconds(3600)))
             }
         }
+
+    private fun fingerprintOf(entry: Entry) =
+        Entry.fingerprintOf(
+            entry.originalText,
+            entry.correctedText,
+            entry.explanation,
+            entry.tagIds,
+            ClassSessionRequest.Unspecified,
+        )
 
     private fun insert(
         entry: Entry,
@@ -87,7 +100,7 @@ class EntryRepositoryIT {
             this.repository.insertIfAbsent(
                 entry,
                 key,
-                entry.registrationFingerprint(),
+                fingerprintOf(entry),
             )
         },
     )
@@ -104,7 +117,7 @@ class EntryRepositoryIT {
         assertThat(inserted).isTrue()
         val found = this.repository.findByIdempotencyKey(this.ownerId, this.key)
         assertThat(found?.entry).isEqualTo(entry)
-        assertThat(found?.fingerprint).isEqualTo(entry.registrationFingerprint())
+        assertThat(found?.fingerprint).isEqualTo(fingerprintOf(entry))
     }
 
     @Test
@@ -194,7 +207,7 @@ class EntryRepositoryIT {
         assertThat(found?.entry).isEqualTo(edited)
         assertThat(found?.entry?.occurredAt).isEqualTo(entry.occurredAt)
         assertThat(found?.entry?.createdAt).isEqualTo(entry.createdAt)
-        assertThat(found?.fingerprint).isEqualTo(entry.registrationFingerprint())
+        assertThat(found?.fingerprint).isEqualTo(fingerprintOf(entry))
     }
 
     @Test
@@ -397,5 +410,76 @@ class EntryRepositoryIT {
         assertThat(found).hasSize(5)
         assertThat(statistics.prepareStatementCount).isEqualTo(1)
         statistics.isStatisticsEnabled = false
+    }
+
+    @Test
+    fun givenEntryInASession_whenUpdateMovesItToAnotherSession_thenOnlyTheSessionAndUpdatedAtChange() {
+        // Given
+        val entry = newEntry(classSession = newSession(endedAt = Instant.parse("2026-10-14T10:00:00Z")))
+        insert(entry)
+        val target = newSession()
+        val moved =
+            entry.edit(
+                EntryEdit(classSession = ClassSessionChange.MoveTo(target.id)),
+                Instant.parse("2026-10-15T08:00:00Z"),
+            )
+
+        // When
+        this.transactionTemplate.executeWithoutResult { this.repository.update(moved) }
+
+        // Then
+        val found = this.repository.findByIdempotencyKey(this.ownerId, this.key)
+        assertThat(found?.entry).isEqualTo(moved)
+        assertThat(found?.entry?.classSessionId).isEqualTo(target.id)
+        assertThat(found?.entry?.occurredAt).isEqualTo(entry.occurredAt)
+        assertThat(found?.entry?.createdAt).isEqualTo(entry.createdAt)
+        assertThat(found?.fingerprint).isEqualTo(fingerprintOf(entry))
+        assertThat(this.repository.findByClassSession(this.ownerId, target.id)).containsExactly(moved)
+    }
+
+    @Test
+    fun givenEntryInASession_whenUpdateRemovesItsSession_thenReadsNullBack() {
+        // Given
+        val session = newSession()
+        val entry = newEntry(classSession = session)
+        insert(entry)
+        val removed =
+            entry.edit(EntryEdit(classSession = ClassSessionChange.MoveTo(null)), Instant.parse("2026-10-15T08:00:00Z"))
+
+        // When
+        this.transactionTemplate.executeWithoutResult { this.repository.update(removed) }
+
+        // Then
+        assertThat(
+            this.repository
+                .findByIdempotencyKey(this.ownerId, this.key)
+                ?.entry
+                ?.classSessionId,
+        ).isNull()
+        assertThat(this.repository.findByClassSession(this.ownerId, session.id)).isEmpty()
+    }
+
+    @Test
+    fun givenEntryWithoutSession_whenUpdateAssignsOne_thenReadsItBack() {
+        // Given
+        val entry = newEntry()
+        insert(entry)
+        val session = newSession()
+        val assigned =
+            entry.edit(
+                EntryEdit(classSession = ClassSessionChange.MoveTo(session.id)),
+                Instant.parse("2026-10-15T08:00:00Z"),
+            )
+
+        // When
+        this.transactionTemplate.executeWithoutResult { this.repository.update(assigned) }
+
+        // Then
+        assertThat(
+            this.repository
+                .findByIdempotencyKey(this.ownerId, this.key)
+                ?.entry
+                ?.classSessionId,
+        ).isEqualTo(session.id)
     }
 }

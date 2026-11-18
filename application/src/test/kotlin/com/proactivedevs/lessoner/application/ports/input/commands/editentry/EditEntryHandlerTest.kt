@@ -1,9 +1,13 @@
 package com.proactivedevs.lessoner.application.ports.input.commands.editentry
 
+import com.proactivedevs.lessoner.application.ports.output.classsession.ClassSessionRepository
 import com.proactivedevs.lessoner.application.ports.output.entry.EntryRepository
 import com.proactivedevs.lessoner.application.ports.output.owner.CurrentOwner
 import com.proactivedevs.lessoner.application.ports.output.tag.TagRepository
 import com.proactivedevs.lessoner.application.readmodels.entry.TaggedEntries
+import com.proactivedevs.lessoner.domain.classsession.ClassSession
+import com.proactivedevs.lessoner.domain.classsession.ClassSessionId
+import com.proactivedevs.lessoner.domain.entry.ClassSessionRequest
 import com.proactivedevs.lessoner.domain.entry.Entry
 import com.proactivedevs.lessoner.domain.entry.EntryText
 import com.proactivedevs.lessoner.domain.entry.Explanation
@@ -14,12 +18,15 @@ import com.proactivedevs.lessoner.domain.tag.Tag
 import com.proactivedevs.lessoner.domain.tag.TagColor
 import com.proactivedevs.lessoner.domain.tag.TagId
 import com.proactivedevs.lessoner.domain.tag.TagName
+import io.mockk.Called
+import io.mockk.Runs
 import io.mockk.every
 import io.mockk.just
 import io.mockk.mockk
 import io.mockk.runs
 import io.mockk.slot
 import io.mockk.verify
+import io.mockk.verifyOrder
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
@@ -30,6 +37,7 @@ import java.util.UUID
 
 class EditEntryHandlerTest {
     private val entryRepository = mockk<EntryRepository>()
+    private val classSessionRepository = mockk<ClassSessionRepository>()
     private val currentOwner = mockk<CurrentOwner>()
     private val tagRepository = mockk<TagRepository>()
     private val registeredAt = Instant.parse("2026-10-14T10:00:00Z")
@@ -37,6 +45,7 @@ class EditEntryHandlerTest {
     private val handler =
         EditEntryHandler(
             this.entryRepository,
+            this.classSessionRepository,
             this.currentOwner,
             TaggedEntries(this.tagRepository),
             Clock.fixed(this.now, ZoneOffset.UTC),
@@ -60,7 +69,25 @@ class EditEntryHandlerTest {
         correctedText: String? = null,
         explanation: String? = null,
         tagIds: Set<UUID>? = null,
-    ) = EditEntryCommand(this.entry.id.value, originalText, correctedText, explanation, tagIds)
+        classSession: ClassSessionRequest = ClassSessionRequest.Unspecified,
+    ) = EditEntryCommand(this.entry.id.value, originalText, correctedText, explanation, tagIds, classSession)
+
+    private fun placedIn(session: ClassSession) =
+        Entry.restore(
+            entry.id,
+            owner,
+            entry.originalText,
+            entry.correctedText,
+            entry.explanation,
+            entry.tagIds,
+            session.id,
+            entry.occurredAt,
+            entry.createdAt,
+            entry.updatedAt,
+        )
+
+    private fun session(endedAt: Instant? = registeredAt) =
+        ClassSession(ClassSessionId.new(), owner, null, null, registeredAt.minusSeconds(3600), endedAt)
 
     private fun givenStoredEntry() {
         every { currentOwner.get() } returns owner
@@ -223,5 +250,174 @@ class EditEntryHandlerTest {
                 assertThat(it.code).isEqualTo(ErrorCode.ENTRY_NOT_FOUND.code)
             }
         verify(exactly = 0) { tagRepository.findAllByIds(any(), any()) }
+    }
+
+    @Test
+    fun givenNoClassSession_whenExecute_thenDoesNotLockNorLookUpClasses() {
+        // Given
+        givenStoredEntry()
+        every { entryRepository.update(any()) } just runs
+
+        // When
+        this.handler.execute(command(correctedText = "x"))
+
+        // Then
+        verify { classSessionRepository wasNot Called }
+    }
+
+    @Test
+    fun givenAnotherClass_whenExecute_thenLocksBeforeReadingTheEntryAndMovesIt() {
+        // Given
+        givenStoredEntry()
+        val target = session()
+        every { classSessionRepository.lockOwner(owner) } just Runs
+        every { classSessionRepository.findActive(owner) } returns null
+        every { classSessionRepository.findById(owner, target.id) } returns target
+        val updated = slot<Entry>()
+        every { entryRepository.update(capture(updated)) } just runs
+
+        // When
+        val result = this.handler.execute(command(classSession = ClassSessionRequest.Of(target.id)))
+
+        // Then
+        assertThat(result.entry.classSessionId).isEqualTo(target.id)
+        assertThat(updated.captured.classSessionId).isEqualTo(target.id)
+        assertThat(updated.captured.updatedAt).isEqualTo(now)
+        assertThat(updated.captured.occurredAt).isEqualTo(registeredAt)
+        verifyOrder {
+            classSessionRepository.lockOwner(owner)
+            entryRepository.findForUpdate(owner, entry.id)
+            classSessionRepository.findActive(owner)
+            classSessionRepository.findById(owner, target.id)
+            entryRepository.update(updated.captured)
+        }
+    }
+
+    @Test
+    fun givenNoClass_whenExecute_thenRemovesTheClassOfTheEntry() {
+        // Given
+        val inClass = session()
+        val placed = placedIn(inClass)
+        every { currentOwner.get() } returns owner
+        every { entryRepository.findForUpdate(owner, entry.id) } returns placed
+        every { tagRepository.findAllByIds(owner, setOf(grammar.id)) } returns listOf(grammar)
+        every { classSessionRepository.lockOwner(owner) } just Runs
+        every { classSessionRepository.findActive(owner) } returns null
+        val updated = slot<Entry>()
+        every { entryRepository.update(capture(updated)) } just runs
+
+        // When
+        this.handler.execute(command(classSession = ClassSessionRequest.NoClass))
+
+        // Then
+        assertThat(updated.captured.classSessionId).isNull()
+        verify(exactly = 0) { classSessionRepository.findById(any(), any()) }
+    }
+
+    @Test
+    fun givenTheClassTheEntryAlreadyHas_whenExecute_thenDoesNotLookUpClassesNorUpdate() {
+        // Given
+        val inClass = session()
+        val placed = placedIn(inClass)
+        every { currentOwner.get() } returns owner
+        every { entryRepository.findForUpdate(owner, entry.id) } returns placed
+        every { tagRepository.findAllByIds(owner, setOf(grammar.id)) } returns listOf(grammar)
+        every { classSessionRepository.lockOwner(owner) } just Runs
+
+        // When
+        val result = this.handler.execute(command(classSession = ClassSessionRequest.Of(inClass.id)))
+
+        // Then
+        assertThat(result.entry).isSameAs(placed)
+        verify(exactly = 0) { classSessionRepository.findActive(any()) }
+        verify(exactly = 0) { entryRepository.update(any()) }
+    }
+
+    private fun givenActiveSession(stored: Entry): ClassSession {
+        val active = session(endedAt = null)
+        every { currentOwner.get() } returns owner
+        every { entryRepository.findForUpdate(owner, entry.id) } returns stored
+        every { tagRepository.findAllByIds(owner, setOf(grammar.id)) } returns listOf(grammar)
+        every { classSessionRepository.lockOwner(owner) } just Runs
+        every { classSessionRepository.findActive(owner) } returns active
+        return active
+    }
+
+    private fun assertAlreadyActive(request: ClassSessionRequest) {
+        assertThatThrownBy { this.handler.execute(command(classSession = request)) }
+            .isInstanceOfSatisfying(FunctionalException::class.java) {
+                assertThat(it.code).isEqualTo(ErrorCode.CLASS_SESSION_ALREADY_ACTIVE.code)
+                assertThat(it.details).containsKey("activeSession")
+            }
+        verify(exactly = 0) { entryRepository.update(any()) }
+    }
+
+    @Test
+    fun givenActiveSession_whenExecuteMovesTheEntryToAnotherClass_thenFailsWithAlreadyActive() {
+        givenActiveSession(placedIn(session()))
+
+        assertAlreadyActive(ClassSessionRequest.Of(ClassSessionId.new()))
+    }
+
+    @Test
+    fun givenActiveSession_whenExecuteTakesTheEntryOutOfItsClass_thenFailsWithAlreadyActive() {
+        givenActiveSession(placedIn(session()))
+
+        assertAlreadyActive(ClassSessionRequest.NoClass)
+    }
+
+    @Test
+    fun givenActiveSession_whenExecutePutsAClasslessEntryInIt_thenFailsWithAlreadyActive() {
+        val active = givenActiveSession(entry)
+
+        assertAlreadyActive(ClassSessionRequest.Of(active.id))
+    }
+
+    @Test
+    fun givenActiveSession_whenExecuteEditsOnlyTheText_thenUpdates() {
+        // Given
+        givenStoredEntry()
+        every { entryRepository.update(any()) } just runs
+
+        // When
+        val result = this.handler.execute(command(correctedText = "I am thirty"))
+
+        // Then
+        assertThat(result.entry.correctedText.value).isEqualTo("I am thirty")
+        verify { classSessionRepository wasNot Called }
+    }
+
+    @Test
+    fun givenTargetThatIsNotTheOwners_whenExecuteWithOtherFields_thenFailsWithClassSessionNotFoundWithoutUpdate() {
+        // Given
+        givenStoredEntry()
+        val unknown = ClassSessionId.new()
+        every { classSessionRepository.lockOwner(owner) } just Runs
+        every { classSessionRepository.findActive(owner) } returns null
+        every { classSessionRepository.findById(owner, unknown) } returns null
+
+        // When / Then
+        assertThatThrownBy {
+            this.handler.execute(command(explanation = "new", classSession = ClassSessionRequest.Of(unknown)))
+        }.isInstanceOfSatisfying(FunctionalException::class.java) {
+            assertThat(it.code).isEqualTo(ErrorCode.CLASS_SESSION_NOT_FOUND.code)
+        }
+        verify(exactly = 0) { entryRepository.update(any()) }
+    }
+
+    @Test
+    fun givenMissingEntryAndClass_whenExecute_thenFailsWithEntryNotFoundFirst() {
+        // Given
+        every { currentOwner.get() } returns owner
+        every { classSessionRepository.lockOwner(owner) } just Runs
+        every { entryRepository.findForUpdate(owner, entry.id) } returns null
+
+        // When / Then
+        assertThatThrownBy {
+            this.handler.execute(command(classSession = ClassSessionRequest.Of(ClassSessionId.new())))
+        }.isInstanceOfSatisfying(FunctionalException::class.java) {
+            assertThat(it.code).isEqualTo(ErrorCode.ENTRY_NOT_FOUND.code)
+        }
+        verify(exactly = 0) { classSessionRepository.findActive(any()) }
     }
 }

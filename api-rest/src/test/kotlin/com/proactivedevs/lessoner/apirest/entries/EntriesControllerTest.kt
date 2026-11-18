@@ -8,6 +8,8 @@ import com.proactivedevs.lessoner.application.ports.input.commands.registerentry
 import com.proactivedevs.lessoner.application.ports.input.commands.registerentry.RegisterEntryUseCase
 import com.proactivedevs.lessoner.application.ports.input.commands.registerentry.RegisteredEntry
 import com.proactivedevs.lessoner.application.readmodels.entry.TaggedEntry
+import com.proactivedevs.lessoner.domain.classsession.ClassSessionId
+import com.proactivedevs.lessoner.domain.entry.ClassSessionRequest
 import com.proactivedevs.lessoner.domain.entry.Entry
 import com.proactivedevs.lessoner.domain.entry.EntryText
 import com.proactivedevs.lessoner.domain.entry.Explanation
@@ -361,6 +363,162 @@ class EntriesControllerTest {
     fun editEntry_withIdThatIsNotAUuid_respondsBadRequestOnId() {
         edit("{}", "abc").andExpect { validationError("id") }
         verify(exactly = 0) { editEntryUseCase.execute(any()) }
+    }
+
+    private val classSessionId = ClassSessionId.new()
+
+    private val activeSessionDetails =
+        mapOf("activeSession" to mapOf("id" to classSessionId.value, "title" to "Clase con Sarah"))
+
+    @Test
+    fun registerEntry_withoutClassSession_reachesTheUseCaseAsUnspecified() {
+        // Given
+        every { registerEntryUseCase.execute(any()) } returns RegisteredEntry(entry(), replayed = false)
+
+        // When
+        register(validBody()).andExpect { status { isCreated() } }
+
+        // Then
+        verify { registerEntryUseCase.execute(match { it.classSession == ClassSessionRequest.Unspecified }) }
+    }
+
+    @Test
+    fun registerEntry_withNullClassSessionId_reachesTheUseCaseAsNoClass() {
+        // Given
+        every { registerEntryUseCase.execute(any()) } returns RegisteredEntry(entry(), replayed = false)
+
+        // When
+        register(validBody(""","classSession": {"id": null}""")).andExpect { status { isCreated() } }
+
+        // Then
+        verify { registerEntryUseCase.execute(match { it.classSession == ClassSessionRequest.NoClass }) }
+    }
+
+    @Test
+    fun registerEntry_withClassSessionId_reachesTheUseCaseAsThatClass() {
+        // Given
+        every { registerEntryUseCase.execute(any()) } returns RegisteredEntry(entry(), replayed = false)
+
+        // When
+        register(validBody(""","classSession": {"id": "${classSessionId.value}"}""")).andExpect {
+            status { isCreated() }
+        }
+
+        // Then
+        verify {
+            registerEntryUseCase.execute(match { it.classSession == ClassSessionRequest.Of(classSessionId) })
+        }
+    }
+
+    @Test
+    fun registerEntry_withClassSessionWithoutId_respondsBadRequest() {
+        register(validBody(""","classSession": {}""")).andExpect { status { isBadRequest() } }
+
+        verify(exactly = 0) { registerEntryUseCase.execute(any()) }
+    }
+
+    @Test
+    fun registerEntry_withClassSessionIdThatIsNotAUuid_respondsBadRequest() {
+        register(validBody(""","classSession": {"id": "abc"}""")).andExpect { status { isBadRequest() } }
+
+        verify(exactly = 0) { registerEntryUseCase.execute(any()) }
+    }
+
+    @Test
+    fun registerEntry_withAnotherClassWhileOneIsActive_respondsConflictWithTheActiveSession() {
+        // Given
+        every { registerEntryUseCase.execute(any()) } throws
+            FunctionalException(ErrorCode.CLASS_SESSION_ALREADY_ACTIVE, activeSessionDetails)
+
+        // When / Then
+        register(validBody(""","classSession": {"id": null}""")).andExpect {
+            status { isConflict() }
+            jsonPath("$.code") { value("CLASS_SESSION_ALREADY_ACTIVE") }
+            jsonPath("$.details.activeSession.id") { value(classSessionId.value.toString()) }
+            jsonPath("$.details.activeSession.title") { value("Clase con Sarah") }
+        }
+    }
+
+    @Test
+    fun registerEntry_withUnknownClass_respondsNotFoundWithClassSessionNotFound() {
+        // Given
+        every { registerEntryUseCase.execute(any()) } throws FunctionalException(ErrorCode.CLASS_SESSION_NOT_FOUND)
+
+        // When / Then
+        register(validBody(""","classSession": {"id": "${classSessionId.value}"}""")).andExpect {
+            status { isNotFound() }
+            jsonPath("$.code") { value("CLASS_SESSION_NOT_FOUND") }
+        }
+    }
+
+    @Test
+    fun editEntry_withoutClassSession_reachesTheUseCaseAsUnspecified() {
+        // Given
+        every { editEntryUseCase.execute(any()) } returns entry()
+
+        // When
+        edit("{}").andExpect { status { isOk() } }
+
+        // Then
+        verify { editEntryUseCase.execute(match { it.classSession == ClassSessionRequest.Unspecified }) }
+    }
+
+    @Test
+    fun editEntry_withNullClassSessionId_reachesTheUseCaseAsNoClass() {
+        // Given
+        every { editEntryUseCase.execute(any()) } returns entry()
+
+        // When
+        edit("""{"classSession": {"id": null}}""").andExpect { status { isOk() } }
+
+        // Then
+        verify { editEntryUseCase.execute(match { it.classSession == ClassSessionRequest.NoClass }) }
+    }
+
+    @Test
+    fun editEntry_withClassSessionId_reachesTheUseCaseAsThatClass() {
+        // Given
+        every { editEntryUseCase.execute(any()) } returns entry()
+
+        // When
+        edit("""{"classSession": {"id": "${classSessionId.value}"}}""").andExpect { status { isOk() } }
+
+        // Then
+        verify { editEntryUseCase.execute(match { it.classSession == ClassSessionRequest.Of(classSessionId) }) }
+    }
+
+    @Test
+    fun editEntry_withMalformedClassSession_respondsBadRequest() {
+        edit("""{"classSession": {}}""").andExpect { status { isBadRequest() } }
+        edit("""{"classSession": {"id": "abc"}}""").andExpect { status { isBadRequest() } }
+
+        verify(exactly = 0) { editEntryUseCase.execute(any()) }
+    }
+
+    @Test
+    fun editEntry_withAClassSessionInProgress_respondsConflictWithTheActiveSession() {
+        // Given
+        every { editEntryUseCase.execute(any()) } throws
+            FunctionalException(ErrorCode.CLASS_SESSION_ALREADY_ACTIVE, activeSessionDetails)
+
+        // When / Then
+        edit("""{"classSession": {"id": null}}""").andExpect {
+            status { isConflict() }
+            jsonPath("$.code") { value("CLASS_SESSION_ALREADY_ACTIVE") }
+            jsonPath("$.details.activeSession.id") { value(classSessionId.value.toString()) }
+        }
+    }
+
+    @Test
+    fun editEntry_withUnknownClass_respondsNotFoundWithClassSessionNotFound() {
+        // Given
+        every { editEntryUseCase.execute(any()) } throws FunctionalException(ErrorCode.CLASS_SESSION_NOT_FOUND)
+
+        // When / Then
+        edit("""{"classSession": {"id": "${classSessionId.value}"}}""").andExpect {
+            status { isNotFound() }
+            jsonPath("$.code") { value("CLASS_SESSION_NOT_FOUND") }
+        }
     }
 
     @TestConfiguration

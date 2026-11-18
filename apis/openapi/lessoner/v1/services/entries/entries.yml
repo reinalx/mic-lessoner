@@ -5,7 +5,8 @@ post:
   description: >
     Registers what the owner said wrong and how it is said right. The date is the moment of the registration.
     Repeating the same Idempotency-Key with the same content returns the entry already registered (200) instead of
-    creating another one; with other content it fails with IDEMPOTENCY_KEY_REUSED.
+    creating another one; with other content (class session included) it fails with IDEMPOTENCY_KEY_REUSED. The entry
+    goes to the class in progress or, without one, to the class session chosen in the request, if any.
   security:
     - sessionCookie: []
       csrfHeader: []
@@ -37,12 +38,20 @@ post:
     '403':
       $ref: '../../components/errors/components.yml#/components/responses/Forbidden'
     '404':
-      description: Some of the tags sent do not exist or belong to another user (TAG_NOT_FOUND)
+      description: >
+        Some of the tags sent do not exist or belong to another user (TAG_NOT_FOUND, with details.tagIds), or the
+        class session chosen does not exist or belongs to another user (CLASS_SESSION_NOT_FOUND, without details).
       content:
         application/problem+json:
           schema:
             $ref: '../../components/tags/components.yml#/components/schemas/TagNotFoundProblem'
     '409':
-      $ref: '../../components/errors/components.yml#/components/responses/Conflict'
+      description: >
+        The idempotency key was used with other content (IDEMPOTENCY_KEY_REUSED), or the class session chosen is not
+        the one in progress (CLASS_SESSION_ALREADY_ACTIVE, with the class in progress in details.activeSession).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/errors/components.yml#/components/schemas/Problem'
     '500':
       $ref: '../../components/errors/components.yml#/components/responses/InternalServerError'

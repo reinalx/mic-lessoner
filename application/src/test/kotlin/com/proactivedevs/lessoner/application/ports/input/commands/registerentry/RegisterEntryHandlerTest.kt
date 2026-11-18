@@ -8,6 +8,7 @@ import com.proactivedevs.lessoner.application.ports.output.tag.TagRepository
 import com.proactivedevs.lessoner.application.readmodels.entry.TaggedEntries
 import com.proactivedevs.lessoner.domain.classsession.ClassSession
 import com.proactivedevs.lessoner.domain.classsession.ClassSessionId
+import com.proactivedevs.lessoner.domain.entry.ClassSessionRequest
 import com.proactivedevs.lessoner.domain.entry.Entry
 import com.proactivedevs.lessoner.domain.entry.EntryText
 import com.proactivedevs.lessoner.domain.exceptions.ErrorCode
@@ -56,9 +57,24 @@ class RegisterEntryHandlerTest {
     init {
         every { classSessionRepository.lockOwner(owner) } just Runs
         every { classSessionRepository.findActive(owner) } returns null
+        every { entryRepository.findByIdempotencyKey(owner, key) } returns null
     }
 
     private fun activeSession() = ClassSession(ClassSessionId.new(), owner, null, null, now.minusSeconds(60))
+
+    private fun pastSession() =
+        ClassSession(ClassSessionId.new(), owner, null, null, now.minusSeconds(7200), now.minusSeconds(3600))
+
+    private fun fingerprintOf(
+        requested: ClassSessionRequest = ClassSessionRequest.Unspecified,
+        tagIds: Set<TagId> = emptySet(),
+    ) = Entry.fingerprintOf(
+        EntryText.of("I have 30 years"),
+        EntryText.of("I am 30 years old"),
+        null,
+        tagIds,
+        requested,
+    )
 
     private fun tag(name: String) = Tag.create(this.owner, TagName.of(name), TagColor.INDIGO, this.now)
 
@@ -133,12 +149,43 @@ class RegisterEntryHandlerTest {
     }
 
     @Test
-    fun givenUsedKeyWithSameContent_whenExecute_thenReturnsTheStoredEntryAsReplayed() {
+    fun givenUsedKeyWithSameContent_whenExecute_thenReturnsTheStoredEntryAsReplayedWithoutLocking() {
+        // Given
+        every { currentOwner.get() } returns owner
+        val stored = existing(fingerprintOf())
+        every { entryRepository.findByIdempotencyKey(owner, key) } returns stored
+
+        // When
+        val result = this.handler.execute(this.command)
+
+        // Then
+        assertThat(result.replayed).isTrue()
+        assertThat(result.entry.entry).isEqualTo(stored.entry)
+        verify(exactly = 0) { classSessionRepository.lockOwner(any()) }
+        verify(exactly = 0) { entryRepository.insertIfAbsent(any(), any(), any()) }
+    }
+
+    @Test
+    fun givenUsedKeyWithOtherContent_whenExecute_thenFailsWithKeyReused() {
+        // Given
+        every { currentOwner.get() } returns owner
+        every { entryRepository.findByIdempotencyKey(owner, key) } returns
+            existing(Instancio.create(RequestFingerprint::class.java))
+
+        // When / Then
+        assertThatThrownBy { this.handler.execute(this.command) }
+            .isInstanceOfSatisfying(FunctionalException::class.java) {
+                assertThat(it.code).isEqualTo(ErrorCode.IDEMPOTENCY_KEY_REUSED.code)
+            }
+    }
+
+    @Test
+    fun givenKeyTakenByAConcurrentRequest_whenExecute_thenComparesItsFingerprint() {
         // Given
         every { currentOwner.get() } returns owner
         every { entryRepository.insertIfAbsent(any(), key, any()) } returns false
-        val stored = existing(RequestFingerprint.of("I have 30 years", "I am 30 years old", null))
-        every { entryRepository.findByIdempotencyKey(owner, key) } returns stored
+        val stored = existing(fingerprintOf())
+        every { entryRepository.findByIdempotencyKey(owner, key) } returns null andThen stored
 
         // When
         val result = this.handler.execute(this.command)
@@ -149,12 +196,12 @@ class RegisterEntryHandlerTest {
     }
 
     @Test
-    fun givenUsedKeyWithOtherContent_whenExecute_thenFailsWithKeyReused() {
+    fun givenKeyTakenByAConcurrentRequestWithOtherContent_whenExecute_thenFailsWithKeyReused() {
         // Given
         every { currentOwner.get() } returns owner
         every { entryRepository.insertIfAbsent(any(), key, any()) } returns false
         every { entryRepository.findByIdempotencyKey(owner, key) } returns
-            existing(Instancio.create(RequestFingerprint::class.java))
+            null andThen existing(Instancio.create(RequestFingerprint::class.java))
 
         // When / Then
         assertThatThrownBy { this.handler.execute(this.command) }
@@ -218,9 +265,7 @@ class RegisterEntryHandlerTest {
         val grammar = tag("Gramática")
         every { currentOwner.get() } returns owner
         every { tagRepository.findAllByIds(owner, setOf(grammar.id)) } returns listOf(grammar)
-        every { entryRepository.insertIfAbsent(any(), key, any()) } returns false
-        val fingerprint =
-            RequestFingerprint.of("I have 30 years", "I am 30 years old", null, grammar.id.value.toString())
+        val fingerprint = fingerprintOf(tagIds = setOf(grammar.id))
         every { entryRepository.findByIdempotencyKey(owner, key) } returns existing(fingerprint, setOf(grammar.id))
 
         // When
@@ -229,5 +274,142 @@ class RegisterEntryHandlerTest {
         // Then
         assertThat(result.replayed).isTrue()
         assertThat(result.entry.tags).containsExactly(grammar)
+    }
+
+    private fun givenInsertion(): io.mockk.CapturingSlot<Entry> {
+        val saved = slot<Entry>()
+        every { entryRepository.insertIfAbsent(capture(saved), key, any()) } returns true
+        return saved
+    }
+
+    @Test
+    fun givenPastSessionChosen_whenExecute_thenEntryBelongsToItWithTheRegistrationDate() {
+        // Given
+        every { currentOwner.get() } returns owner
+        val past = pastSession()
+        every { classSessionRepository.findById(owner, past.id) } returns past
+        val saved = givenInsertion()
+
+        // When
+        this.handler.execute(command.copy(classSession = ClassSessionRequest.Of(past.id)))
+
+        // Then
+        assertThat(saved.captured.classSessionId).isEqualTo(past.id)
+        assertThat(saved.captured.occurredAt).isEqualTo(now)
+        verifyOrder {
+            classSessionRepository.lockOwner(owner)
+            classSessionRepository.findActive(owner)
+            classSessionRepository.findById(owner, past.id)
+        }
+    }
+
+    @Test
+    fun givenNoClassChosenAndNoActiveSession_whenExecute_thenEntryHasNoSession() {
+        // Given
+        every { currentOwner.get() } returns owner
+        val saved = givenInsertion()
+
+        // When
+        this.handler.execute(command.copy(classSession = ClassSessionRequest.NoClass))
+
+        // Then
+        assertThat(saved.captured.classSessionId).isNull()
+        verify(exactly = 0) { classSessionRepository.findById(any(), any()) }
+    }
+
+    @Test
+    fun givenActiveSessionChosen_whenExecute_thenEntryBelongsToItWithoutLookingItUp() {
+        // Given
+        every { currentOwner.get() } returns owner
+        val active = activeSession()
+        every { classSessionRepository.findActive(owner) } returns active
+        val saved = givenInsertion()
+
+        // When
+        this.handler.execute(command.copy(classSession = ClassSessionRequest.Of(active.id)))
+
+        // Then
+        assertThat(saved.captured.classSessionId).isEqualTo(active.id)
+        verify(exactly = 0) { classSessionRepository.findById(any(), any()) }
+    }
+
+    @Test
+    fun givenActiveSessionAndAnotherChosen_whenExecute_thenFailsWithAlreadyActiveWithoutInserting() {
+        // Given
+        every { currentOwner.get() } returns owner
+        val active = activeSession()
+        every { classSessionRepository.findActive(owner) } returns active
+
+        // When / Then
+        assertThatThrownBy {
+            this.handler.execute(command.copy(classSession = ClassSessionRequest.Of(ClassSessionId.new())))
+        }.isInstanceOfSatisfying(FunctionalException::class.java) {
+            assertThat(it.code).isEqualTo(ErrorCode.CLASS_SESSION_ALREADY_ACTIVE.code)
+            assertThat(it.details).containsKey("activeSession")
+        }
+        verify(exactly = 0) { entryRepository.insertIfAbsent(any(), any(), any()) }
+    }
+
+    @Test
+    fun givenActiveSessionAndNoClassChosen_whenExecute_thenFailsWithAlreadyActiveWithoutInserting() {
+        // Given
+        every { currentOwner.get() } returns owner
+        every { classSessionRepository.findActive(owner) } returns activeSession()
+
+        // When / Then
+        assertThatThrownBy { this.handler.execute(command.copy(classSession = ClassSessionRequest.NoClass)) }
+            .isInstanceOfSatisfying(FunctionalException::class.java) {
+                assertThat(it.code).isEqualTo(ErrorCode.CLASS_SESSION_ALREADY_ACTIVE.code)
+            }
+        verify(exactly = 0) { entryRepository.insertIfAbsent(any(), any(), any()) }
+    }
+
+    @Test
+    fun givenClassThatIsNotTheOwners_whenExecute_thenFailsWithClassSessionNotFoundWithoutInserting() {
+        // Given
+        every { currentOwner.get() } returns owner
+        val unknown = ClassSessionId.new()
+        every { classSessionRepository.findById(owner, unknown) } returns null
+
+        // When / Then
+        assertThatThrownBy { this.handler.execute(command.copy(classSession = ClassSessionRequest.Of(unknown))) }
+            .isInstanceOfSatisfying(FunctionalException::class.java) {
+                assertThat(it.code).isEqualTo(ErrorCode.CLASS_SESSION_NOT_FOUND.code)
+            }
+        verify(exactly = 0) { entryRepository.insertIfAbsent(any(), any(), any()) }
+    }
+
+    @Test
+    fun givenRetryAfterAClassStarted_whenExecute_thenReturnsTheOriginalEntryWithoutCheckingTheRule() {
+        // Given
+        every { currentOwner.get() } returns owner
+        val past = pastSession()
+        val requested = ClassSessionRequest.Of(past.id)
+        val stored = existing(fingerprintOf(requested))
+        every { entryRepository.findByIdempotencyKey(owner, key) } returns stored
+        every { classSessionRepository.findActive(owner) } returns activeSession()
+
+        // When
+        val result = this.handler.execute(command.copy(classSession = requested))
+
+        // Then
+        assertThat(result.replayed).isTrue()
+        assertThat(result.entry.entry).isEqualTo(stored.entry)
+        verify(exactly = 0) { classSessionRepository.findActive(any()) }
+    }
+
+    @Test
+    fun givenRetryWithAnotherClass_whenExecute_thenFailsWithKeyReused() {
+        // Given
+        every { currentOwner.get() } returns owner
+        every { entryRepository.findByIdempotencyKey(owner, key) } returns
+            existing(fingerprintOf(ClassSessionRequest.Of(ClassSessionId.new())))
+
+        // When / Then
+        assertThatThrownBy {
+            this.handler.execute(command.copy(classSession = ClassSessionRequest.Of(ClassSessionId.new())))
+        }.isInstanceOfSatisfying(FunctionalException::class.java) {
+            assertThat(it.code).isEqualTo(ErrorCode.IDEMPOTENCY_KEY_REUSED.code)
+        }
     }
 }
