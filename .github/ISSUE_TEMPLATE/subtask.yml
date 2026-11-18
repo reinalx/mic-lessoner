@@ -1,5 +1,5 @@
 name: Subtarea
-description: Trabajo técnico concreto de una historia (diseño, backend o frontend).
+description: Trabajo técnico concreto de una historia (backend o frontend). El diseño tiene su propia plantilla.
 title: "[BE] "
 labels: ["subtask"]
 body:
@@ -7,9 +7,8 @@ body:
     id: area
     attributes:
       label: Área
-      description: "Ajusta el prefijo del título: [Diseño], [BE] o [FE] (las [FE] se crean en spa-lessoner)."
+      description: "Ajusta el prefijo del título: [BE] o [FE] (las [FE] se crean en spa-lessoner)."
       options:
-        - Diseño
         - Backend
         - Frontend
     validations:
@@ -46,5 +45,5 @@ body:
     id: dependencias
     attributes:
       label: Dependencias
-      description: Las [BE] y [FE] están bloqueadas por la [Diseño] de su historia.
+      description: Las [BE] y [FE] están bloqueadas por el [Diseño] de su historia.
       placeholder: "- Bloqueada por reinalx/mic-lessoner#<nº>"

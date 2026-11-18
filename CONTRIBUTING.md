@@ -5,19 +5,28 @@ Lessoner son dos repositorios que se gestionan juntos en el Project
 
 | Repo | Contenido |
 |---|---|
-| [`mic-lessoner`](https://github.com/reinalx/mic-lessoner) | Backend (Kotlin + Spring Boot). Repo principal: aquí viven épicas, historias y subtareas de diseño y backend. |
+| [`mic-lessoner`](https://github.com/reinalx/mic-lessoner) | Backend (Kotlin + Spring Boot). Repo principal: aquí viven épicas, historias, diseños y subtareas de backend. |
 | [`spa-lessoner`](https://github.com/reinalx/spa-lessoner) | SPA (React + TypeScript). Aquí viven las subtareas de frontend. |
 
 ## Backlog
 
 - **Épica** (`[EPIC]`, label `epic`): un hito; agrupa historias que entregan una funcionalidad grande.
 - **Historia de usuario** (`[US]`, label `user-story`): puramente funcional. *Como / quiero / para* y criterios de aceptación. Nada técnico.
-- **Subtarea** (label `subtask`): trabajo técnico concreto de una historia, enlazado como sub-issue:
-  1. `[Diseño]` en Claude Design. Va primero; el enlace al diseño se añade a la subtarea y a la historia.
-  2. `[BE]` (este repo) y `[FE]` (`spa-lessoner`). Bloqueadas por el diseño; se trabajan en paralelo.
+- **Diseño** (`[Diseño]`, label `design`): las pantallas de una historia en Claude Design. Va primero: la historia
+  y sus subtareas están bloqueadas por él (*blocked by*). No es sub-issue de nada, para que no cuente en el estado
+  de la historia (ver «Estado de las issues padre»). El enlace al diseño se añade en el diseño y en la historia; al
+  aprobarlo el usuario, se cierra.
+- **Subtarea** (label `subtask`): trabajo técnico concreto de una historia, enlazado como sub-issue: `[BE]` (este
+  repo) y `[FE]` (`spa-lessoner`). Bloqueadas por el diseño de su historia; se trabajan en paralelo.
 - **Tarea** (`task`): trabajo técnico sin historia (fundaciones, infraestructura).
 
 Las dependencias entre issues se marcan con la relación nativa *blocked by* de GitHub.
+
+| Relación | Cómo se enlaza |
+|---|---|
+| Historia → épica | Sub-issue de la épica. |
+| `[BE]` / `[FE]` → historia | Sub-issue de la historia. |
+| `[Diseño]` → historia | La historia, su `[BE]` y su `[FE]`, *blocked by* el diseño. |
 
 ### Estados del Project
 
@@ -49,6 +58,9 @@ Así, con cuatro subtareas en `Done` y una en `In progress`, la historia está e
 `In review`, la historia también. Si se reabre una hija, el padre vuelve atrás y se reabre. Sube en cadena:
 subtarea → historia → épica.
 
+- El diseño no es hija de la historia, así que no cuenta: una historia con el diseño cerrado y su `[BE]` y su
+  `[FE]` sin aprobar sigue en `To refinement`; pasa a `Ready` cuando se aprueban las dos y a `In progress` cuando
+  arranca alguna.
 - Una hija cerrada cuenta como `Done`; una cerrada como *not planned* o fuera del tablero no cuenta.
 - Lo recalcula el workflow *Project status* cada vez que cambia una hija: al mover las issues de una PR y al cerrarse
   o reabrirse una issue, en los dos repos.
