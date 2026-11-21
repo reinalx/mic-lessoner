@@ -25,5 +25,6 @@ body:
   - type: markdown
     attributes:
       value: >
-        Enlaza la historia como sub-issue de su épica y crea sus subtareas `[Diseño]`, `[BE]` y `[FE]`
-        (las que apliquen). Marca con *blocked by* las historias de las que dependa.
+        Enlaza la historia como sub-issue de su épica y crea sus subtareas `[BE]` y `[FE]` (las que apliquen). Si
+        tiene pantallas, crea su `[Diseño]` con su plantilla, sin enlazarlo como sub-issue, y marca la historia y sus
+        subtareas como *blocked by* el diseño. Marca también con *blocked by* las historias de las que dependa.

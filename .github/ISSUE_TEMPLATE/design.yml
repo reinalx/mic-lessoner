@@ -1,0 +1,47 @@
+name: Diseño
+description: Pantallas de una historia en Claude Design. Bloquea la historia y sus subtareas; no es sub-issue de nada.
+title: "[Diseño] "
+labels: ["design", "area:design"]
+body:
+  - type: input
+    id: historia
+    attributes:
+      label: Historia
+      placeholder: reinalx/mic-lessoner#<nº>
+    validations:
+      required: true
+  - type: textarea
+    id: objetivo
+    attributes:
+      label: Objetivo
+      value: Diseñar en Claude Design la experiencia de la historia reinalx/mic-lessoner#<nº>.
+    validations:
+      required: true
+  - type: textarea
+    id: alcance
+    attributes:
+      label: Alcance
+      description: Pantallas y estados que hay que diseñar.
+      value: |
+        -
+    validations:
+      required: true
+  - type: textarea
+    id: hecho
+    attributes:
+      label: Definición de hecho
+      value: |
+        - [ ] Diseño mobile-first (390 px) con variante de escritorio (1280 px).
+        - [ ] Cubre los estados que apliquen: carga, vacío, error y éxito.
+        - [ ] Usa el sistema visual base del proyecto.
+        - [ ] Enlace al diseño de Claude Design añadido en esta issue y en la historia.
+  - type: textarea
+    id: diseno
+    attributes:
+      label: Diseño
+      value: _Enlace de Claude Design pendiente._
+  - type: markdown
+    attributes:
+      value: >
+        Marca la historia, su `[BE]` y su `[FE]` como *blocked by* este diseño. No lo enlaces como sub-issue: contaría
+        en el estado de la historia.
