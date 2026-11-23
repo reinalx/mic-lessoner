@@ -1,0 +1,18 @@
+get:
+  tags: [entries]
+  operationId: countPendingEntries
+  summary: Count the pending entries
+  description: >
+    Number of entries of the authenticated owner, from any class session or none, that lack their explanation or
+    their tags. The same entries that listEntries returns with pending=true.
+  responses:
+    '200':
+      description: The number of pending entries
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/entries/components.yml#/components/schemas/PendingEntryCount'
+    '401':
+      $ref: '../../components/errors/components.yml#/components/responses/Unauthorized'
+    '500':
+      $ref: '../../components/errors/components.yml#/components/responses/InternalServerError'
