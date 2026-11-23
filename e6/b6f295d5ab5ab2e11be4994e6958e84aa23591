@@ -1,0 +1,35 @@
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/countpendingentries/CountPendingEntriesHandler.kt
+  s_04ed55dd4aa831::t_5c8aa517c3a962 1-17
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/countpendingentries/CountPendingEntriesQuery.kt
+  s_04ed55dd4aa831::t_a203240da9e4f0 1-3
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/countpendingentries/CountPendingEntriesUseCase.kt
+  s_04ed55dd4aa831::t_75dce931dead57 1-5
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listentries/ListEntriesHandler.kt
+  s_04ed55dd4aa831::t_d405802f8395b9 20
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listentries/ListEntriesQuery.kt
+  s_04ed55dd4aa831::t_11db193d9fb5cb 3-5,7-10
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/output/entry/EntryFilters.kt
+  s_04ed55dd4aa831::t_180191cc73db56 1-5
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/output/entry/EntryRepository.kt
+  s_04ed55dd4aa831::t_472bae31e9e03b 35,40-44
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/countpendingentries/CountPendingEntriesHandlerTest.kt
+  s_04ed55dd4aa831::t_81222aa8504eb5 1-31
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listentries/ListEntriesHandlerTest.kt
+  s_04ed55dd4aa831::t_b3e120ad6a2984 3,49,53,69,72,79-92
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "e6b6f295d5ab5ab2e11be4994e6958e84aa23591",
+  "prompts": {},
+  "sessions": {
+    "s_04ed55dd4aa831": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5d5b6b2e-716c-4bb4-984a-bead20414915",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
