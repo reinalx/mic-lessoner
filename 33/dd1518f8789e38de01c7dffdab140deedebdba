@@ -1,0 +1,35 @@
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/deleteentry/DeleteEntryCommand.kt
+  s_04ed55dd4aa831::t_1ac0570acf9e4e 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/deleteentry/DeleteEntryHandler.kt
+  s_04ed55dd4aa831::t_ceee3b42d25300 1-30
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/deleteentry/DeleteEntryUseCase.kt
+  s_04ed55dd4aa831::t_297c03a3eeb98b 1-5
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/restoreentry/RestoreEntryCommand.kt
+  s_04ed55dd4aa831::t_10850e987bdc44 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/restoreentry/RestoreEntryHandler.kt
+  s_04ed55dd4aa831::t_445cb8b428ba54 1-30
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/restoreentry/RestoreEntryUseCase.kt
+  s_04ed55dd4aa831::t_554dd14bd99f0e 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/output/entry/EntryRepository.kt
+  s_04ed55dd4aa831::t_2048e97cb85a9d 9,39-54
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/deleteentry/DeleteEntryHandlerTest.kt
+  s_04ed55dd4aa831::t_5c7ad4f2a80b4b 1-77
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/restoreentry/RestoreEntryHandlerTest.kt
+  s_04ed55dd4aa831::t_714934c73f3acf 1-93
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "33dd1518f8789e38de01c7dffdab140deedebdba",
+  "prompts": {},
+  "sessions": {
+    "s_04ed55dd4aa831": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5d5b6b2e-716c-4bb4-984a-bead20414915",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
