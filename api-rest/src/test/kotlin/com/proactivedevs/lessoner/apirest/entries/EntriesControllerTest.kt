@@ -2,11 +2,15 @@ package com.proactivedevs.lessoner.apirest.entries
 
 import com.proactivedevs.lessoner.apirest.errors.GlobalExceptionHandler
 import com.proactivedevs.lessoner.apirest.tags.TagRestMapperImpl
+import com.proactivedevs.lessoner.application.ports.input.commands.deleteentry.DeleteEntryCommand
+import com.proactivedevs.lessoner.application.ports.input.commands.deleteentry.DeleteEntryUseCase
 import com.proactivedevs.lessoner.application.ports.input.commands.editentry.EditEntryCommand
 import com.proactivedevs.lessoner.application.ports.input.commands.editentry.EditEntryUseCase
 import com.proactivedevs.lessoner.application.ports.input.commands.registerentry.RegisterEntryCommand
 import com.proactivedevs.lessoner.application.ports.input.commands.registerentry.RegisterEntryUseCase
 import com.proactivedevs.lessoner.application.ports.input.commands.registerentry.RegisteredEntry
+import com.proactivedevs.lessoner.application.ports.input.commands.restoreentry.RestoreEntryCommand
+import com.proactivedevs.lessoner.application.ports.input.commands.restoreentry.RestoreEntryUseCase
 import com.proactivedevs.lessoner.application.readmodels.entry.TaggedEntry
 import com.proactivedevs.lessoner.domain.classsession.ClassSessionId
 import com.proactivedevs.lessoner.domain.entry.ClassSessionRequest
@@ -22,7 +26,9 @@ import com.proactivedevs.lessoner.domain.tag.TagColor
 import com.proactivedevs.lessoner.domain.tag.TagName
 import io.mockk.clearMocks
 import io.mockk.every
+import io.mockk.just
 import io.mockk.mockk
+import io.mockk.runs
 import io.mockk.verify
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
@@ -34,6 +40,7 @@ import org.springframework.context.annotation.Import
 import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.MockMvcResultMatchersDsl
+import org.springframework.test.web.servlet.delete
 import org.springframework.test.web.servlet.patch
 import org.springframework.test.web.servlet.post
 import java.time.Instant
@@ -51,11 +58,17 @@ class EntriesControllerTest {
     @Autowired
     private lateinit var editEntryUseCase: EditEntryUseCase
 
+    @Autowired
+    private lateinit var deleteEntryUseCase: DeleteEntryUseCase
+
+    @Autowired
+    private lateinit var restoreEntryUseCase: RestoreEntryUseCase
+
     private val key = UUID.randomUUID()
 
     @BeforeEach
     fun resetMocks() {
-        clearMocks(this.registerEntryUseCase, this.editEntryUseCase)
+        clearMocks(this.registerEntryUseCase, this.editEntryUseCase, this.deleteEntryUseCase, this.restoreEntryUseCase)
     }
 
     private val owner = OwnerId(UUID.randomUUID())
@@ -365,6 +378,77 @@ class EntriesControllerTest {
         verify(exactly = 0) { editEntryUseCase.execute(any()) }
     }
 
+    private fun delete(id: String = UUID.randomUUID().toString()) = this.mockMvc.delete("/api/entries/$id")
+
+    private fun restore(id: String = UUID.randomUUID().toString()) = this.mockMvc.post("/api/entries/$id/restore")
+
+    @Test
+    fun deleteEntry_withOwnEntry_respondsNoContentWithoutBody() {
+        // Given
+        val id = UUID.randomUUID()
+        every { deleteEntryUseCase.execute(DeleteEntryCommand(id)) } just runs
+
+        // When / Then
+        delete(id.toString()).andExpect {
+            status { isNoContent() }
+            content { string("") }
+        }
+        verify { deleteEntryUseCase.execute(DeleteEntryCommand(id)) }
+    }
+
+    @Test
+    fun deleteEntry_withMissingEntry_respondsNotFound() {
+        // Given
+        every { deleteEntryUseCase.execute(any()) } throws FunctionalException(ErrorCode.ENTRY_NOT_FOUND)
+
+        // When / Then
+        delete().andExpect {
+            status { isNotFound() }
+            jsonPath("$.code") { value("ENTRY_NOT_FOUND") }
+        }
+    }
+
+    @Test
+    fun deleteEntry_withIdThatIsNotAUuid_respondsBadRequestOnId() {
+        delete("abc").andExpect { validationError("id") }
+        verify(exactly = 0) { deleteEntryUseCase.execute(any()) }
+    }
+
+    @Test
+    fun restoreEntry_withDeletedEntry_respondsOkWithTheEntry() {
+        // Given
+        val entry = entry(Explanation.of("Age goes with to be"), grammar)
+        val id = entry.entry.id.value
+        every { restoreEntryUseCase.execute(RestoreEntryCommand(id)) } returns entry
+
+        // When / Then
+        restore(id.toString()).andExpect {
+            status { isOk() }
+            jsonPath("$.id") { value(id.toString()) }
+            jsonPath("$.explanation") { value("Age goes with to be") }
+            jsonPath("$.tags[0].name") { value("Gramática") }
+            jsonPath("$.pending") { value(false) }
+        }
+    }
+
+    @Test
+    fun restoreEntry_withMissingEntry_respondsNotFound() {
+        // Given
+        every { restoreEntryUseCase.execute(any()) } throws FunctionalException(ErrorCode.ENTRY_NOT_FOUND)
+
+        // When / Then
+        restore().andExpect {
+            status { isNotFound() }
+            jsonPath("$.code") { value("ENTRY_NOT_FOUND") }
+        }
+    }
+
+    @Test
+    fun restoreEntry_withIdThatIsNotAUuid_respondsBadRequestOnId() {
+        restore("abc").andExpect { validationError("id") }
+        verify(exactly = 0) { restoreEntryUseCase.execute(any()) }
+    }
+
     private val classSessionId = ClassSessionId.new()
 
     private val activeSessionDetails =
@@ -528,5 +612,11 @@ class EntriesControllerTest {
 
         @Bean
         fun editEntryUseCase(): EditEntryUseCase = mockk()
+
+        @Bean
+        fun deleteEntryUseCase(): DeleteEntryUseCase = mockk()
+
+        @Bean
+        fun restoreEntryUseCase(): RestoreEntryUseCase = mockk()
     }
 }
