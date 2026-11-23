@@ -747,4 +747,141 @@ class EntryRepositoryIT {
         assertThat(this.repository.findByClassSessions(this.ownerId, listOf(session.id))).containsExactly(kept)
         assertThat(findForUpdate(deleted)).isNull()
     }
+
+    @Test
+    fun givenEntriesWithTiedDates_whenFindPage_thenOrdersByOccurredAtAndThenIdDescending() {
+        // Given
+        val oldest = newEntry(occurredAt = "2026-10-03T09:00:00Z")
+        val tiedA = newEntry(occurredAt = "2026-10-14T10:00:00Z")
+        val tiedB = newEntry(occurredAt = "2026-10-14T10:00:00Z")
+        val latest = newEntry(occurredAt = "2026-10-15T10:00:00Z")
+        listOf(oldest, tiedA, tiedB, latest).forEach { insert(it, IdempotencyKey(UUID.randomUUID())) }
+
+        // When
+        val page = this.repository.findPage(this.ownerId, 0, 20)
+
+        // Then
+        val tied = listOf(tiedA, tiedB).sortedByDescending { it.id.value.toString() }
+        assertThat(page.items.map { it.id }).containsExactly(latest.id, tied[0].id, tied[1].id, oldest.id)
+        assertThat(page.totalElements).isEqualTo(4)
+        assertThat(page.totalPages).isEqualTo(1)
+    }
+
+    @Test
+    fun given45Entries_whenFindPageByPages_thenReturnsEachOnceInOrder() {
+        // Given
+        val base = Instant.parse("2026-10-01T00:00:00Z")
+        val entries =
+            (0 until 45).map {
+                newEntry(occurredAt = base.plusSeconds(it * 60L).toString())
+                    .also { entry -> insert(entry, IdempotencyKey(UUID.randomUUID())) }
+            }
+
+        // When
+        val pages = (0..3).map { this.repository.findPage(this.ownerId, it, 20) }
+
+        // Then
+        assertThat(pages.map { it.items.size }).containsExactly(20, 20, 5, 0)
+        assertThat(pages.flatMap { it.items }.map { it.id }).containsExactlyElementsOf(entries.reversed().map { it.id })
+        assertThat(pages.map { it.totalElements }.toSet()).containsExactly(45L)
+        assertThat(pages.map { it.totalPages }.toSet()).containsExactly(3)
+        assertThat(pages.map { it.page }).containsExactly(0, 1, 2, 3)
+    }
+
+    @Test
+    fun givenEntriesWithTags_whenFindPage_thenEachComesWithItsTags() {
+        // Given
+        val grammar = newTag("Grammar")
+        val verbs = newTag("Verbs")
+        val tagged =
+            newEntry(
+                explanation = Explanation.of("x"),
+                tags = setOf(grammar, verbs),
+                occurredAt = "2026-10-15T10:00:00Z",
+            )
+        val plain = newEntry(occurredAt = "2026-10-14T10:00:00Z")
+        insert(tagged, IdempotencyKey(UUID.randomUUID()))
+        insert(plain, IdempotencyKey(UUID.randomUUID()))
+
+        // When
+        val page = this.repository.findPage(this.ownerId, 0, 20)
+
+        // Then
+        assertThat(page.items.map { it.id }).containsExactly(tagged.id, plain.id)
+        assertThat(page.items[0].tagIds).containsExactlyInAnyOrder(grammar.id, verbs.id)
+        assertThat(page.items[1].tagIds).isEmpty()
+    }
+
+    @Test
+    fun givenEntriesOfAnotherOwner_whenFindPage_thenNeitherReturnsNorCountsThem() {
+        // Given
+        val mine = newEntry()
+        insert(mine, IdempotencyKey(UUID.randomUUID()))
+        insert(newEntry(owner = OwnerId(UUID.randomUUID())), IdempotencyKey(UUID.randomUUID()))
+
+        // When
+        val page = this.repository.findPage(this.ownerId, 0, 20)
+
+        // Then
+        assertThat(page.items.map { it.id }).containsExactly(mine.id)
+        assertThat(page.totalElements).isEqualTo(1)
+    }
+
+    @Test
+    fun givenEntriesInAndOutOfClasses_whenFindPage_thenListsBoth() {
+        // Given
+        val inClass = newEntry(classSession = newSession(), occurredAt = "2026-10-15T10:00:00Z")
+        val withoutClass = newEntry(occurredAt = "2026-10-14T10:00:00Z")
+        insert(inClass, IdempotencyKey(UUID.randomUUID()))
+        insert(withoutClass, IdempotencyKey(UUID.randomUUID()))
+
+        // When
+        val page = this.repository.findPage(this.ownerId, 0, 20)
+
+        // Then
+        assertThat(page.items.map { it.classSessionId }).containsExactly(inClass.classSessionId, null)
+    }
+
+    @Test
+    fun givenPageWithData_whenFindPage_thenRunsThreeStatementsAndTwoWhenEmpty() {
+        // Given
+        val tag = newTag("Grammar")
+        repeat(5) {
+            insert(newEntry(explanation = Explanation.of("x"), tags = setOf(tag)), IdempotencyKey(UUID.randomUUID()))
+        }
+        val statistics = this.entityManagerFactory.unwrap(SessionFactory::class.java).statistics
+        statistics.isStatisticsEnabled = true
+        statistics.clear()
+
+        // When
+        val full = this.repository.findPage(this.ownerId, 0, 20)
+        val withData = statistics.prepareStatementCount
+        statistics.clear()
+        val empty = this.repository.findPage(this.ownerId, 5, 20)
+        val withoutData = statistics.prepareStatementCount
+        statistics.isStatisticsEnabled = false
+
+        // Then
+        assertThat(full.items).hasSize(5)
+        assertThat(empty.items).isEmpty()
+        assertThat(withData).isEqualTo(3)
+        assertThat(withoutData).isEqualTo(2)
+    }
+
+    @Test
+    fun givenDeletedEntry_whenFindPage_thenNeitherReturnsNorCountsIt() {
+        // Given
+        val kept = newEntry()
+        val deleted = newEntry()
+        insert(kept, IdempotencyKey(UUID.randomUUID()))
+        insert(deleted, IdempotencyKey(UUID.randomUUID()))
+        markDeleted(deleted)
+
+        // When
+        val page = this.repository.findPage(this.ownerId, 0, 20)
+
+        // Then
+        assertThat(page.items.map { it.id }).containsExactly(kept.id)
+        assertThat(page.totalElements).isEqualTo(1)
+    }
 }
