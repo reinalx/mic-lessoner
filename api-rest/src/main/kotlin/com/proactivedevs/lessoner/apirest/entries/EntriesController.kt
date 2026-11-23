@@ -4,6 +4,8 @@ import com.proactivedevs.lessoner.apigenerator.openapi.api.EntriesApi
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EditEntryRequestDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryDetailDTO
+
+import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryPageDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.RegisterEntryRequestDTO
 import com.proactivedevs.lessoner.application.ports.input.commands.deleteentry.DeleteEntryCommand
 import com.proactivedevs.lessoner.application.ports.input.commands.deleteentry.DeleteEntryUseCase
@@ -13,6 +15,9 @@ import com.proactivedevs.lessoner.application.ports.input.commands.restoreentry.
 import com.proactivedevs.lessoner.application.ports.input.commands.restoreentry.RestoreEntryUseCase
 import com.proactivedevs.lessoner.application.ports.input.queries.getentry.GetEntryQuery
 import com.proactivedevs.lessoner.application.ports.input.queries.getentry.GetEntryUseCase
+
+import com.proactivedevs.lessoner.application.ports.input.queries.listentries.ListEntriesQuery
+import com.proactivedevs.lessoner.application.ports.input.queries.listentries.ListEntriesUseCase
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.RestController
@@ -25,6 +30,8 @@ class EntriesController(
     private val deleteEntryUseCase: DeleteEntryUseCase,
     private val restoreEntryUseCase: RestoreEntryUseCase,
     private val getEntryUseCase: GetEntryUseCase,
+
+    private val listEntriesUseCase: ListEntriesUseCase,
     private val mapper: EntryRestMapper,
 ) : EntriesApi {
     override fun registerEntry(
@@ -38,6 +45,12 @@ class EntriesController(
         val status = if (registered.replayed) HttpStatus.OK else HttpStatus.CREATED
         return ResponseEntity.status(status).body(this.mapper.toDto(registered.entry))
     }
+
+    override fun listEntries(
+        page: Int,
+        size: Int,
+    ): ResponseEntity<EntryPageDTO> =
+        ResponseEntity.ok(this.mapper.toPageDto(this.listEntriesUseCase.execute(ListEntriesQuery(page, size))))
 
     override fun editEntry(
         id: UUID,
