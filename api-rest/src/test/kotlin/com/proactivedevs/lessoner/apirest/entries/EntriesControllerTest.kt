@@ -12,6 +12,7 @@ import com.proactivedevs.lessoner.domain.classsession.ClassSessionId
 import com.proactivedevs.lessoner.domain.entry.ClassSessionRequest
 import com.proactivedevs.lessoner.domain.entry.Entry
 import com.proactivedevs.lessoner.domain.entry.EntryText
+import com.proactivedevs.lessoner.domain.entry.EntryType
 import com.proactivedevs.lessoner.domain.entry.Explanation
 import com.proactivedevs.lessoner.domain.exceptions.ErrorCode
 import com.proactivedevs.lessoner.domain.exceptions.FunctionalException
@@ -65,6 +66,7 @@ class EntriesControllerTest {
     private fun entry(
         explanation: Explanation? = null,
         vararg tags: Tag,
+        type: EntryType = EntryType.ERROR,
     ) = TaggedEntry(
         Entry.register(
             owner,
@@ -74,6 +76,7 @@ class EntriesControllerTest {
             tags.map { it.id }.toSet(),
             null,
             now,
+            type = type,
         ),
         tags.toList(),
     )
@@ -113,6 +116,7 @@ class EntriesControllerTest {
             }
             jsonPath("$.originalText") { value("I have 30 years") }
             jsonPath("$.explanation") { value(null) }
+            jsonPath("$.type") { value("ERROR") }
             jsonPath("$.pending") { value(true) }
             jsonPath("$.tags") { isEmpty() }
             jsonPath("$.classSessionId") { value(null) }
@@ -519,6 +523,80 @@ class EntriesControllerTest {
             status { isNotFound() }
             jsonPath("$.code") { value("CLASS_SESSION_NOT_FOUND") }
         }
+    }
+
+    @Test
+    fun registerEntry_withImprovementType_passesItToTheCommandAndRespondsWithIt() {
+        // Given
+        every { registerEntryUseCase.execute(any()) } returns
+            RegisteredEntry(entry(type = EntryType.IMPROVEMENT), replayed = false)
+
+        // When / Then
+        register(validBody(""","type": "IMPROVEMENT"""")).andExpect {
+            status { isCreated() }
+            jsonPath("$.type") { value("IMPROVEMENT") }
+        }
+        verify { registerEntryUseCase.execute(match { it.type == EntryType.IMPROVEMENT }) }
+    }
+
+    @Test
+    fun registerEntry_withoutOrWithNullType_reachesTheUseCaseAsError() {
+        // Given
+        every { registerEntryUseCase.execute(any()) } returns RegisteredEntry(entry(), replayed = false)
+
+        // When
+        register(validBody()).andExpect { status { isCreated() } }
+        register(validBody(""","type": null""")).andExpect { status { isCreated() } }
+
+        // Then
+        verify(exactly = 2) { registerEntryUseCase.execute(match { it.type == EntryType.ERROR }) }
+    }
+
+    @Test
+    fun registerEntry_withUnknownType_respondsBadRequestOnType() {
+        register(validBody(""","type": "TYPO"""")).andExpect { validationError("type") }
+        verify(exactly = 0) { registerEntryUseCase.execute(any()) }
+    }
+
+    @Test
+    fun editEntry_withType_passesItToTheCommandAndRespondsWithIt() {
+        // Given
+        val entry = entry(type = EntryType.IMPROVEMENT)
+        every { editEntryUseCase.execute(any()) } returns entry
+
+        // When / Then
+        edit(
+            """{"type": "IMPROVEMENT"}""",
+            entry.entry.id.value
+                .toString(),
+        ).andExpect {
+            status { isOk() }
+            jsonPath("$.type") { value("IMPROVEMENT") }
+        }
+        verify { editEntryUseCase.execute(match { it.type == EntryType.IMPROVEMENT }) }
+    }
+
+    @Test
+    fun editEntry_withoutOrWithNullType_keepsTheType() {
+        // Given
+        val entry = entry()
+        every { editEntryUseCase.execute(any()) } returns entry
+        val id =
+            entry.entry.id.value
+                .toString()
+
+        // When
+        edit("{}", id).andExpect { status { isOk() } }
+        edit("""{"type": null}""", id).andExpect { status { isOk() } }
+
+        // Then
+        verify(exactly = 2) { editEntryUseCase.execute(match { it.type == null }) }
+    }
+
+    @Test
+    fun editEntry_withUnknownType_respondsBadRequestOnType() {
+        edit("""{"type": "TYPO"}""").andExpect { validationError("type") }
+        verify(exactly = 0) { editEntryUseCase.execute(any()) }
     }
 
     @TestConfiguration

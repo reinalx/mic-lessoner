@@ -21,22 +21,22 @@
 
 ## 3. Casos de uso (`application`)
 
-- [ ] 3.1 `RegisterEntryCommand.type` y `RegisterEntryHandler` (huella y alta con el tipo). Verificar con tests MockK +
+- [x] 3.1 `RegisterEntryCommand.type` y `RegisterEntryHandler` (huella y alta con el tipo). Verificar con tests MockK +
   Instancio: registra el tipo pedido; sin tipo, `ERROR`; replay con mismo tipo → misma entrada; con otro tipo →
   `IDEMPOTENCY_KEY_REUSED` sin insertar.
-- [ ] 3.2 `EditEntryCommand.type` y `EditEntryHandler.toEdit`. Verificar con tests: `type` llega a `EntryEdit`; un
+- [x] 3.2 `EditEntryCommand.type` y `EditEntryHandler.toEdit`. Verificar con tests: `type` llega a `EntryEdit`; un
   cambio solo de tipo hace `update` sin `lockOwner` ni consultar la clase en curso; `null` no cambia nada.
 
 ## 4. Persistencia (`infrastructure/lessoner-postgresql`)
 
-- [ ] 4.1 Migración `V<AAAAMMDDHHmm>__add_type_to_entry.sql` (columna, `DEFAULT 'ERROR'` y `CHECK`, design.md §5),
+- [x] 4.1 Migración `V<AAAAMMDDHHmm>__add_type_to_entry.sql` (columna, `DEFAULT 'ERROR'` y `CHECK`, design.md §5),
   `EntryDb.type` y `EntryMapper` en los dos sentidos. Verificar con `DatabaseMigrationIT` y `EntryRepositoryIT`:
   una fila insertada sin `type` por SQL se lee como `ERROR`; `insertIfAbsent` y `update` guardan y leen
   `IMPROVEMENT`.
 
 ## 5. API REST (`api-rest`)
 
-- [ ] 5.1 `EntryRestMapper`: `type` del alta (`null` → `ERROR`) y de la edición (`null` → conservar) y `Entry.type` en
+- [x] 5.1 `EntryRestMapper`: `type` del alta (`null` → `ERROR`) y de la edición (`null` → conservar) y `Entry.type` en
   `EntryDTO`. Verificar con `EntriesControllerTest` (`@WebMvcTest`): el comando lleva el tipo; la respuesta trae
   `type`; `type` `TYPO` → `400 VALIDATION_ERROR` con `field` `type` en `POST` y en `PATCH`.
 

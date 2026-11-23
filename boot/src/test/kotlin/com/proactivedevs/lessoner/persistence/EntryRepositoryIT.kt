@@ -11,6 +11,7 @@ import com.proactivedevs.lessoner.domain.entry.ClassSessionRequest
 import com.proactivedevs.lessoner.domain.entry.Entry
 import com.proactivedevs.lessoner.domain.entry.EntryEdit
 import com.proactivedevs.lessoner.domain.entry.EntryText
+import com.proactivedevs.lessoner.domain.entry.EntryType
 import com.proactivedevs.lessoner.domain.entry.Explanation
 import com.proactivedevs.lessoner.domain.entry.ExplanationEdit
 import com.proactivedevs.lessoner.domain.idempotency.IdempotencyKey
@@ -60,6 +61,7 @@ class EntryRepositoryIT {
         tags: Set<Tag> = emptySet(),
         classSession: ClassSession? = null,
         occurredAt: String = "2026-10-14T10:15:30.123456Z",
+        type: EntryType = EntryType.ERROR,
     ) = Entry.register(
         owner,
         EntryText.of("I have 30 years"),
@@ -68,6 +70,7 @@ class EntryRepositoryIT {
         tags.map { it.id }.toSet(),
         classSession,
         Instant.parse(occurredAt),
+        type = type,
     )
 
     private fun newSession(
@@ -90,6 +93,7 @@ class EntryRepositoryIT {
             entry.explanation,
             entry.tagIds,
             ClassSessionRequest.Unspecified,
+            entry.type,
         )
 
     private fun insert(
@@ -118,6 +122,39 @@ class EntryRepositoryIT {
         val found = this.repository.findByIdempotencyKey(this.ownerId, this.key)
         assertThat(found?.entry).isEqualTo(entry)
         assertThat(found?.fingerprint).isEqualTo(fingerprintOf(entry))
+    }
+
+    @Test
+    fun givenImprovement_whenInsertIfAbsent_thenItIsStoredAndReadAsImprovement() {
+        // Given
+        val entry = newEntry(type = EntryType.IMPROVEMENT)
+
+        // When
+        insert(entry)
+
+        // Then
+        assertThat(
+            this.repository
+                .findByIdempotencyKey(this.ownerId, this.key)
+                ?.entry
+                ?.type,
+        ).isEqualTo(EntryType.IMPROVEMENT)
+    }
+
+    @Test
+    fun givenTypeEdit_whenUpdate_thenTheNewTypeIsStored() {
+        // Given
+        val entry = newEntry()
+        insert(entry)
+        val edited = entry.edit(EntryEdit(type = EntryType.IMPROVEMENT), Instant.parse("2026-10-15T08:00:00Z"))
+
+        // When
+        this.transactionTemplate.executeWithoutResult { _ -> this.repository.update(edited) }
+
+        // Then
+        val found = this.transactionTemplate.execute { this.repository.findForUpdate(this.ownerId, entry.id) }
+        assertThat(found).isEqualTo(edited)
+        assertThat(found?.type).isEqualTo(EntryType.IMPROVEMENT)
     }
 
     @Test

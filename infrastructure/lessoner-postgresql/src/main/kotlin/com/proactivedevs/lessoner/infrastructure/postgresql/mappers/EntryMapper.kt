@@ -15,6 +15,7 @@ abstract class EntryMapper {
 
     @Mapping(source = "entry.id", target = "id")
     @Mapping(source = "entry.ownerId", target = "ownerId")
+    @Mapping(source = "entry.type", target = "type")
     @Mapping(source = "entry.originalText", target = "originalText")
     @Mapping(source = "entry.correctedText", target = "correctedText")
     @Mapping(source = "entry.explanation", target = "explanation")
@@ -47,6 +48,7 @@ abstract class EntryMapper {
         Entry.restore(
             id = this.valueObjectMapper.toEntryId(db.id),
             ownerId = this.valueObjectMapper.toOwnerId(db.ownerId),
+            type = db.type,
             originalText = this.valueObjectMapper.toEntryText(db.originalText),
             correctedText = this.valueObjectMapper.toEntryText(db.correctedText),
             explanation = this.valueObjectMapper.toExplanation(db.explanation),

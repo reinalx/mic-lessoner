@@ -68,6 +68,7 @@ class ClassSessionSummaryIT {
         original: String,
         explanation: String?,
         vararg tags: String,
+        type: String = "ERROR",
     ): String {
         val explanationPart = explanation?.let { ",\"explanation\": \"$it\"" } ?: ""
         val tagsPart = tags.joinToString(",") { "\"${tagId(it)}\"" }
@@ -75,7 +76,7 @@ class ClassSessionSummaryIT {
             this.client.post(
                 "/api/entries",
                 this.session,
-                """{"originalText": "$original", "correctedText": "corrected"$explanationPart, "tagIds": [$tagsPart]}""",
+                """{"originalText": "$original", "correctedText": "corrected", "type": "$type"$explanationPart, "tagIds": [$tagsPart]}""",
                 headers = mapOf("Idempotency-Key" to UUID.randomUUID().toString()),
             )
         assertThat(result.response.status).isEqualTo(201)
@@ -296,5 +297,24 @@ class ClassSessionSummaryIT {
         // Then
         assertThat(result.response.status).isEqualTo(401)
         assertThat(json(result)["code"].asText()).isEqualTo("UNAUTHENTICATED")
+    }
+
+    @Test
+    fun summary_ofAClassWithErrorsAndImprovements_countsByTypeAndKeepsPendingOfBoth() {
+        // Given
+        val id = startClass()
+        repeat(5) { registerEntry("error $it", "Because", "Gramática") }
+        registerEntry("improvement", "Because", "Gramática", type = "IMPROVEMENT")
+        registerEntry("pending improvement", null, type = "IMPROVEMENT")
+        finish(id)
+
+        // When
+        val body = json(summaryOf(id))
+
+        // Then
+        assertThat(body["entryCount"].asInt()).isEqualTo(7)
+        assertThat(body["errorCount"].asInt()).isEqualTo(5)
+        assertThat(body["improvementCount"].asInt()).isEqualTo(2)
+        assertThat(body["pendingCount"].asInt()).isEqualTo(1)
     }
 }

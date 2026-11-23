@@ -1,9 +1,12 @@
 package com.proactivedevs.lessoner.infrastructure.postgresql.entities
 
+import com.proactivedevs.lessoner.domain.entry.EntryType
 import jakarta.persistence.CollectionTable
 import jakarta.persistence.Column
 import jakarta.persistence.ElementCollection
 import jakarta.persistence.Entity
+import jakarta.persistence.EnumType
+import jakarta.persistence.Enumerated
 import jakarta.persistence.FetchType
 import jakarta.persistence.Id
 import jakarta.persistence.JoinColumn
@@ -19,6 +22,9 @@ class EntryDb(
     @Id
     var id: UUID = UUID(0, 0),
     var ownerId: UUID = UUID(0, 0),
+    @Enumerated(EnumType.STRING)
+    @Column(length = 20)
+    var type: EntryType = EntryType.ERROR,
     @Column(length = 500)
     var originalText: String = "",
     @Column(length = 500)

@@ -30,6 +30,7 @@ class EntryPostgresqlAdapter(
             this.jpaRepository.insertIfAbsent(
                 db.id,
                 db.ownerId,
+                db.type.name,
                 db.originalText,
                 db.correctedText,
                 db.explanation,

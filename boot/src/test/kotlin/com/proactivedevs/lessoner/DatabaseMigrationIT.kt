@@ -37,4 +37,31 @@ class DatabaseMigrationIT {
         // Then
         assertThat(pending).isEmpty()
     }
+
+    @Test
+    fun startup_addsTheEntryTypeColumnDefaultingToError() {
+        // When
+        val column =
+            this.jdbcTemplate.queryForMap(
+                "select column_default, is_nullable from information_schema.columns " +
+                    "where table_schema = 'lessoner' and table_name = 'entry' and column_name = 'type'",
+            )
+
+        // Then
+        assertThat(column["column_default"].toString()).startsWith("'ERROR'")
+        assertThat(column["is_nullable"]).isEqualTo("NO")
+    }
+
+    @Test
+    fun startup_rejectsAnUnknownEntryType() {
+        // When
+        val constraint =
+            this.jdbcTemplate.queryForObject(
+                "select pg_get_constraintdef(oid) from pg_constraint where conname = 'ck_entry_type'",
+                String::class.java,
+            )
+
+        // Then
+        assertThat(constraint).contains("ERROR").contains("IMPROVEMENT")
+    }
 }

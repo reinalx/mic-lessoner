@@ -100,6 +100,7 @@ class ClassSessionListIT {
         original: String,
         explanation: String?,
         vararg tags: String,
+        type: String = "ERROR",
     ) {
         val explanationPart = explanation?.let { ",\"explanation\": \"$it\"" } ?: ""
         val tagsPart = tags.joinToString(",") { "\"${tagId(it)}\"" }
@@ -107,7 +108,7 @@ class ClassSessionListIT {
             this.client.post(
                 "/api/entries",
                 this.session,
-                """{"originalText": "$original", "correctedText": "corrected"$explanationPart, "tagIds": [$tagsPart]}""",
+                """{"originalText": "$original", "correctedText": "corrected", "type": "$type"$explanationPart, "tagIds": [$tagsPart]}""",
                 headers = mapOf("Idempotency-Key" to UUID.randomUUID().toString()),
             )
         assertThat(result.response.status).isEqualTo(201)
@@ -357,5 +358,22 @@ class ClassSessionListIT {
         // Then
         assertThat(result.response.status).isEqualTo(401)
         assertThat(json(result)["code"].asText()).isEqualTo("UNAUTHENTICATED")
+    }
+
+    @Test
+    fun list_ofAClassWithAnImprovement_countsItAsImprovementAndMatchesItsSummary() {
+        // Given
+        val id = startClass()
+        registerEntry("one", "Because", "Gramática")
+        registerEntry("two", "Because", "Gramática", type = "IMPROVEMENT")
+        finish(id)
+
+        // When
+        val item = listBody()["items"][0]
+
+        // Then
+        assertThat(item["errorCount"].asInt()).isEqualTo(1)
+        assertThat(item["improvementCount"].asInt()).isEqualTo(1)
+        assertThat(item).isEqualTo(overviewOf(json(this.client.get("/api/class-sessions/$id/summary", this.session))))
     }
 }
