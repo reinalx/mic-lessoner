@@ -13,6 +13,7 @@ import com.proactivedevs.lessoner.infrastructure.postgresql.mappers.EntryMapper
 import com.proactivedevs.lessoner.infrastructure.postgresql.repositories.EntryJpaRepository
 import com.querydsl.jpa.impl.JPAQueryFactory
 import org.springframework.stereotype.Repository
+import java.time.Instant
 
 @Repository
 class EntryPostgresqlAdapter(
@@ -83,6 +84,24 @@ class EntryPostgresqlAdapter(
         val db = this.jpaRepository.getReferenceById(entry.id.value)
         this.mapper.updateDb(entry, db)
     }
+
+    override fun markDeleted(
+        ownerId: OwnerId,
+        id: EntryId,
+        now: Instant,
+    ): Boolean = this.jpaRepository.markDeleted(id.value, ownerId.value, now) == 1
+
+    override fun purgeDeletedExcept(
+        ownerId: OwnerId,
+        id: EntryId,
+    ) {
+        this.jpaRepository.purgeDeletedExcept(ownerId.value, id.value)
+    }
+
+    override fun restore(
+        ownerId: OwnerId,
+        id: EntryId,
+    ): Boolean = this.jpaRepository.restore(id.value, ownerId.value) == 1
 
     private companion object {
         val ENTRY: QEntryDb = QEntryDb.entryDb

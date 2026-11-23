@@ -25,6 +25,7 @@ abstract class EntryMapper {
     @Mapping(source = "entry.updatedAt", target = "updatedAt")
     @Mapping(source = "key", target = "idempotencyKey")
     @Mapping(source = "fingerprint", target = "requestFingerprint")
+    @Mapping(target = "deletedAt", ignore = true)
     abstract fun toDb(
         entry: Entry,
         key: IdempotencyKey,
@@ -38,6 +39,7 @@ abstract class EntryMapper {
     @Mapping(target = "createdAt", ignore = true)
     @Mapping(target = "idempotencyKey", ignore = true)
     @Mapping(target = "requestFingerprint", ignore = true)
+    @Mapping(target = "deletedAt", ignore = true)
     abstract fun updateDb(
         entry: Entry,
         @MappingTarget db: EntryDb,
