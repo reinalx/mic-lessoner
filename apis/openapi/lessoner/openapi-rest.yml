@@ -35,6 +35,8 @@ paths:
     $ref: 'v1/services/entries/entries.yml'
   /entries/{id}:
     $ref: 'v1/services/entries/entries-detail.yml'
+  /entries/{id}/restore:
+    $ref: 'v1/services/entries/entries-restore.yml'
   /tags:
     $ref: 'v1/services/tags/tags.yml'
   /class-sessions:
