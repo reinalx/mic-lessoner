@@ -19,6 +19,12 @@ components:
         type: string
         format: uuid
   schemas:
+    EntryType:
+      type: string
+      description: >
+        ERROR when what was said was wrong; IMPROVEMENT when it was correct but could sound more natural. Both have the
+        same fields and rules.
+      enum: [ERROR, IMPROVEMENT]
     ClassSessionAssignment:
       type: object
       description: >
@@ -34,7 +40,9 @@ components:
         - id
     RegisterEntryRequest:
       type: object
-      description: What the owner said wrong, how it is said right and, optionally, why
+      description: >
+        What the owner said wrong (or could say better), how it is said right and, optionally, why. An absent or null
+        type registers an ERROR.
       properties:
         originalText:
           type: string
@@ -61,12 +69,15 @@ components:
           description: Tags of the entry. Absent, null or empty, the entry has no tags. Repeated ids count once.
         classSession:
           $ref: '#/components/schemas/ClassSessionAssignment'
+        type:
+          $ref: '#/components/schemas/EntryType'
       required:
         - originalText
         - correctedText
     EditEntryRequest:
       type: object
-      description: Changes to apply to the entry. A property that is absent or null keeps its current value.
+      description: >
+        Changes to apply to the entry. A property that is absent or null keeps its current value, the type included.
       properties:
         originalText:
           type: string
@@ -95,6 +106,8 @@ components:
           description: Absent or null keeps the tags, an empty list removes them all and a list replaces them.
         classSession:
           $ref: '#/components/schemas/ClassSessionAssignment'
+        type:
+          $ref: '#/components/schemas/EntryType'
     Entry:
       type: object
       description: A registered entry
@@ -109,6 +122,8 @@ components:
         explanation:
           type: string
           nullable: true
+        type:
+          $ref: '#/components/schemas/EntryType'
         pending:
           type: boolean
           description: True while the entry lacks its explanation or its tags
@@ -138,6 +153,7 @@ components:
         - id
         - originalText
         - correctedText
+        - type
         - explanation
         - pending
         - tags

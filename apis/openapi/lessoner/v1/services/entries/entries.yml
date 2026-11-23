@@ -6,7 +6,8 @@ post:
     Registers what the owner said wrong and how it is said right. The date is the moment of the registration.
     Repeating the same Idempotency-Key with the same content returns the entry already registered (200) instead of
     creating another one; with other content (class session included) it fails with IDEMPOTENCY_KEY_REUSED. The entry
-    goes to the class in progress or, without one, to the class session chosen in the request, if any.
+    goes to the class in progress or, without one, to the class session chosen in the request, if any. The type (ERROR by default, or IMPROVEMENT) is part of the
+    content.
   security:
     - sessionCookie: []
       csrfHeader: []

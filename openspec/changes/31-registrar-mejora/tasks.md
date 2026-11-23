@@ -1,6 +1,6 @@
 ## 1. Contrato de API (primer commit tras el change; desbloquea reinalx/spa-lessoner#10)
 
-- [ ] 1.1 Añadir `EntryType` a `v1/components/entries/components.yml`, `type` obligatorio en `Entry` y opcional y
+- [x] 1.1 Añadir `EntryType` a `v1/components/entries/components.yml`, `type` obligatorio en `Entry` y opcional y
   nullable en `RegisterEntryRequest` y `EditEntryRequest` (design.md §1); actualizar las descripciones de
   `registerEntry`, `editEntry`, `errorCount` e `improvementCount` (sin «until entries have a type»). Verificar que
   `./mvnw -pl api-rest -am generate-sources` genera `EntryTypeDTO` y los campos `type`, y que

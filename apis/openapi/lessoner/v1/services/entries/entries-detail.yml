@@ -4,7 +4,7 @@ patch:
   summary: Edit an entry
   description: >
     Changes the sent fields of an entry of the authenticated owner; the rest keep their value. A blank explanation
-    removes it, and classSession moves the entry to a class session or out of any. While a class session is in
+    removes it, type switches between ERROR and IMPROVEMENT, and classSession moves the entry to a class session or out of any. While a class session is in
     progress the class session of an entry cannot change. The date of the entry is never changed.
   security:
     - sessionCookie: []
