@@ -174,3 +174,30 @@ components:
           nullable: true
           allOf:
             - $ref: '../class-sessions/components.yml#/components/schemas/ClassSession'
+    EntryPage:
+      type: object
+      required: [items, page, size, totalElements, totalPages]
+      properties:
+        items:
+          type: array
+          description: Entries of the page, most recent first (occurredAt, then createdAt, then id, all descending)
+          items:
+            $ref: '#/components/schemas/Entry'
+        page:
+          type: integer
+          format: int32
+          minimum: 0
+        size:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 50
+        totalElements:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Entries of the owner that match the request
+        totalPages:
+          type: integer
+          format: int32
+          minimum: 0

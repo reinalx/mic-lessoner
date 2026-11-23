@@ -56,3 +56,41 @@ post:
             $ref: '../../components/errors/components.yml#/components/schemas/Problem'
     '500':
       $ref: '../../components/errors/components.yml#/components/responses/InternalServerError'
+get:
+  tags: [entries]
+  operationId: listEntries
+  summary: List the entries
+  description: >
+    Every entry of the authenticated owner, from any class session or none, most recent first (occurredAt, then
+    createdAt, then id, all descending). The order is fixed.
+  parameters:
+    - name: page
+      in: query
+      description: Page number, starting at 0
+      schema:
+        type: integer
+        format: int32
+        minimum: 0
+        default: 0
+    - name: size
+      in: query
+      description: Entries per page
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+        maximum: 50
+        default: 20
+  responses:
+    '200':
+      description: A page of entries
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/entries/components.yml#/components/schemas/EntryPage'
+    '400':
+      $ref: '../../components/errors/components.yml#/components/responses/BadRequest'
+    '401':
+      $ref: '../../components/errors/components.yml#/components/responses/Unauthorized'
+    '500':
+      $ref: '../../components/errors/components.yml#/components/responses/InternalServerError'
