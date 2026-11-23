@@ -16,8 +16,8 @@ interface EntryJpaRepository : JpaRepository<EntryDb, UUID> {
         value =
             "INSERT INTO lessoner.entry (id, owner_id, type, original_text, corrected_text, explanation, " +
                 "class_session_id, occurred_at, created_at, updated_at, idempotency_key, request_fingerprint) " +
-                "VALUES (:id, :ownerId, :type, :originalText, :correctedText, :explanation, :classSessionId, :occurredAt, " +
-                ":createdAt, :updatedAt, :idempotencyKey, :requestFingerprint) " +
+                "VALUES (:id, :ownerId, :type, :originalText, :correctedText, :explanation, :classSessionId, " +
+                ":occurredAt, :createdAt, :updatedAt, :idempotencyKey, :requestFingerprint) " +
                 "ON CONFLICT (owner_id, idempotency_key) DO NOTHING",
         nativeQuery = true,
     )

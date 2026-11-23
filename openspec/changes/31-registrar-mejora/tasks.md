@@ -42,15 +42,15 @@
 
 ## 6. Tests de integración (`boot`)
 
-- [ ] 6.1 Casos en `EntriesIT`, uno por escenario de `specs/entries/spec.md`: registrar una mejora (ejemplo de la
+- [x] 6.1 Casos en `EntriesIT`, uno por escenario de `specs/entries/spec.md`: registrar una mejora (ejemplo de la
   historia), sin tipo es error, tipo desconocido, mejora sin forma mejorada, mejora pendiente, reintento con el mismo
   tipo, misma clave con otro tipo (`409`), error explícito o implícito, de error a mejora, mismo tipo sin `updatedAt`
   nuevo, editar otro campo conserva el tipo, cambiar el tipo con una clase en curso y la entrada sigue en ella.
-- [ ] 6.2 Casos en `ClassSessionEntriesIT`, `ClassSessionSummaryIT` y `ClassSessionListIT` para los escenarios de
+- [x] 6.2 Casos en `ClassSessionEntriesIT`, `ClassSessionSummaryIT` y `ClassSessionListIT` para los escenarios de
   `specs/class-sessions/spec.md`: errores y mejoras, cambio de tipo que mueve los contadores, resumen con una mejora
   pendiente y listado con una mejora.
 
 ## 7. Cierre
 
-- [ ] 7.1 `./mvnw verify` en verde (Spotless, ktlint y JaCoCo incluidos), datos siempre filtrados por el propietario
+- [x] 7.1 `./mvnw verify` en verde (Spotless, ktlint y JaCoCo incluidos), datos siempre filtrados por el propietario
   autenticado (sin consultas nuevas) y checklist de la definición de hecho de reinalx/mic-lessoner#31 marcado.
