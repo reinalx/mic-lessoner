@@ -17,7 +17,7 @@ class ListEntriesHandler(
     @Transactional(readOnly = true)
     override fun execute(query: ListEntriesQuery): SearchResult<TaggedEntry> {
         val ownerId = this.currentOwner.get()
-        val found = this.entryRepository.findPage(ownerId, query.page, query.size)
+        val found = this.entryRepository.findPage(ownerId, query.filters, query.page, query.size)
         return SearchResult(
             items = this.taggedEntries.of(ownerId, found.items),
             totalElements = found.totalElements,

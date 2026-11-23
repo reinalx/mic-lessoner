@@ -1,5 +1,6 @@
 package com.proactivedevs.lessoner.application.ports.input.queries.listentries
 
+import com.proactivedevs.lessoner.application.ports.output.entry.EntryFilters
 import com.proactivedevs.lessoner.application.ports.output.entry.EntryRepository
 import com.proactivedevs.lessoner.application.ports.output.owner.CurrentOwner
 import com.proactivedevs.lessoner.application.ports.output.tag.TagRepository
@@ -45,11 +46,11 @@ class ListEntriesHandlerTest {
         // Given
         every { currentOwner.get() } returns owner
         val entries = listOf(entry(), entry(), entry())
-        every { entryRepository.findPage(owner, 1, 3) } returns SearchResult(entries, 10, 4, 1, 3)
+        every { entryRepository.findPage(owner, EntryFilters(), 1, 3) } returns SearchResult(entries, 10, 4, 1, 3)
         every { tagRepository.findAllByIds(owner, setOf(grammar.id)) } returns listOf(grammar)
 
         // When
-        val result = this.handler.execute(ListEntriesQuery(page = 1, size = 3))
+        val result = this.handler.execute(ListEntriesQuery(EntryFilters(), page = 1, size = 3))
 
         // Then
         assertThat(result.items.map { it.entry }).isEqualTo(entries)
@@ -65,14 +66,28 @@ class ListEntriesHandlerTest {
     fun givenEmptyPage_whenExecute_thenReturnsNoItemsWithoutReadingTags() {
         // Given
         every { currentOwner.get() } returns owner
-        every { entryRepository.findPage(owner, 0, 20) } returns SearchResult(emptyList(), 0, 0, 0, 20)
+        every { entryRepository.findPage(owner, EntryFilters(), 0, 20) } returns SearchResult(emptyList(), 0, 0, 0, 20)
 
         // When
-        val result = this.handler.execute(ListEntriesQuery(page = 0, size = 20))
+        val result = this.handler.execute(ListEntriesQuery(EntryFilters(), page = 0, size = 20))
 
         // Then
         assertThat(result.items).isEmpty()
         assertThat(result.totalElements).isZero()
         verify(exactly = 0) { tagRepository.findAllByIds(any(), any()) }
+    }
+
+    @Test
+    fun givenPendingFilter_whenExecute_thenPassesItToTheRepository() {
+        // Given
+        every { currentOwner.get() } returns owner
+        val filters = EntryFilters(pending = true)
+        every { entryRepository.findPage(owner, filters, 2, 5) } returns SearchResult(emptyList(), 0, 0, 2, 5)
+
+        // When
+        this.handler.execute(ListEntriesQuery(filters, page = 2, size = 5))
+
+        // Then
+        verify(exactly = 1) { entryRepository.findPage(owner, filters, 2, 5) }
     }
 }
