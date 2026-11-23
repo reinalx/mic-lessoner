@@ -1,5 +1,6 @@
 package com.proactivedevs.lessoner.application.ports.output.entry
 
+import com.proactivedevs.lessoner.application.utils.searchs.SearchResult
 import com.proactivedevs.lessoner.domain.classsession.ClassSessionId
 import com.proactivedevs.lessoner.domain.entry.Entry
 import com.proactivedevs.lessoner.domain.entry.EntryId
@@ -34,6 +35,12 @@ interface EntryRepository {
         ownerId: OwnerId,
         id: EntryId,
     ): Entry?
+
+    fun findPage(
+        ownerId: OwnerId,
+        page: Int,
+        size: Int,
+    ): SearchResult<Entry>
 
     fun findForUpdate(
         ownerId: OwnerId,
