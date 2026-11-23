@@ -1,0 +1,31 @@
+boot/src/test/kotlin/com/proactivedevs/lessoner/persistence/EntryRepositoryIT.kt
+  s_04ed55dd4aa831::t_85002fd392d78d 28,30,51-53,490-678
+boot/src/test/kotlin/com/proactivedevs/lessoner/persistence/TagRepositoryIT.kt
+  s_04ed55dd4aa831::t_7cfdb9af6bef1d 53,77,148-164
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/adapters/EntryPostgresqlAdapter.kt
+  s_04ed55dd4aa831::t_0d5465eba31cdc 16,88-105
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/entities/EntryDb.kt
+  s_04ed55dd4aa831::t_11b3714bab3db8 12,19,42
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/mappers/EntryMapper.kt
+  s_04ed55dd4aa831::t_bbd6aaeb1bd014 28,42
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/repositories/EntryJpaRepository.kt
+  s_04ed55dd4aa831::t_c92a494435a35d 48-51,53-54,68-100
+infrastructure/lessoner-postgresql/src/main/resources/db/migration/V202611231200__add_entry_deleted_at.sql
+  s_04ed55dd4aa831::t_d2e1e70d8fda37 1-2
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "f25fb6c9df02540833a0d0e8f3b5c73faa4695a1",
+  "prompts": {},
+  "sessions": {
+    "s_04ed55dd4aa831": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5d5b6b2e-716c-4bb4-984a-bead20414915",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
