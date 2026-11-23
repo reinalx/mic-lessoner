@@ -3,6 +3,7 @@ package com.proactivedevs.lessoner.apirest.entries
 import com.proactivedevs.lessoner.apigenerator.openapi.api.EntriesApi
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EditEntryRequestDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryDTO
+import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryDetailDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.RegisterEntryRequestDTO
 import com.proactivedevs.lessoner.application.ports.input.commands.deleteentry.DeleteEntryCommand
 import com.proactivedevs.lessoner.application.ports.input.commands.deleteentry.DeleteEntryUseCase
@@ -10,6 +11,8 @@ import com.proactivedevs.lessoner.application.ports.input.commands.editentry.Edi
 import com.proactivedevs.lessoner.application.ports.input.commands.registerentry.RegisterEntryUseCase
 import com.proactivedevs.lessoner.application.ports.input.commands.restoreentry.RestoreEntryCommand
 import com.proactivedevs.lessoner.application.ports.input.commands.restoreentry.RestoreEntryUseCase
+import com.proactivedevs.lessoner.application.ports.input.queries.getentry.GetEntryQuery
+import com.proactivedevs.lessoner.application.ports.input.queries.getentry.GetEntryUseCase
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.RestController
@@ -21,6 +24,7 @@ class EntriesController(
     private val editEntryUseCase: EditEntryUseCase,
     private val deleteEntryUseCase: DeleteEntryUseCase,
     private val restoreEntryUseCase: RestoreEntryUseCase,
+    private val getEntryUseCase: GetEntryUseCase,
     private val mapper: EntryRestMapper,
 ) : EntriesApi {
     override fun registerEntry(
@@ -52,4 +56,7 @@ class EntriesController(
         val restored = this.restoreEntryUseCase.execute(RestoreEntryCommand(id))
         return ResponseEntity.ok(this.mapper.toDto(restored))
     }
+
+    override fun getEntry(id: UUID): ResponseEntity<EntryDetailDTO> =
+        ResponseEntity.ok(this.mapper.toDto(this.getEntryUseCase.execute(GetEntryQuery(id))))
 }

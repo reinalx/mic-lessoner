@@ -11,7 +11,11 @@ import com.proactivedevs.lessoner.application.ports.input.commands.registerentry
 import com.proactivedevs.lessoner.application.ports.input.commands.registerentry.RegisteredEntry
 import com.proactivedevs.lessoner.application.ports.input.commands.restoreentry.RestoreEntryCommand
 import com.proactivedevs.lessoner.application.ports.input.commands.restoreentry.RestoreEntryUseCase
+import com.proactivedevs.lessoner.application.ports.input.queries.getentry.GetEntryQuery
+import com.proactivedevs.lessoner.application.ports.input.queries.getentry.GetEntryUseCase
+import com.proactivedevs.lessoner.application.readmodels.entry.EntryDetail
 import com.proactivedevs.lessoner.application.readmodels.entry.TaggedEntry
+import com.proactivedevs.lessoner.domain.classsession.ClassSession
 import com.proactivedevs.lessoner.domain.classsession.ClassSessionId
 import com.proactivedevs.lessoner.domain.entry.ClassSessionRequest
 import com.proactivedevs.lessoner.domain.entry.Entry
@@ -42,6 +46,7 @@ import org.springframework.http.MediaType
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.MockMvcResultMatchersDsl
 import org.springframework.test.web.servlet.delete
+import org.springframework.test.web.servlet.get
 import org.springframework.test.web.servlet.patch
 import org.springframework.test.web.servlet.post
 import java.time.Instant
@@ -65,11 +70,20 @@ class EntriesControllerTest {
     @Autowired
     private lateinit var restoreEntryUseCase: RestoreEntryUseCase
 
+    @Autowired
+    private lateinit var getEntryUseCase: GetEntryUseCase
+
     private val key = UUID.randomUUID()
 
     @BeforeEach
     fun resetMocks() {
-        clearMocks(this.registerEntryUseCase, this.editEntryUseCase, this.deleteEntryUseCase, this.restoreEntryUseCase)
+        clearMocks(
+            this.registerEntryUseCase,
+            this.editEntryUseCase,
+            this.deleteEntryUseCase,
+            this.restoreEntryUseCase,
+            this.getEntryUseCase,
+        )
     }
 
     private val owner = OwnerId(UUID.randomUUID())
@@ -683,6 +697,73 @@ class EntriesControllerTest {
         verify(exactly = 0) { editEntryUseCase.execute(any()) }
     }
 
+    @Test
+    fun getEntry_withClass_respondsOkWithTheEntryAndItsClass() {
+        // Given
+        val session =
+            ClassSession(
+                ClassSessionId.new(),
+                owner,
+                null,
+                null,
+                Instant.parse("2026-11-21T18:00:00Z"),
+                Instant.parse("2026-11-21T19:00:00Z"),
+            )
+        val tagged = entry(Explanation.of("Use to be"), grammar)
+        every { getEntryUseCase.execute(any()) } returns EntryDetail(tagged, session)
+
+        // When / Then
+        this.mockMvc.get("/api/entries/${tagged.entry.id.value}").andExpect {
+            status { isOk() }
+            jsonPath("$.entry.id") {
+                value(
+                    tagged.entry.id.value
+                        .toString(),
+                )
+            }
+            jsonPath("$.entry.explanation") { value("Use to be") }
+            jsonPath("$.entry.tags[0].name") { value("Gramática") }
+            jsonPath("$.classSession.id") { value(session.id.value.toString()) }
+            jsonPath("$.classSession.title") { value(null) }
+            jsonPath("$.classSession.note") { value(null) }
+            jsonPath("$.classSession.startedAt") { value("2026-11-21T18:00:00Z") }
+            jsonPath("$.classSession.endedAt") { value("2026-11-21T19:00:00Z") }
+        }
+        verify { getEntryUseCase.execute(GetEntryQuery(tagged.entry.id.value)) }
+    }
+
+    @Test
+    fun getEntry_withoutClass_respondsOkWithNullClassSession() {
+        // Given
+        val tagged = entry()
+        every { getEntryUseCase.execute(any()) } returns EntryDetail(tagged, null)
+
+        // When / Then
+        this.mockMvc.get("/api/entries/${tagged.entry.id.value}").andExpect {
+            status { isOk() }
+            jsonPath("$.entry.pending") { value(true) }
+            jsonPath("$.classSession") { value(null) }
+        }
+    }
+
+    @Test
+    fun getEntry_withUnknownEntry_respondsNotFound() {
+        // Given
+        every { getEntryUseCase.execute(any()) } throws FunctionalException(ErrorCode.ENTRY_NOT_FOUND)
+
+        // When / Then
+        this.mockMvc.get("/api/entries/${UUID.randomUUID()}").andExpect {
+            status { isNotFound() }
+            jsonPath("$.code") { value(ErrorCode.ENTRY_NOT_FOUND.code) }
+        }
+    }
+
+    @Test
+    fun getEntry_withIdThatIsNotAUuid_respondsBadRequestOnId() {
+        this.mockMvc.get("/api/entries/abc").andExpect { validationError("id") }
+        verify(exactly = 0) { getEntryUseCase.execute(any()) }
+    }
+
     @TestConfiguration
     class UseCases {
         @Bean
@@ -696,5 +777,8 @@ class EntriesControllerTest {
 
         @Bean
         fun restoreEntryUseCase(): RestoreEntryUseCase = mockk()
+
+        @Bean
+        fun getEntryUseCase(): GetEntryUseCase = mockk()
     }
 }

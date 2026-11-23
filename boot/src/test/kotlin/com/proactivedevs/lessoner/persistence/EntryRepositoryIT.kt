@@ -10,6 +10,7 @@ import com.proactivedevs.lessoner.domain.entry.ClassSessionChange
 import com.proactivedevs.lessoner.domain.entry.ClassSessionRequest
 import com.proactivedevs.lessoner.domain.entry.Entry
 import com.proactivedevs.lessoner.domain.entry.EntryEdit
+import com.proactivedevs.lessoner.domain.entry.EntryId
 import com.proactivedevs.lessoner.domain.entry.EntryText
 import com.proactivedevs.lessoner.domain.entry.EntryType
 import com.proactivedevs.lessoner.domain.entry.Explanation
@@ -224,6 +225,39 @@ class EntryRepositoryIT {
 
         // Then
         assertThat(found).isNull()
+    }
+
+    @Test
+    fun givenOwnEntryWithTagsAndSession_whenFindById_thenReturnsIt() {
+        // Given
+        val session = newSession()
+        val entry = newEntry(tags = setOf(newTag("Grammar")), classSession = session)
+        insert(entry)
+
+        // When
+        val found = this.transactionTemplate.execute { this.repository.findById(this.ownerId, entry.id) }
+
+        // Then
+        assertThat(found).isEqualTo(entry)
+        assertThat(found?.classSessionId).isEqualTo(session.id)
+    }
+
+    @Test
+    fun givenEntryOfOtherOwner_whenFindById_thenNull() {
+        // Given
+        val entry = newEntry(owner = OwnerId(UUID.randomUUID()))
+        insert(entry)
+
+        // When
+        val found = this.transactionTemplate.execute { this.repository.findById(this.ownerId, entry.id) }
+
+        // Then
+        assertThat(found).isNull()
+    }
+
+    @Test
+    fun givenUnknownId_whenFindById_thenNull() {
+        assertThat(this.repository.findById(this.ownerId, EntryId(UUID.randomUUID()))).isNull()
     }
 
     @Test

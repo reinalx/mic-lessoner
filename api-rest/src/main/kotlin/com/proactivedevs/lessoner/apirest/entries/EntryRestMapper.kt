@@ -3,11 +3,15 @@ package com.proactivedevs.lessoner.apirest.entries
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.ClassSessionAssignmentDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EditEntryRequestDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryDTO
+import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryDetailClassSessionDTO
+import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryDetailDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.RegisterEntryRequestDTO
 import com.proactivedevs.lessoner.apirest.tags.TagRestMapper
 import com.proactivedevs.lessoner.application.ports.input.commands.editentry.EditEntryCommand
 import com.proactivedevs.lessoner.application.ports.input.commands.registerentry.RegisterEntryCommand
+import com.proactivedevs.lessoner.application.readmodels.entry.EntryDetail
 import com.proactivedevs.lessoner.application.readmodels.entry.TaggedEntry
+import com.proactivedevs.lessoner.domain.classsession.ClassSession
 import com.proactivedevs.lessoner.domain.classsession.ClassSessionId
 import com.proactivedevs.lessoner.domain.entry.ClassSessionRequest
 import com.proactivedevs.lessoner.domain.entry.Entry
@@ -42,6 +46,21 @@ abstract class EntryRestMapper {
         id: UUID,
         request: EditEntryRequestDTO,
     ): EditEntryCommand
+
+    fun toDto(detail: EntryDetail): EntryDetailDTO =
+        EntryDetailDTO(
+            entry = this.toDto(detail.tagged),
+            classSession = detail.classSession?.let(this::toClassSessionDto),
+        )
+
+    private fun toClassSessionDto(session: ClassSession) =
+        EntryDetailClassSessionDTO(
+            id = session.id.value,
+            title = session.title?.value,
+            note = session.note?.value,
+            startedAt = this.toOffsetDateTime(session.startedAt),
+            endedAt = session.endedAt?.let(this::toOffsetDateTime),
+        )
 
     fun toDto(tagged: TaggedEntry): EntryDTO = this.toDto(tagged.entry, tagged.tags)
 
