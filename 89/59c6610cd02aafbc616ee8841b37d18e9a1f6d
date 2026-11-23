@@ -1,0 +1,41 @@
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/entries/EntriesController.kt
+  s_04ed55dd4aa831::t_07674f2700352b 6,10-11,21,43-45
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/entries/EntryRestMapper.kt
+  s_04ed55dd4aa831::t_4741a06f25c067 6-7,12,14,45-59
+api-rest/src/test/kotlin/com/proactivedevs/lessoner/apirest/entries/EntriesControllerTest.kt
+  s_04ed55dd4aa831::t_867fe16c27afb1 10-12,14,41,59-61,66,532-598,606-608
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/getentry/GetEntryHandler.kt
+  s_04ed55dd4aa831::t_8dcab21676b9d9 1-30
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/getentry/GetEntryQuery.kt
+  s_04ed55dd4aa831::t_ce1d00bc3d4ab8 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/getentry/GetEntryUseCase.kt
+  s_04ed55dd4aa831::t_ad36e3d45d56a2 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/output/entry/EntryRepository.kt
+  s_04ed55dd4aa831::t_2147203edc7ff4 32-36
+application/src/main/kotlin/com/proactivedevs/lessoner/application/readmodels/entry/EntryDetail.kt
+  s_04ed55dd4aa831::t_6fe3a4e601d016 1-8
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/getentry/GetEntryHandlerTest.kt
+  s_04ed55dd4aa831::t_5b21c55bbf68a3 1-104
+boot/src/test/kotlin/com/proactivedevs/lessoner/persistence/EntryRepositoryIT.kt
+  s_04ed55dd4aa831::t_8bf91b546fdfd7 13,188-220
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/adapters/EntryPostgresqlAdapter.kt
+  s_04ed55dd4aa831::t_6e34efd7ee8fcf 77-81
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/repositories/EntryJpaRepository.kt
+  s_04ed55dd4aa831::t_e84a57209b0624 58-62
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "8959c6610cd02aafbc616ee8841b37d18e9a1f6d",
+  "prompts": {},
+  "sessions": {
+    "s_04ed55dd4aa831": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5d5b6b2e-716c-4bb4-984a-bead20414915",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
