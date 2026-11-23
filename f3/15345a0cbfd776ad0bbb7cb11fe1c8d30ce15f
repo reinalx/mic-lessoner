@@ -1,0 +1,57 @@
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/entries/EntryRestMapper.kt
+  s_04ed55dd4aa831::t_795cd8e592277d 30-34
+api-rest/src/test/kotlin/com/proactivedevs/lessoner/apirest/entries/EntriesControllerTest.kt
+  s_04ed55dd4aa831::t_732228d92c20cf 15,69,79,119,528-601
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/editentry/EditEntryCommand.kt
+  s_04ed55dd4aa831::t_671bef82948909 4,14
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/editentry/EditEntryHandler.kt
+  s_04ed55dd4aa831::t_1517d09a95e418 76
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/registerentry/RegisterEntryCommand.kt
+  s_04ed55dd4aa831::t_7ecd8326fe3353 4,15
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/registerentry/RegisterEntryHandler.kt
+  s_04ed55dd4aa831::t_e38a1b27fc61f6 38-46,66
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/editentry/EditEntryHandlerTest.kt
+  s_04ed55dd4aa831::t_8b27ea6c380ea8 13,74-75,81,426-455
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/registerentry/RegisterEntryHandlerTest.kt
+  s_04ed55dd4aa831::t_393e5f5da14637 14,72,79,418-473
+boot/src/test/kotlin/com/proactivedevs/lessoner/DatabaseMigrationIT.kt
+  s_04ed55dd4aa831::t_8289c8163f01a9 40-66
+boot/src/test/kotlin/com/proactivedevs/lessoner/classsessions/ClassSessionEntriesIT.kt
+  s_04ed55dd4aa831::t_3360011a07309c 264-301
+boot/src/test/kotlin/com/proactivedevs/lessoner/classsessions/ClassSessionListIT.kt
+  s_04ed55dd4aa831::t_9bb30350ec730b 103,111,362-378
+boot/src/test/kotlin/com/proactivedevs/lessoner/classsessions/ClassSessionSummaryIT.kt
+  s_04ed55dd4aa831::t_a1d42ae4e44780 71,79,301-319
+boot/src/test/kotlin/com/proactivedevs/lessoner/entries/EntriesIT.kt
+  s_04ed55dd4aa831::t_c7426e919a3507 1175-1368
+boot/src/test/kotlin/com/proactivedevs/lessoner/persistence/EntryRepositoryIT.kt
+  s_04ed55dd4aa831::t_0723c5e4264345 14,64,73,96,127-159
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/adapters/EntryPostgresqlAdapter.kt
+  s_04ed55dd4aa831::t_91006c281c70de 33
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/entities/EntryDb.kt
+  s_04ed55dd4aa831::t_a08c9b46edbf67 3,8-9,25-27
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/mappers/EntryMapper.kt
+  s_04ed55dd4aa831::t_b6b3d4ca0efdef 18,51
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/repositories/EntryJpaRepository.kt
+  s_04ed55dd4aa831::t_bf7d1b2ba69964 17,19,27
+infrastructure/lessoner-postgresql/src/main/resources/db/migration/V202610171000__add_type_to_entry.sql
+  s_04ed55dd4aa831::t_0a235a75c2cec6 1-3
+openspec/changes/31-registrar-mejora/tasks.md
+  s_04ed55dd4aa831::t_2c94db03507c7c 24,27,32,39
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "f315345a0cbfd776ad0bbb7cb11fe1c8d30ce15f",
+  "prompts": {},
+  "sessions": {
+    "s_04ed55dd4aa831": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5d5b6b2e-716c-4bb4-984a-bead20414915",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
