@@ -8,15 +8,15 @@
 
 ## 2. Dominio
 
-- [ ] 2.1 `EntryType` y `Entry.type` en `register` (por defecto `ERROR`), `restore` y el constructor (design.md §2).
+- [x] 2.1 `EntryType` y `Entry.type` en `register` (por defecto `ERROR`), `restore` y el constructor (design.md §2).
   Verificar con tests: sin tipo registra `ERROR`; con `IMPROVEMENT` registra mejora; `isPending` igual para los dos.
-- [ ] 2.2 `EntryEdit.type` y su aplicación en `Entry.edit`. Verificar con tests: cambia el tipo y actualiza
+- [x] 2.2 `EntryEdit.type` y su aplicación en `Entry.edit`. Verificar con tests: cambia el tipo y actualiza
   `updatedAt`; mismo tipo o `null` → misma entrada y mismo `updatedAt`; el resto de campos, la clase y las fechas no
   cambian.
-- [ ] 2.3 `Entry.fingerprintOf` con la parte del tipo solo para `IMPROVEMENT` (design.md §3). Verificar con tests:
+- [x] 2.3 `Entry.fingerprintOf` con la parte del tipo solo para `IMPROVEMENT` (design.md §3). Verificar con tests:
   `ERROR` y la huella sin tipo son iguales; `IMPROVEMENT` da otra huella; la huella de un contenido sin tipo es la
   misma que antes del cambio (valor fijado en el test).
-- [ ] 2.4 `EntryCounts.of` por tipo. Verificar con tests de `EntryCounts` y `ClassEntryStats` (errores, mejoras y
+- [x] 2.4 `EntryCounts.of` por tipo. Verificar con tests de `EntryCounts` y `ClassEntryStats` (errores, mejoras y
   pendientes de los dos tipos).
 
 ## 3. Casos de uso (`application`)

@@ -11,6 +11,7 @@ import java.time.temporal.ChronoUnit
 data class Entry private constructor(
     val id: EntryId,
     val ownerId: OwnerId,
+    val type: EntryType,
     val originalText: EntryText,
     val correctedText: EntryText,
     val explanation: Explanation?,
@@ -37,6 +38,7 @@ data class Entry private constructor(
             Entry(
                 id = id,
                 ownerId = ownerId,
+                type = edit.type ?: type,
                 originalText = edit.originalText ?: originalText,
                 correctedText = edit.correctedText ?: correctedText,
                 explanation =
@@ -67,6 +69,7 @@ data class Entry private constructor(
             classSession: ClassSession?,
             now: Instant,
             requested: ClassSessionRequest = ClassSessionRequest.Unspecified,
+            type: EntryType = EntryType.ERROR,
         ): Entry {
             require(classSession == null || classSession.ownerId == ownerId) {
                 "The class session must belong to the owner"
@@ -78,6 +81,7 @@ data class Entry private constructor(
             return Entry(
                 id = EntryId.new(),
                 ownerId = ownerId,
+                type = type,
                 originalText = originalText,
                 correctedText = correctedText,
                 explanation = explanation,
@@ -95,13 +99,16 @@ data class Entry private constructor(
             explanation: Explanation?,
             tagIds: Set<TagId>,
             requested: ClassSessionRequest,
+            type: EntryType = EntryType.ERROR,
         ): RequestFingerprint =
             RequestFingerprint.of(
                 originalText.value,
                 correctedText.value,
                 explanation?.value,
-                *listOfNotNull(tagIdsPart(tagIds), requested.fingerprintPart()).toTypedArray(),
+                *listOfNotNull(tagIdsPart(tagIds), requested.fingerprintPart(), typePart(type)).toTypedArray(),
             )
+
+        private fun typePart(type: EntryType): String? = type.takeIf { it == EntryType.IMPROVEMENT }?.let { "type:$it" }
 
         private fun tagIdsPart(tagIds: Set<TagId>): String? =
             tagIds
@@ -113,6 +120,7 @@ data class Entry private constructor(
         fun restore(
             id: EntryId,
             ownerId: OwnerId,
+            type: EntryType,
             originalText: EntryText,
             correctedText: EntryText,
             explanation: Explanation?,
@@ -125,6 +133,7 @@ data class Entry private constructor(
             Entry(
                 id,
                 ownerId,
+                type,
                 originalText,
                 correctedText,
                 explanation,

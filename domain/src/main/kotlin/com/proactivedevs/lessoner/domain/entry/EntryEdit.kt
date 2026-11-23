@@ -8,4 +8,5 @@ data class EntryEdit(
     val explanation: ExplanationEdit = ExplanationEdit.Keep,
     val tagIds: Set<TagId>? = null,
     val classSession: ClassSessionChange = ClassSessionChange.Keep,
+    val type: EntryType? = null,
 )

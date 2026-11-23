@@ -4,6 +4,7 @@ import com.proactivedevs.lessoner.domain.entry.Entry
 import com.proactivedevs.lessoner.domain.entry.EntryCounts
 import com.proactivedevs.lessoner.domain.entry.EntryId
 import com.proactivedevs.lessoner.domain.entry.EntryText
+import com.proactivedevs.lessoner.domain.entry.EntryType
 import com.proactivedevs.lessoner.domain.entry.Explanation
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import com.proactivedevs.lessoner.domain.tag.Tag
@@ -29,6 +30,7 @@ class ClassSessionOverviewTest {
     ) = Entry.restore(
         id = EntryId.new(),
         ownerId = owner,
+        type = EntryType.ERROR,
         originalText = EntryText.of("I have 30 years"),
         correctedText = EntryText.of("I am 30 years old"),
         explanation = Explanation.of("Because").takeUnless { pending },

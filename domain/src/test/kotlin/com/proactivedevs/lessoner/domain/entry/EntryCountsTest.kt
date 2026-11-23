@@ -8,7 +8,7 @@ import java.time.Instant
 import java.util.UUID
 
 class EntryCountsTest {
-    private fun entry() =
+    private fun entry(type: EntryType = EntryType.ERROR) =
         Entry.register(
             OwnerId(UUID.randomUUID()),
             EntryText.of("I have 30 years"),
@@ -17,6 +17,7 @@ class EntryCountsTest {
             setOf(TagId.new()),
             null,
             Instant.parse("2026-10-14T10:15:30Z"),
+            type = type,
         )
 
     @Test
@@ -25,7 +26,14 @@ class EntryCountsTest {
     }
 
     @Test
-    fun givenFourEntries_whenOf_thenAllCountAsErrors() {
+    fun givenFourErrors_whenOf_thenAllCountAsErrors() {
         assertThat(EntryCounts.of(List(4) { entry() })).isEqualTo(EntryCounts(errors = 4, improvements = 0))
+    }
+
+    @Test
+    fun givenErrorsAndImprovements_whenOf_thenCountsByType() {
+        val entries = List(3) { entry() } + entry(EntryType.IMPROVEMENT)
+
+        assertThat(EntryCounts.of(entries)).isEqualTo(EntryCounts(errors = 3, improvements = 1))
     }
 }

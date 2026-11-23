@@ -3,6 +3,7 @@ package com.proactivedevs.lessoner.domain.classsession
 import com.proactivedevs.lessoner.domain.entry.Entry
 import com.proactivedevs.lessoner.domain.entry.EntryCounts
 import com.proactivedevs.lessoner.domain.entry.EntryText
+import com.proactivedevs.lessoner.domain.entry.EntryType
 import com.proactivedevs.lessoner.domain.entry.Explanation
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import com.proactivedevs.lessoner.domain.tag.TagId
@@ -18,6 +19,7 @@ class ClassEntryStatsTest {
     private fun entry(
         explanation: String?,
         tagged: Boolean,
+        type: EntryType = EntryType.ERROR,
     ) = Entry.register(
         owner,
         EntryText.of("I have 30 years"),
@@ -26,6 +28,7 @@ class ClassEntryStatsTest {
         if (tagged) setOf(TagId.new()) else emptySet(),
         null,
         now,
+        type = type,
     )
 
     @Test
@@ -50,5 +53,13 @@ class ClassEntryStatsTest {
         assertThat(stats.entryCount).isEqualTo(6)
         assertThat(stats.counts).isEqualTo(EntryCounts(errors = 6, improvements = 0))
         assertThat(stats.pendingCount).isEqualTo(3)
+    }
+
+    @Test
+    fun givenAPendingImprovement_whenOf_thenItCountsAsImprovementAndPending() {
+        val stats = ClassEntryStats.of(listOf(entry("Because", true), entry(null, false, EntryType.IMPROVEMENT)))
+
+        assertThat(stats.counts).isEqualTo(EntryCounts(errors = 1, improvements = 1))
+        assertThat(stats.pendingCount).isEqualTo(1)
     }
 }
