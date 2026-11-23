@@ -141,8 +141,8 @@ recuento y la página las heredan.
 
 ### 5. Índice
 
-Migración `V<AAAAMMDDHHmm>__add_entry_owner_occurred_at_index.sql`, con marca posterior a
-`V202610141500__add_finished_class_session_index.sql`:
+Migración `V202611241000__add_entry_owner_occurred_at_index.sql`, con marca posterior a
+`V202611231200__add_entry_deleted_at.sql` (la última de `main`; Flyway rechaza migraciones fuera de orden):
 
 ```sql
 CREATE INDEX ix_entry_owner_occurred_at
