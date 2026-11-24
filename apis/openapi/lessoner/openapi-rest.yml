@@ -33,6 +33,8 @@ paths:
     $ref: 'v1/services/auth/me.yml'
   /entries:
     $ref: 'v1/services/entries/entries.yml'
+  /entries/pending/count:
+    $ref: 'v1/services/entries/entries-pending-count.yml'
   /entries/{id}:
     $ref: 'v1/services/entries/entries-detail.yml'
   /entries/{id}/restore:
@@ -86,6 +88,8 @@ components:
       $ref: 'v1/components/entries/components.yml#/components/schemas/EntryDetail'
     EntryPage:
       $ref: 'v1/components/entries/components.yml#/components/schemas/EntryPage'
+    PendingEntryCount:
+      $ref: 'v1/components/entries/components.yml#/components/schemas/PendingEntryCount'
     TagColor:
       $ref: 'v1/components/tags/components.yml#/components/schemas/TagColor'
     Tag:

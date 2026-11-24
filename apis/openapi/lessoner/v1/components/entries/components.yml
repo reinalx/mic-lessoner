@@ -201,3 +201,12 @@ components:
           type: integer
           format: int32
           minimum: 0
+    PendingEntryCount:
+      type: object
+      required: [count]
+      properties:
+        count:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Pending entries of the owner

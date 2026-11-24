@@ -81,6 +81,13 @@ get:
         minimum: 1
         maximum: 50
         default: 20
+    - name: pending
+      in: query
+      description: >
+        true lists only the pending entries (without explanation or without tags), false only the complete ones.
+        Without it, every entry. The order is the same.
+      schema:
+        type: boolean
   responses:
     '200':
       description: A page of entries

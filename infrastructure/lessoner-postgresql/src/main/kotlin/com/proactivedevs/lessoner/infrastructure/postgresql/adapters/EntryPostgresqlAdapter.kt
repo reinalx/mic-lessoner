@@ -1,5 +1,6 @@
 package com.proactivedevs.lessoner.infrastructure.postgresql.adapters
 
+import com.proactivedevs.lessoner.application.ports.output.entry.EntryFilters
 import com.proactivedevs.lessoner.application.ports.output.entry.EntryRepository
 import com.proactivedevs.lessoner.application.ports.output.entry.IdempotentEntry
 import com.proactivedevs.lessoner.application.utils.searchs.SearchResult
@@ -86,16 +87,12 @@ class EntryPostgresqlAdapter(
 
     override fun findPage(
         ownerId: OwnerId,
+        filters: EntryFilters,
         page: Int,
         size: Int,
     ): SearchResult<Entry> {
-        val where = listedBy(ownerId)
-        val totalElements =
-            this.queryFactory
-                .select(ENTRY.count())
-                .from(ENTRY)
-                .where(where)
-                .fetchOne() ?: 0L
+        val where = listedBy(ownerId, filters)
+        val totalElements = this.count(ownerId, filters)
         val ids =
             this.queryFactory
                 .select(ENTRY.id)
@@ -108,6 +105,16 @@ class EntryPostgresqlAdapter(
         val items = if (ids.isEmpty()) emptyList() else fetchInOrder(ids)
         return SearchResult(items, totalElements, Math.ceilDiv(totalElements, size.toLong()).toInt(), page, size)
     }
+
+    override fun count(
+        ownerId: OwnerId,
+        filters: EntryFilters,
+    ): Long =
+        this.queryFactory
+            .select(ENTRY.count())
+            .from(ENTRY)
+            .where(listedBy(ownerId, filters))
+            .fetchOne() ?: 0L
 
     override fun findForUpdate(
         ownerId: OwnerId,
@@ -150,7 +157,19 @@ class EntryPostgresqlAdapter(
             .map(this.mapper::toDomain)
     }
 
-    private fun listedBy(ownerId: OwnerId): BooleanExpression = ENTRY.ownerId.eq(ownerId.value)
+    private fun listedBy(
+        ownerId: OwnerId,
+        filters: EntryFilters,
+    ): BooleanExpression {
+        val owned = ENTRY.ownerId.eq(ownerId.value)
+        return when (filters.pending) {
+            true -> owned.and(pendingOnly())
+            false -> owned.and(pendingOnly().not())
+            null -> owned
+        }
+    }
+
+    private fun pendingOnly(): BooleanExpression = ENTRY.explanation.isNull.or(ENTRY.tagIds.isEmpty)
 
     private companion object {
         val ENTRY: QEntryDb = QEntryDb.entryDb

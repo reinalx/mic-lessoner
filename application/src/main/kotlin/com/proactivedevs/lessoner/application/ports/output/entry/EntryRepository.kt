@@ -38,9 +38,15 @@ interface EntryRepository {
 
     fun findPage(
         ownerId: OwnerId,
+        filters: EntryFilters,
         page: Int,
         size: Int,
     ): SearchResult<Entry>
+
+    fun count(
+        ownerId: OwnerId,
+        filters: EntryFilters,
+    ): Long
 
     fun findForUpdate(
         ownerId: OwnerId,

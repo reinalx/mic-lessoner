@@ -11,10 +11,13 @@ import com.proactivedevs.lessoner.application.ports.input.commands.registerentry
 import com.proactivedevs.lessoner.application.ports.input.commands.registerentry.RegisteredEntry
 import com.proactivedevs.lessoner.application.ports.input.commands.restoreentry.RestoreEntryCommand
 import com.proactivedevs.lessoner.application.ports.input.commands.restoreentry.RestoreEntryUseCase
+import com.proactivedevs.lessoner.application.ports.input.queries.countpendingentries.CountPendingEntriesQuery
+import com.proactivedevs.lessoner.application.ports.input.queries.countpendingentries.CountPendingEntriesUseCase
 import com.proactivedevs.lessoner.application.ports.input.queries.getentry.GetEntryQuery
 import com.proactivedevs.lessoner.application.ports.input.queries.getentry.GetEntryUseCase
 import com.proactivedevs.lessoner.application.ports.input.queries.listentries.ListEntriesQuery
 import com.proactivedevs.lessoner.application.ports.input.queries.listentries.ListEntriesUseCase
+import com.proactivedevs.lessoner.application.ports.output.entry.EntryFilters
 import com.proactivedevs.lessoner.application.readmodels.entry.EntryDetail
 import com.proactivedevs.lessoner.application.readmodels.entry.TaggedEntry
 import com.proactivedevs.lessoner.application.utils.searchs.SearchResult
@@ -81,6 +84,9 @@ class EntriesControllerTest {
     @Autowired
     private lateinit var listEntriesUseCase: ListEntriesUseCase
 
+    @Autowired
+    private lateinit var countPendingEntriesUseCase: CountPendingEntriesUseCase
+
     private val key = UUID.randomUUID()
 
     @BeforeEach
@@ -92,6 +98,7 @@ class EntriesControllerTest {
             this.restoreEntryUseCase,
             this.getEntryUseCase,
             this.listEntriesUseCase,
+            this.countPendingEntriesUseCase,
         )
     }
 
@@ -799,7 +806,7 @@ class EntriesControllerTest {
             jsonPath("$.totalElements") { value(22) }
             jsonPath("$.totalPages") { value(2) }
         }
-        verify { listEntriesUseCase.execute(ListEntriesQuery(page = 0, size = 20)) }
+        verify { listEntriesUseCase.execute(ListEntriesQuery(EntryFilters(), page = 0, size = 20)) }
     }
 
     @Test
@@ -812,7 +819,44 @@ class EntriesControllerTest {
             status { isOk() }
             jsonPath("$.items") { isEmpty() }
         }
-        verify { listEntriesUseCase.execute(ListEntriesQuery(page = 3, size = 50)) }
+        verify { listEntriesUseCase.execute(ListEntriesQuery(EntryFilters(), page = 3, size = 50)) }
+    }
+
+    @ParameterizedTest
+    @CsvSource("true,true", "false,false")
+    fun listEntries_withPending_passesItToTheQuery(
+        value: String,
+        expected: Boolean,
+    ) {
+        // Given
+        every { listEntriesUseCase.execute(any()) } returns SearchResult(emptyList(), 0, 0, 0, 20)
+
+        // When / Then
+        this.mockMvc.get("/api/entries?pending=$value").andExpect { status { isOk() } }
+        verify { listEntriesUseCase.execute(ListEntriesQuery(EntryFilters(expected), page = 0, size = 20)) }
+    }
+
+    @Test
+    fun listEntries_withANonBooleanPending_respondsBadRequest() {
+        // When / Then
+        this.mockMvc.get("/api/entries?pending=quizas").andExpect {
+            status { isBadRequest() }
+            jsonPath("$.code") { value(GlobalExceptionHandler.VALIDATION_ERROR) }
+            jsonPath("$.errors[0].field") { value("pending") }
+        }
+        verify(exactly = 0) { listEntriesUseCase.execute(any()) }
+    }
+
+    @Test
+    fun countPendingEntries_respondsTheCount() {
+        // Given
+        every { countPendingEntriesUseCase.execute(CountPendingEntriesQuery) } returns 3
+
+        // When / Then
+        this.mockMvc.get("/api/entries/pending/count").andExpect {
+            status { isOk() }
+            jsonPath("$.count") { value(3) }
+        }
     }
 
     @ParameterizedTest
@@ -849,5 +893,8 @@ class EntriesControllerTest {
 
         @Bean
         fun listEntriesUseCase(): ListEntriesUseCase = mockk()
+
+        @Bean
+        fun countPendingEntriesUseCase(): CountPendingEntriesUseCase = mockk()
     }
 }

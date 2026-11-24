@@ -1,6 +1,7 @@
 package com.proactivedevs.lessoner.persistence
 
 import com.proactivedevs.lessoner.application.ports.output.classsession.ClassSessionRepository
+import com.proactivedevs.lessoner.application.ports.output.entry.EntryFilters
 import com.proactivedevs.lessoner.application.ports.output.entry.EntryRepository
 import com.proactivedevs.lessoner.application.ports.output.tag.TagRepository
 import com.proactivedevs.lessoner.config.IntegrationTest
@@ -758,7 +759,7 @@ class EntryRepositoryIT {
         listOf(oldest, tiedA, tiedB, latest).forEach { insert(it, IdempotencyKey(UUID.randomUUID())) }
 
         // When
-        val page = this.repository.findPage(this.ownerId, 0, 20)
+        val page = this.repository.findPage(this.ownerId, EntryFilters(), 0, 20)
 
         // Then
         val tied = listOf(tiedA, tiedB).sortedByDescending { it.id.value.toString() }
@@ -778,7 +779,7 @@ class EntryRepositoryIT {
             }
 
         // When
-        val pages = (0..3).map { this.repository.findPage(this.ownerId, it, 20) }
+        val pages = (0..3).map { this.repository.findPage(this.ownerId, EntryFilters(), it, 20) }
 
         // Then
         assertThat(pages.map { it.items.size }).containsExactly(20, 20, 5, 0)
@@ -804,7 +805,7 @@ class EntryRepositoryIT {
         insert(plain, IdempotencyKey(UUID.randomUUID()))
 
         // When
-        val page = this.repository.findPage(this.ownerId, 0, 20)
+        val page = this.repository.findPage(this.ownerId, EntryFilters(), 0, 20)
 
         // Then
         assertThat(page.items.map { it.id }).containsExactly(tagged.id, plain.id)
@@ -820,7 +821,7 @@ class EntryRepositoryIT {
         insert(newEntry(owner = OwnerId(UUID.randomUUID())), IdempotencyKey(UUID.randomUUID()))
 
         // When
-        val page = this.repository.findPage(this.ownerId, 0, 20)
+        val page = this.repository.findPage(this.ownerId, EntryFilters(), 0, 20)
 
         // Then
         assertThat(page.items.map { it.id }).containsExactly(mine.id)
@@ -836,7 +837,7 @@ class EntryRepositoryIT {
         insert(withoutClass, IdempotencyKey(UUID.randomUUID()))
 
         // When
-        val page = this.repository.findPage(this.ownerId, 0, 20)
+        val page = this.repository.findPage(this.ownerId, EntryFilters(), 0, 20)
 
         // Then
         assertThat(page.items.map { it.classSessionId }).containsExactly(inClass.classSessionId, null)
@@ -854,10 +855,10 @@ class EntryRepositoryIT {
         statistics.clear()
 
         // When
-        val full = this.repository.findPage(this.ownerId, 0, 20)
+        val full = this.repository.findPage(this.ownerId, EntryFilters(), 0, 20)
         val withData = statistics.prepareStatementCount
         statistics.clear()
-        val empty = this.repository.findPage(this.ownerId, 5, 20)
+        val empty = this.repository.findPage(this.ownerId, EntryFilters(), 5, 20)
         val withoutData = statistics.prepareStatementCount
         statistics.isStatisticsEnabled = false
 
@@ -878,10 +879,90 @@ class EntryRepositoryIT {
         markDeleted(deleted)
 
         // When
-        val page = this.repository.findPage(this.ownerId, 0, 20)
+        val page = this.repository.findPage(this.ownerId, EntryFilters(), 0, 20)
 
         // Then
         assertThat(page.items.map { it.id }).containsExactly(kept.id)
         assertThat(page.totalElements).isEqualTo(1)
+    }
+
+    private fun insertFourCases(owner: OwnerId = this.ownerId): List<Entry> {
+        val tag = newTag("Gramática")
+        val noExplanation = newEntry(owner, tags = setOf(tag), occurredAt = "2026-10-10T10:00:00Z")
+        val noTags = newEntry(owner, explanation = Explanation.of("x"), occurredAt = "2026-10-11T10:00:00Z")
+        val neither = newEntry(owner, occurredAt = "2026-10-12T10:00:00Z")
+        val complete = newEntry(owner, Explanation.of("x"), setOf(tag), occurredAt = "2026-10-13T10:00:00Z")
+        return listOf(noExplanation, noTags, neither, complete).onEach { insert(it, IdempotencyKey(UUID.randomUUID())) }
+    }
+
+    @Test
+    fun givenFourCases_whenFindPageWithPending_thenFiltersAndCountsMatch() {
+        // Given
+        val (noExplanation, noTags, neither, complete) = insertFourCases()
+        insertFourCases(OwnerId(UUID.randomUUID()))
+
+        // When
+        val pending = this.repository.findPage(this.ownerId, EntryFilters(pending = true), 0, 20)
+        val done = this.repository.findPage(this.ownerId, EntryFilters(pending = false), 0, 20)
+        val all = this.repository.findPage(this.ownerId, EntryFilters(), 0, 20)
+
+        // Then
+        assertThat(pending.items.map { it.id }).containsExactly(neither.id, noTags.id, noExplanation.id)
+        assertThat(done.items.map { it.id }).containsExactly(complete.id)
+        assertThat(all.totalElements).isEqualTo(4)
+        assertThat(this.repository.count(this.ownerId, EntryFilters(pending = true))).isEqualTo(pending.totalElements)
+        assertThat(this.repository.count(this.ownerId, EntryFilters(pending = false))).isEqualTo(done.totalElements)
+        assertThat(this.repository.count(this.ownerId, EntryFilters())).isEqualTo(all.totalElements)
+        assertThat(pending.items.map { it.isPending }).allMatch { it }
+    }
+
+    @Test
+    fun givenFortyFivePending_whenFindPageWithPending_thenPagesNeitherRepeatNorLoseAny() {
+        // Given
+        repeat(45) { insert(newEntry(occurredAt = "2026-10-14T10:00:00Z"), IdempotencyKey(UUID.randomUUID())) }
+
+        // When
+        val pages = (0..2).map { this.repository.findPage(this.ownerId, EntryFilters(pending = true), it, 20) }
+
+        // Then
+        assertThat(pages.flatMap { page -> page.items.map { it.id } }).doesNotHaveDuplicates().hasSize(45)
+        assertThat(pages.map { it.totalElements }).containsOnly(45L)
+        assertThat(pages.map { it.totalPages }).containsOnly(3)
+    }
+
+    @Test
+    fun givenPendingFilter_whenCount_thenIsASingleStatement() {
+        // Given
+        insertFourCases()
+        val statistics = this.entityManagerFactory.unwrap(SessionFactory::class.java).statistics
+        statistics.isStatisticsEnabled = true
+        statistics.clear()
+
+        // When
+        val count = this.repository.count(this.ownerId, EntryFilters(pending = true))
+        val statements = statistics.prepareStatementCount
+        statistics.isStatisticsEnabled = false
+
+        // Then
+        assertThat(count).isEqualTo(3)
+        assertThat(statements).isEqualTo(1)
+    }
+
+    @Test
+    fun givenDeletedPendingEntry_whenFindPageOrCountWithPending_thenNeitherReturnsNorCountsIt() {
+        // Given
+        val kept = newEntry()
+        val deleted = newEntry()
+        insert(kept, IdempotencyKey(UUID.randomUUID()))
+        insert(deleted, IdempotencyKey(UUID.randomUUID()))
+        markDeleted(deleted)
+
+        // When
+        val page = this.repository.findPage(this.ownerId, EntryFilters(pending = true), 0, 20)
+        val count = this.repository.count(this.ownerId, EntryFilters(pending = true))
+
+        // Then
+        assertThat(page.items.map { it.id }).containsExactly(kept.id)
+        assertThat(count).isEqualTo(1)
     }
 }

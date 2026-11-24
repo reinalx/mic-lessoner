@@ -5,6 +5,7 @@ import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EditEntryReques
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryDetailDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryPageDTO
+import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PendingEntryCountDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.RegisterEntryRequestDTO
 import com.proactivedevs.lessoner.application.ports.input.commands.deleteentry.DeleteEntryCommand
 import com.proactivedevs.lessoner.application.ports.input.commands.deleteentry.DeleteEntryUseCase
@@ -12,10 +13,13 @@ import com.proactivedevs.lessoner.application.ports.input.commands.editentry.Edi
 import com.proactivedevs.lessoner.application.ports.input.commands.registerentry.RegisterEntryUseCase
 import com.proactivedevs.lessoner.application.ports.input.commands.restoreentry.RestoreEntryCommand
 import com.proactivedevs.lessoner.application.ports.input.commands.restoreentry.RestoreEntryUseCase
+import com.proactivedevs.lessoner.application.ports.input.queries.countpendingentries.CountPendingEntriesQuery
+import com.proactivedevs.lessoner.application.ports.input.queries.countpendingentries.CountPendingEntriesUseCase
 import com.proactivedevs.lessoner.application.ports.input.queries.getentry.GetEntryQuery
 import com.proactivedevs.lessoner.application.ports.input.queries.getentry.GetEntryUseCase
 import com.proactivedevs.lessoner.application.ports.input.queries.listentries.ListEntriesQuery
 import com.proactivedevs.lessoner.application.ports.input.queries.listentries.ListEntriesUseCase
+import com.proactivedevs.lessoner.application.ports.output.entry.EntryFilters
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.RestController
@@ -29,6 +33,7 @@ class EntriesController(
     private val restoreEntryUseCase: RestoreEntryUseCase,
     private val getEntryUseCase: GetEntryUseCase,
     private val listEntriesUseCase: ListEntriesUseCase,
+    private val countPendingEntriesUseCase: CountPendingEntriesUseCase,
     private val mapper: EntryRestMapper,
 ) : EntriesApi {
     override fun registerEntry(
@@ -46,8 +51,14 @@ class EntriesController(
     override fun listEntries(
         page: Int,
         size: Int,
-    ): ResponseEntity<EntryPageDTO> =
-        ResponseEntity.ok(this.mapper.toPageDto(this.listEntriesUseCase.execute(ListEntriesQuery(page, size))))
+        pending: Boolean?,
+    ): ResponseEntity<EntryPageDTO> {
+        val query = ListEntriesQuery(EntryFilters(pending), page, size)
+        return ResponseEntity.ok(this.mapper.toPageDto(this.listEntriesUseCase.execute(query)))
+    }
+
+    override fun countPendingEntries(): ResponseEntity<PendingEntryCountDTO> =
+        ResponseEntity.ok(PendingEntryCountDTO(this.countPendingEntriesUseCase.execute(CountPendingEntriesQuery)))
 
     override fun editEntry(
         id: UUID,
