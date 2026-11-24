@@ -1172,4 +1172,198 @@ class EntriesIT {
             else -> throw AssertionError("Unexpected status ${moved.response.status}")
         }
     }
+
+    private fun type(type: String?) = ",\"type\": ${type?.let { "\"$it\"" } ?: "null"}"
+
+    @Test
+    fun register_withImprovementType_createsAPendingImprovement() {
+        // When
+        val result =
+            register(
+                body(
+                    original = "It is expected that the guys will come this afternoon",
+                    corrected = "The guys are expected to come this afternoon",
+                    extra = type("IMPROVEMENT"),
+                ),
+            )
+
+        // Then
+        assertThat(result.response.status).isEqualTo(201)
+        assertThat(json(result)["type"].asText()).isEqualTo("IMPROVEMENT")
+        assertThat(json(result)["pending"].asBoolean()).isTrue()
+        assertThat(storedEntry(json(result)["id"].asText())["type"]).isEqualTo("IMPROVEMENT")
+    }
+
+    @Test
+    fun register_withoutOrWithNullType_createsAnError() {
+        // When
+        val without = register(body())
+        val explicit = register(body(extra = type(null)), key = UUID.randomUUID().toString())
+
+        // Then
+        assertThat(json(without)["type"].asText()).isEqualTo("ERROR")
+        assertThat(json(explicit)["type"].asText()).isEqualTo("ERROR")
+    }
+
+    @Test
+    fun register_withUnknownType_respondsBadRequestOnTypeAndCreatesNothing() {
+        // When
+        val result = register(body(extra = type("TYPO")))
+
+        // Then
+        assertThat(result.response.status).isEqualTo(400)
+        assertThat(json(result)["code"].asText()).isEqualTo("VALIDATION_ERROR")
+        assertThat(json(result)["errors"].map { it["field"].asText() }).contains("type")
+        assertThat(countRows()).isZero()
+    }
+
+    @Test
+    fun register_improvementWithBlankCorrectedText_respondsBadRequestOnCorrectedText() {
+        // When
+        val result = register(body(corrected = " ", extra = type("IMPROVEMENT")))
+
+        // Then
+        assertThat(result.response.status).isEqualTo(400)
+        assertThat(json(result)["errors"].map { it["field"].asText() }).contains("correctedText")
+    }
+
+    @Test
+    fun register_repeatingKeyWithTheSameImprovement_respondsOkWithTheSameEntry() {
+        // Given
+        val first = register(body(extra = type("IMPROVEMENT")))
+
+        // When
+        val second = register(body(extra = type("IMPROVEMENT")))
+
+        // Then
+        assertThat(second.response.status).isEqualTo(200)
+        assertThat(json(second)["id"]).isEqualTo(json(first)["id"])
+    }
+
+    @Test
+    fun register_repeatingKeyWithAnotherType_respondsConflictAndKeepsTheError() {
+        // Given
+        val first = register(body())
+
+        // When
+        val result = register(body(extra = type("IMPROVEMENT")))
+
+        // Then
+        assertThat(result.response.status).isEqualTo(409)
+        assertThat(json(result)["code"].asText()).isEqualTo("IDEMPOTENCY_KEY_REUSED")
+        assertThat(storedEntry(json(first)["id"].asText())["type"]).isEqualTo("ERROR")
+    }
+
+    @Test
+    fun register_repeatingAnImplicitErrorWithExplicitErrorType_respondsOkWithTheSameEntry() {
+        // Given
+        val first = register(body())
+
+        // When
+        val second = register(body(extra = type("ERROR")))
+
+        // Then
+        assertThat(second.response.status).isEqualTo(200)
+        assertThat(json(second)["id"]).isEqualTo(json(first)["id"])
+    }
+
+    @Test
+    fun register_repeatingAKeyOfAnEntryStoredBeforeTheType_respondsOkWithTheSameEntry() {
+        // Given
+        val first = register(body())
+        this.jdbcTemplate.update(
+            "update lessoner.entry set type = 'ERROR' where idempotency_key = ?::uuid",
+            this.key,
+        )
+
+        // When
+        val second = register(body())
+
+        // Then
+        assertThat(second.response.status).isEqualTo(200)
+        assertThat(json(second)["id"]).isEqualTo(json(first)["id"])
+    }
+
+    @Test
+    fun edit_withTypeOnly_changesTheTypeAndUpdatedAtAndNothingElse() {
+        // Given
+        val created = registerEntry(extra = explanation("Age goes with to be"))
+
+        // When
+        val result = edit(created["id"].asText(), """{"type": "IMPROVEMENT"}""")
+
+        // Then
+        assertThat(result.response.status).isEqualTo(200)
+        val entry = json(result)
+        assertThat(entry["type"].asText()).isEqualTo("IMPROVEMENT")
+        assertThat(entry["originalText"]).isEqualTo(created["originalText"])
+        assertThat(entry["correctedText"]).isEqualTo(created["correctedText"])
+        assertThat(entry["explanation"]).isEqualTo(created["explanation"])
+        assertThat(entry["occurredAt"]).isEqualTo(created["occurredAt"])
+        assertThat(Instant.parse(entry["updatedAt"].asText())).isAfter(Instant.parse(created["updatedAt"].asText()))
+    }
+
+    @Test
+    fun edit_withTheSameType_keepsUpdatedAt() {
+        // Given
+        val created = registerEntry()
+
+        // When
+        val result = edit(created["id"].asText(), """{"type": "ERROR"}""")
+
+        // Then
+        assertThat(result.response.status).isEqualTo(200)
+        assertThat(json(result)["updatedAt"]).isEqualTo(created["updatedAt"])
+    }
+
+    @Test
+    fun edit_anotherFieldOfAnImprovement_keepsTheType() {
+        // Given
+        val created = registerEntry(extra = type("IMPROVEMENT"))
+
+        // When
+        val result = edit(created["id"].asText(), """{"correctedText": "I am thirty"}""")
+
+        // Then
+        assertThat(json(result)["type"].asText()).isEqualTo("IMPROVEMENT")
+    }
+
+    @Test
+    fun edit_withUnknownType_respondsBadRequestOnTypeAndChangesNothing() {
+        // Given
+        val created = registerEntry()
+
+        // When
+        val result = edit(created["id"].asText(), """{"type": "TYPO"}""")
+
+        // Then
+        assertThat(result.response.status).isEqualTo(400)
+        assertThat(json(result)["errors"].map { it["field"].asText() }).contains("type")
+        assertThat(storedEntry(created["id"].asText())["type"]).isEqualTo("ERROR")
+    }
+
+    @Test
+    fun edit_theTypeWhileAClassIsInProgress_changesItAndKeepsTheClass() {
+        // Given
+        val past = finishedSession()
+        val created = registerEntry(extra = classSession(past))
+        insertSession()
+
+        // When
+        val result = edit(created["id"].asText(), """{"type": "IMPROVEMENT"}""")
+
+        // Then
+        assertThat(result.response.status).isEqualTo(200)
+        assertThat(json(result)["type"].asText()).isEqualTo("IMPROVEMENT")
+        assertThat(json(result)["classSessionId"].asText()).isEqualTo(past.toString())
+    }
+
+    @Test
+    fun get_anEntryStoredBeforeTheType_isAnError() {
+        // Given
+        val id = insertEntryOfOtherOwner()
+
+        // Then
+        assertThat(storedEntry(id)["type"]).isEqualTo("ERROR")
+    }
 }

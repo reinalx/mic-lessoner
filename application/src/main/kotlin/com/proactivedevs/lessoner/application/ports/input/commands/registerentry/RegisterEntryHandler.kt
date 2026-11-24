@@ -35,7 +35,15 @@ class RegisterEntryHandler(
         val correctedText = EntryText.of(command.correctedText)
         val explanation = Explanation.ofNullable(command.explanation)
         val tagIds = command.tagIds.mapTo(mutableSetOf(), ::TagId)
-        val fingerprint = Entry.fingerprintOf(originalText, correctedText, explanation, tagIds, command.classSession)
+        val fingerprint =
+            Entry.fingerprintOf(
+                originalText,
+                correctedText,
+                explanation,
+                tagIds,
+                command.classSession,
+                command.type,
+            )
 
         this.entryRepository
             .findByIdempotencyKey(ownerId, command.idempotencyKey)
@@ -55,6 +63,7 @@ class RegisterEntryHandler(
                 active ?: this.chosenSession(ownerId, command.classSession),
                 this.clock.instant(),
                 command.classSession,
+                command.type,
             )
         if (this.entryRepository.insertIfAbsent(entry, command.idempotencyKey, fingerprint)) {
             return RegisteredEntry(TaggedEntry(entry, tags), replayed = false)

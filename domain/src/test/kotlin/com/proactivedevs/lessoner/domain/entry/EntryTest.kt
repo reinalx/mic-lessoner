@@ -26,6 +26,7 @@ class EntryTest {
         tagIds: Set<TagId> = setOf(grammar),
         classSession: ClassSession? = null,
         requested: ClassSessionRequest = ClassSessionRequest.Unspecified,
+        type: EntryType = EntryType.ERROR,
     ) = Entry.register(
         owner,
         EntryText.of(original),
@@ -35,6 +36,7 @@ class EntryTest {
         classSession,
         now,
         requested,
+        type,
     )
 
     private fun fingerprint(
@@ -42,7 +44,15 @@ class EntryTest {
         original: String = "I have 30 years",
         tagIds: Set<TagId> = setOf(grammar),
         requested: ClassSessionRequest = ClassSessionRequest.Unspecified,
-    ) = Entry.fingerprintOf(EntryText.of(original), EntryText.of("I am 30 years old"), explanation, tagIds, requested)
+        type: EntryType = EntryType.ERROR,
+    ) = Entry.fingerprintOf(
+        EntryText.of(original),
+        EntryText.of("I am 30 years old"),
+        explanation,
+        tagIds,
+        requested,
+        type,
+    )
 
     private fun session(
         ownerId: OwnerId = owner,
@@ -379,5 +389,66 @@ class EntryTest {
 
         entry.ensureClassChangeAllowed(null, null)
         entry.ensureClassChangeAllowed(ClassSessionId.new(), null)
+    }
+
+    @Test
+    fun givenNoType_whenRegister_thenItIsAnError() {
+        assertThat(register().type).isEqualTo(EntryType.ERROR)
+    }
+
+    @Test
+    fun givenImprovement_whenRegister_thenItIsAnImprovementAndPendingLikeAnError() {
+        val entry = register(type = EntryType.IMPROVEMENT)
+
+        assertThat(entry.type).isEqualTo(EntryType.IMPROVEMENT)
+        assertThat(entry.isPending).isEqualTo(register().isPending)
+    }
+
+    @Test
+    fun givenAnotherType_whenEdit_thenTypeAndUpdatedAtChangeAndNothingElse() {
+        val entry = register(Explanation.of("x"))
+
+        val edited = entry.edit(EntryEdit(type = EntryType.IMPROVEMENT), later)
+
+        assertThat(edited.type).isEqualTo(EntryType.IMPROVEMENT)
+        assertThat(edited.updatedAt).isEqualTo(laterTruncated)
+        assertThat(edited.originalText).isEqualTo(entry.originalText)
+        assertThat(edited.correctedText).isEqualTo(entry.correctedText)
+        assertThat(edited.explanation).isEqualTo(entry.explanation)
+        assertThat(edited.tagIds).isEqualTo(entry.tagIds)
+        assertThat(edited.classSessionId).isEqualTo(entry.classSessionId)
+        assertThat(edited.occurredAt).isEqualTo(entry.occurredAt)
+    }
+
+    @Test
+    fun givenSameOrNoType_whenEdit_thenSameEntry() {
+        val entry = register(type = EntryType.IMPROVEMENT)
+
+        assertThat(entry.edit(EntryEdit(type = EntryType.IMPROVEMENT), later)).isSameAs(entry)
+        assertThat(entry.edit(EntryEdit(type = null), later)).isSameAs(entry)
+    }
+
+    @Test
+    fun givenOtherEdit_whenEdit_thenTypeIsKept() {
+        val edited = register(type = EntryType.IMPROVEMENT).edit(EntryEdit(correctedText = text("other")), later)
+
+        assertThat(edited.type).isEqualTo(EntryType.IMPROVEMENT)
+    }
+
+    @Test
+    fun givenErrorOrNoType_whenFingerprint_thenSame() {
+        assertThat(fingerprint(type = EntryType.ERROR)).isEqualTo(fingerprint())
+    }
+
+    @Test
+    fun givenImprovement_whenFingerprint_thenDiffers() {
+        assertThat(fingerprint(type = EntryType.IMPROVEMENT)).isNotEqualTo(fingerprint())
+    }
+
+    @Test
+    fun givenAnErrorContent_whenFingerprint_thenItMatchesTheOneBeforeTheType() {
+        val before = RequestFingerprint.of("I have 30 years", "I am 30 years old", null, grammar.value.toString())
+
+        assertThat(fingerprint()).isEqualTo(before)
     }
 }

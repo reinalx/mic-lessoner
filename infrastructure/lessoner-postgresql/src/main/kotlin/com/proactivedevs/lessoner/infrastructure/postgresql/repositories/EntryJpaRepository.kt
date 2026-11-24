@@ -14,16 +14,17 @@ interface EntryJpaRepository : JpaRepository<EntryDb, UUID> {
     @Modifying
     @Query(
         value =
-            "INSERT INTO lessoner.entry (id, owner_id, original_text, corrected_text, explanation, " +
+            "INSERT INTO lessoner.entry (id, owner_id, type, original_text, corrected_text, explanation, " +
                 "class_session_id, occurred_at, created_at, updated_at, idempotency_key, request_fingerprint) " +
-                "VALUES (:id, :ownerId, :originalText, :correctedText, :explanation, :classSessionId, :occurredAt, " +
-                ":createdAt, :updatedAt, :idempotencyKey, :requestFingerprint) " +
+                "VALUES (:id, :ownerId, :type, :originalText, :correctedText, :explanation, :classSessionId, " +
+                ":occurredAt, :createdAt, :updatedAt, :idempotencyKey, :requestFingerprint) " +
                 "ON CONFLICT (owner_id, idempotency_key) DO NOTHING",
         nativeQuery = true,
     )
     fun insertIfAbsent(
         @Param("id") id: UUID,
         @Param("ownerId") ownerId: UUID,
+        @Param("type") type: String,
         @Param("originalText") originalText: String,
         @Param("correctedText") correctedText: String,
         @Param("explanation") explanation: String?,

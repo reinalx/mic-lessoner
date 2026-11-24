@@ -261,4 +261,42 @@ class ClassSessionEntriesIT {
             assertThat(occurredAt).isBeforeOrEqualTo(it.toInstant())
         }
     }
+
+    private fun registerTyped(
+        original: String,
+        type: String,
+    ): String =
+        json(
+            this.client.post(
+                "/api/entries",
+                this.session,
+                """{"originalText": "$original", "correctedText": "corrected", "type": "$type"}""",
+                headers = mapOf("Idempotency-Key" to UUID.randomUUID().toString()),
+            ),
+        )["id"].asText()
+
+    @Test
+    fun list_ofAClassWithErrorsAndAnImprovement_countsByTypeAndFollowsTypeChanges() {
+        // Given
+        val active = json(this.client.post("/api/class-sessions", this.session, "{}"))["id"].asText()
+        val entries = listOf(registerTyped("a", "ERROR"), registerTyped("b", "ERROR"), registerTyped("c", "ERROR"))
+        registerTyped("d", "IMPROVEMENT")
+
+        // When
+        val before = json(entriesOf(active))
+        this.client.patch(
+            "/api/entries/${entries[0]}",
+            this.session,
+            """{"type": "IMPROVEMENT"}""",
+            this.client.newCsrfCookie(),
+        )
+        val after = json(entriesOf(active))
+
+        // Then
+        assertThat(before["errorCount"].asInt()).isEqualTo(3)
+        assertThat(before["improvementCount"].asInt()).isEqualTo(1)
+        assertThat(after["errorCount"].asInt()).isEqualTo(2)
+        assertThat(after["improvementCount"].asInt()).isEqualTo(2)
+        assertThat(after["entries"].map { it["type"].asText() }).containsOnly("ERROR", "IMPROVEMENT")
+    }
 }

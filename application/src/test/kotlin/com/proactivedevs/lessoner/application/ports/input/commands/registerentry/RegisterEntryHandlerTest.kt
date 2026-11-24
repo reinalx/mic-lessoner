@@ -11,6 +11,7 @@ import com.proactivedevs.lessoner.domain.classsession.ClassSessionId
 import com.proactivedevs.lessoner.domain.entry.ClassSessionRequest
 import com.proactivedevs.lessoner.domain.entry.Entry
 import com.proactivedevs.lessoner.domain.entry.EntryText
+import com.proactivedevs.lessoner.domain.entry.EntryType
 import com.proactivedevs.lessoner.domain.exceptions.ErrorCode
 import com.proactivedevs.lessoner.domain.exceptions.FunctionalException
 import com.proactivedevs.lessoner.domain.idempotency.IdempotencyKey
@@ -68,12 +69,14 @@ class RegisterEntryHandlerTest {
     private fun fingerprintOf(
         requested: ClassSessionRequest = ClassSessionRequest.Unspecified,
         tagIds: Set<TagId> = emptySet(),
+        type: EntryType = EntryType.ERROR,
     ) = Entry.fingerprintOf(
         EntryText.of("I have 30 years"),
         EntryText.of("I am 30 years old"),
         null,
         tagIds,
         requested,
+        type,
     )
 
     private fun tag(name: String) = Tag.create(this.owner, TagName.of(name), TagColor.INDIGO, this.now)
@@ -411,5 +414,61 @@ class RegisterEntryHandlerTest {
         }.isInstanceOfSatisfying(FunctionalException::class.java) {
             assertThat(it.code).isEqualTo(ErrorCode.IDEMPOTENCY_KEY_REUSED.code)
         }
+    }
+
+    @Test
+    fun givenImprovement_whenExecute_thenRegistersAnImprovement() {
+        // Given
+        every { currentOwner.get() } returns owner
+        val saved = slot<Entry>()
+        every { entryRepository.insertIfAbsent(capture(saved), key, any()) } returns true
+
+        // When
+        this.handler.execute(this.command.copy(type = EntryType.IMPROVEMENT))
+
+        // Then
+        assertThat(saved.captured.type).isEqualTo(EntryType.IMPROVEMENT)
+    }
+
+    @Test
+    fun givenNoType_whenExecute_thenRegistersAnError() {
+        // Given
+        every { currentOwner.get() } returns owner
+        val saved = slot<Entry>()
+        every { entryRepository.insertIfAbsent(capture(saved), key, any()) } returns true
+
+        // When
+        this.handler.execute(this.command)
+
+        // Then
+        assertThat(saved.captured.type).isEqualTo(EntryType.ERROR)
+    }
+
+    @Test
+    fun givenUsedKeyWithSameImprovement_whenExecute_thenReplays() {
+        // Given
+        every { currentOwner.get() } returns owner
+        val stored = existing(fingerprintOf(type = EntryType.IMPROVEMENT))
+        every { entryRepository.findByIdempotencyKey(owner, key) } returns stored
+
+        // When
+        val result = this.handler.execute(this.command.copy(type = EntryType.IMPROVEMENT))
+
+        // Then
+        assertThat(result.replayed).isTrue()
+    }
+
+    @Test
+    fun givenUsedKeyWithOtherType_whenExecute_thenFailsWithKeyReusedWithoutInserting() {
+        // Given
+        every { currentOwner.get() } returns owner
+        every { entryRepository.findByIdempotencyKey(owner, key) } returns existing(fingerprintOf())
+
+        // When / Then
+        assertThatThrownBy { this.handler.execute(this.command.copy(type = EntryType.IMPROVEMENT)) }
+            .isInstanceOfSatisfying(FunctionalException::class.java) {
+                assertThat(it.code).isEqualTo(ErrorCode.IDEMPOTENCY_KEY_REUSED.code)
+            }
+        verify(exactly = 0) { entryRepository.insertIfAbsent(any(), any(), any()) }
     }
 }

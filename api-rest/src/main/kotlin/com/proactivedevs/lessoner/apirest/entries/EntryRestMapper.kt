@@ -27,6 +27,11 @@ import java.util.UUID
 abstract class EntryRestMapper {
     @Mapping(source = "key", target = "idempotencyKey")
     @Mapping(source = "request.tagIds", target = "tagIds", defaultExpression = "java(java.util.Set.of())")
+    @Mapping(
+        source = "request.type",
+        target = "type",
+        defaultExpression = "java(com.proactivedevs.lessoner.domain.entry.EntryType.ERROR)",
+    )
     abstract fun toCommand(
         key: UUID,
         request: RegisterEntryRequestDTO,

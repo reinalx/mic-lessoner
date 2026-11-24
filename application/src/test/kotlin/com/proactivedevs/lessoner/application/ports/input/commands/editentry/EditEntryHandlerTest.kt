@@ -10,6 +10,7 @@ import com.proactivedevs.lessoner.domain.classsession.ClassSessionId
 import com.proactivedevs.lessoner.domain.entry.ClassSessionRequest
 import com.proactivedevs.lessoner.domain.entry.Entry
 import com.proactivedevs.lessoner.domain.entry.EntryText
+import com.proactivedevs.lessoner.domain.entry.EntryType
 import com.proactivedevs.lessoner.domain.entry.Explanation
 import com.proactivedevs.lessoner.domain.exceptions.ErrorCode
 import com.proactivedevs.lessoner.domain.exceptions.FunctionalException
@@ -70,12 +71,14 @@ class EditEntryHandlerTest {
         explanation: String? = null,
         tagIds: Set<UUID>? = null,
         classSession: ClassSessionRequest = ClassSessionRequest.Unspecified,
-    ) = EditEntryCommand(this.entry.id.value, originalText, correctedText, explanation, tagIds, classSession)
+        type: EntryType? = null,
+    ) = EditEntryCommand(this.entry.id.value, originalText, correctedText, explanation, tagIds, classSession, type)
 
     private fun placedIn(session: ClassSession) =
         Entry.restore(
             entry.id,
             owner,
+            entry.type,
             entry.originalText,
             entry.correctedText,
             entry.explanation,
@@ -419,5 +422,35 @@ class EditEntryHandlerTest {
             assertThat(it.code).isEqualTo(ErrorCode.ENTRY_NOT_FOUND.code)
         }
         verify(exactly = 0) { classSessionRepository.findActive(any()) }
+    }
+
+    @Test
+    fun givenOnlyType_whenExecute_thenUpdatesTheTypeWithoutLockingOrLookingForTheActiveClass() {
+        // Given
+        givenStoredEntry()
+        val updated = slot<Entry>()
+        every { entryRepository.update(capture(updated)) } just runs
+
+        // When
+        val result = this.handler.execute(command(type = EntryType.IMPROVEMENT))
+
+        // Then
+        assertThat(result.entry.type).isEqualTo(EntryType.IMPROVEMENT)
+        assertThat(updated.captured).isEqualTo(result.entry)
+        verify(exactly = 0) { classSessionRepository.lockOwner(any()) }
+        verify(exactly = 0) { classSessionRepository.findActive(any()) }
+    }
+
+    @Test
+    fun givenNoType_whenExecute_thenKeepsTheType() {
+        // Given
+        givenStoredEntry()
+        every { entryRepository.update(any()) } just runs
+
+        // When
+        val result = this.handler.execute(command(correctedText = "I am thirty"))
+
+        // Then
+        assertThat(result.entry.type).isEqualTo(EntryType.ERROR)
     }
 }

@@ -1,0 +1,3 @@
+ALTER TABLE entry
+    ADD COLUMN type VARCHAR(20) NOT NULL DEFAULT 'ERROR'
+        CONSTRAINT ck_entry_type CHECK (type IN ('ERROR', 'IMPROVEMENT'));

@@ -73,5 +73,6 @@ class EditEntryHandler(
                 ?: ExplanationEdit.Keep,
         tagIds = tagIds,
         classSession = classSession,
+        type = command.type,
     )
 }
