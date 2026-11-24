@@ -4,7 +4,6 @@ import com.proactivedevs.lessoner.apigenerator.openapi.api.EntriesApi
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EditEntryRequestDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryDetailDTO
-
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryPageDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.RegisterEntryRequestDTO
 import com.proactivedevs.lessoner.application.ports.input.commands.deleteentry.DeleteEntryCommand
@@ -15,7 +14,6 @@ import com.proactivedevs.lessoner.application.ports.input.commands.restoreentry.
 import com.proactivedevs.lessoner.application.ports.input.commands.restoreentry.RestoreEntryUseCase
 import com.proactivedevs.lessoner.application.ports.input.queries.getentry.GetEntryQuery
 import com.proactivedevs.lessoner.application.ports.input.queries.getentry.GetEntryUseCase
-
 import com.proactivedevs.lessoner.application.ports.input.queries.listentries.ListEntriesQuery
 import com.proactivedevs.lessoner.application.ports.input.queries.listentries.ListEntriesUseCase
 import org.springframework.http.HttpStatus
@@ -30,7 +28,6 @@ class EntriesController(
     private val deleteEntryUseCase: DeleteEntryUseCase,
     private val restoreEntryUseCase: RestoreEntryUseCase,
     private val getEntryUseCase: GetEntryUseCase,
-
     private val listEntriesUseCase: ListEntriesUseCase,
     private val mapper: EntryRestMapper,
 ) : EntriesApi {

@@ -13,12 +13,12 @@ import com.proactivedevs.lessoner.application.ports.input.commands.restoreentry.
 import com.proactivedevs.lessoner.application.ports.input.commands.restoreentry.RestoreEntryUseCase
 import com.proactivedevs.lessoner.application.ports.input.queries.getentry.GetEntryQuery
 import com.proactivedevs.lessoner.application.ports.input.queries.getentry.GetEntryUseCase
-import com.proactivedevs.lessoner.application.readmodels.entry.EntryDetail
-import com.proactivedevs.lessoner.application.readmodels.entry.TaggedEntry
-import com.proactivedevs.lessoner.domain.classsession.ClassSession
 import com.proactivedevs.lessoner.application.ports.input.queries.listentries.ListEntriesQuery
 import com.proactivedevs.lessoner.application.ports.input.queries.listentries.ListEntriesUseCase
+import com.proactivedevs.lessoner.application.readmodels.entry.EntryDetail
+import com.proactivedevs.lessoner.application.readmodels.entry.TaggedEntry
 import com.proactivedevs.lessoner.application.utils.searchs.SearchResult
+import com.proactivedevs.lessoner.domain.classsession.ClassSession
 import com.proactivedevs.lessoner.domain.classsession.ClassSessionId
 import com.proactivedevs.lessoner.domain.entry.ClassSessionRequest
 import com.proactivedevs.lessoner.domain.entry.Entry
@@ -77,6 +77,8 @@ class EntriesControllerTest {
 
     @Autowired
     private lateinit var getEntryUseCase: GetEntryUseCase
+
+    @Autowired
     private lateinit var listEntriesUseCase: ListEntriesUseCase
 
     private val key = UUID.randomUUID()
@@ -844,6 +846,8 @@ class EntriesControllerTest {
 
         @Bean
         fun getEntryUseCase(): GetEntryUseCase = mockk()
+
+        @Bean
         fun listEntriesUseCase(): ListEntriesUseCase = mockk()
     }
 }
