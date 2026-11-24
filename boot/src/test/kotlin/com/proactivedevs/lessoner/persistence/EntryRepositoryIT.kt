@@ -26,7 +26,9 @@ import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.dao.DataIntegrityViolationException
+import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.transaction.support.TransactionTemplate
+import java.sql.Timestamp
 import java.time.Instant
 import java.util.UUID
 
@@ -46,6 +48,9 @@ class EntryRepositoryIT {
 
     @Autowired
     private lateinit var entityManagerFactory: EntityManagerFactory
+
+    @Autowired
+    private lateinit var jdbcTemplate: JdbcTemplate
 
     private val ownerId = OwnerId(UUID.randomUUID())
     private val key = IdempotencyKey(UUID.randomUUID())
@@ -518,5 +523,194 @@ class EntryRepositoryIT {
                 ?.entry
                 ?.classSessionId,
         ).isEqualTo(session.id)
+    }
+
+    private val deletedAt = Instant.parse("2026-11-21T10:00:00Z")
+
+    private fun markDeleted(
+        entry: Entry,
+        owner: OwnerId = this.ownerId,
+        now: Instant = this.deletedAt,
+    ) = checkNotNull(this.transactionTemplate.execute { this.repository.markDeleted(owner, entry.id, now) })
+
+    private fun restore(
+        entry: Entry,
+        owner: OwnerId = this.ownerId,
+    ) = checkNotNull(this.transactionTemplate.execute { this.repository.restore(owner, entry.id) })
+
+    private fun purgeDeletedExcept(
+        entry: Entry,
+        owner: OwnerId = this.ownerId,
+    ) = this.transactionTemplate.executeWithoutResult { this.repository.purgeDeletedExcept(owner, entry.id) }
+
+    private fun deletedAtOf(entry: Entry): Instant? =
+        this.jdbcTemplate
+            .queryForList("SELECT deleted_at FROM lessoner.entry WHERE id = ?", entry.id.value)
+            .single()["deleted_at"]
+            ?.let { (it as Timestamp).toInstant() }
+
+    private fun rowsOf(entry: Entry): Int =
+        checkNotNull(
+            this.jdbcTemplate.queryForObject(
+                "SELECT count(*) FROM lessoner.entry WHERE id = ?",
+                Int::class.java,
+                entry.id.value,
+            ),
+        )
+
+    private fun tagRowsOf(entry: Entry): Int =
+        checkNotNull(
+            this.jdbcTemplate.queryForObject(
+                "SELECT count(*) FROM lessoner.entry_tag WHERE entry_id = ?",
+                Int::class.java,
+                entry.id.value,
+            ),
+        )
+
+    private fun findForUpdate(entry: Entry) =
+        this.transactionTemplate.execute { this.repository.findForUpdate(this.ownerId, entry.id) }
+
+    @Test
+    fun givenOwnEntry_whenMarkDeleted_thenTrueAndStoresTheDate() {
+        // Given
+        val entry = newEntry()
+        insert(entry)
+
+        // When
+        val marked = markDeleted(entry)
+
+        // Then
+        assertThat(marked).isTrue()
+        assertThat(deletedAtOf(entry)).isEqualTo(this.deletedAt)
+    }
+
+    @Test
+    fun givenDeletedEntry_whenMarkDeletedAgain_thenTrueAndKeepsTheFirstDate() {
+        // Given
+        val entry = newEntry()
+        insert(entry)
+        markDeleted(entry)
+
+        // When
+        val marked = markDeleted(entry, now = this.deletedAt.plusSeconds(5))
+
+        // Then
+        assertThat(marked).isTrue()
+        assertThat(deletedAtOf(entry)).isEqualTo(this.deletedAt)
+    }
+
+    @Test
+    fun givenEntryOfOtherOwnerOrMissing_whenMarkDeleted_thenFalseAndUntouched() {
+        // Given
+        val entry = newEntry(owner = OwnerId(UUID.randomUUID()))
+        insert(entry)
+
+        // When / Then
+        assertThat(markDeleted(entry)).isFalse()
+        assertThat(markDeleted(newEntry())).isFalse()
+        assertThat(deletedAtOf(entry)).isNull()
+    }
+
+    @Test
+    fun givenDeletedEntries_whenPurgeDeletedExcept_thenRemovesOnlyTheOthersOfTheOwnerWithTheirTags() {
+        // Given
+        val tag = newTag("Gramática")
+        val older = newEntry(tags = setOf(tag))
+        val last = newEntry(tags = setOf(tag))
+        val alive = newEntry(tags = setOf(tag))
+        val otherOwner = OwnerId(UUID.randomUUID())
+        val stranger = newEntry(owner = otherOwner)
+        insert(older)
+        insert(last, IdempotencyKey(UUID.randomUUID()))
+        insert(alive, IdempotencyKey(UUID.randomUUID()))
+        insert(stranger, IdempotencyKey(UUID.randomUUID()))
+        markDeleted(older)
+        markDeleted(last)
+        markDeleted(stranger, owner = otherOwner)
+
+        // When
+        purgeDeletedExcept(last)
+
+        // Then
+        assertThat(rowsOf(older)).isZero()
+        assertThat(tagRowsOf(older)).isZero()
+        assertThat(rowsOf(last)).isOne()
+        assertThat(tagRowsOf(last)).isOne()
+        assertThat(rowsOf(alive)).isOne()
+        assertThat(rowsOf(stranger)).isOne()
+    }
+
+    @Test
+    fun givenDeletedEntry_whenRestore_thenTrueAndReadsItBackIntact() {
+        // Given
+        val session = newSession()
+        val tag = newTag("Gramática")
+        val entry =
+            newEntry(explanation = Explanation.of("Age goes with to be"), tags = setOf(tag), classSession = session)
+        insert(entry)
+        markDeleted(entry)
+
+        // When
+        val restored = restore(entry)
+
+        // Then
+        assertThat(restored).isTrue()
+        assertThat(deletedAtOf(entry)).isNull()
+        assertThat(findForUpdate(entry)).isEqualTo(entry)
+    }
+
+    @Test
+    fun givenEntryNotDeleted_whenRestore_thenTrueAndUnchanged() {
+        // Given
+        val entry = newEntry()
+        insert(entry)
+
+        // When / Then
+        assertThat(restore(entry)).isTrue()
+        assertThat(findForUpdate(entry)).isEqualTo(entry)
+    }
+
+    @Test
+    fun givenDeletedEntryOfOtherOwnerOrPurged_whenRestore_thenFalse() {
+        // Given
+        val otherOwner = OwnerId(UUID.randomUUID())
+        val stranger = newEntry(owner = otherOwner)
+        insert(stranger)
+        markDeleted(stranger, owner = otherOwner)
+
+        // When / Then
+        assertThat(restore(stranger)).isFalse()
+        assertThat(deletedAtOf(stranger)).isNotNull()
+        assertThat(restore(newEntry())).isFalse()
+    }
+
+    @Test
+    fun givenDeletedEntry_whenFindByIdempotencyKey_thenStillFindsIt() {
+        // Given
+        val entry = newEntry()
+        insert(entry)
+        markDeleted(entry)
+
+        // When
+        val found = this.repository.findByIdempotencyKey(this.ownerId, this.key)
+
+        // Then
+        assertThat(found?.entry).isEqualTo(entry)
+    }
+
+    @Test
+    fun givenDeletedEntry_whenReadByClassSessionOrForUpdate_thenItIsNotThere() {
+        // Given
+        val session = newSession()
+        val kept = newEntry(classSession = session)
+        val deleted = newEntry(classSession = session)
+        insert(kept)
+        insert(deleted, IdempotencyKey(UUID.randomUUID()))
+        markDeleted(deleted)
+
+        // When / Then
+        assertThat(this.repository.findByClassSession(this.ownerId, session.id)).containsExactly(kept)
+        assertThat(this.repository.findByClassSessions(this.ownerId, listOf(session.id))).containsExactly(kept)
+        assertThat(findForUpdate(deleted)).isNull()
     }
 }

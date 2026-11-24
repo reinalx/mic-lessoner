@@ -54,6 +54,12 @@ class AuthClient(
         csrf: Cookie? = newCsrfCookie(),
     ): MvcResult = sendWithCsrf(HttpMethod.PATCH, path, csrf, session, body)
 
+    fun delete(
+        path: String,
+        session: Cookie?,
+        csrf: Cookie? = newCsrfCookie(),
+    ): MvcResult = sendWithCsrf(HttpMethod.DELETE, path, csrf, session, null)
+
     fun newSession(): Cookie {
         val result = logIn()
         check(result.response.status == 204) { "Login failed with ${result.response.status}" }

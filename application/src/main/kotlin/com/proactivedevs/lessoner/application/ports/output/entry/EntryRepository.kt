@@ -6,6 +6,7 @@ import com.proactivedevs.lessoner.domain.entry.EntryId
 import com.proactivedevs.lessoner.domain.idempotency.IdempotencyKey
 import com.proactivedevs.lessoner.domain.idempotency.RequestFingerprint
 import com.proactivedevs.lessoner.domain.owner.OwnerId
+import java.time.Instant
 
 interface EntryRepository {
     fun insertIfAbsent(
@@ -35,4 +36,20 @@ interface EntryRepository {
     ): Entry?
 
     fun update(entry: Entry)
+
+    fun markDeleted(
+        ownerId: OwnerId,
+        id: EntryId,
+        now: Instant,
+    ): Boolean
+
+    fun purgeDeletedExcept(
+        ownerId: OwnerId,
+        id: EntryId,
+    )
+
+    fun restore(
+        ownerId: OwnerId,
+        id: EntryId,
+    ): Boolean
 }

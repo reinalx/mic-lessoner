@@ -50,7 +50,7 @@ class TagRepositoryIT {
     private fun registerEntryWith(
         vararg tags: Tag,
         ownerId: OwnerId = this.owner,
-    ) {
+    ): Entry {
         val entry =
             Entry.register(
                 ownerId,
@@ -74,6 +74,7 @@ class TagRepositoryIT {
                 ),
             )
         }
+        return entry
     }
 
     private fun claim(ownerId: OwnerId) =
@@ -142,6 +143,23 @@ class TagRepositoryIT {
             entry(once.id, 1L),
             entry(unused.id, 0L),
         )
+    }
+
+    @Test
+    fun givenDeletedEntry_whenFindUsages_thenItsTagsDoNotCountIt() {
+        // Given
+        val phrasalVerbs = tag("Phrasal verbs")
+        save(phrasalVerbs)
+        val deleted = registerEntryWith(phrasalVerbs)
+        this.transactionTemplate.executeWithoutResult {
+            this.entryRepository.markDeleted(owner, deleted.id, now)
+        }
+
+        // When
+        val usages = this.tagRepository.findUsages(owner).associate { it.tag.id to it.entries }
+
+        // Then
+        assertThat(usages).containsOnly(entry(phrasalVerbs.id, 0L))
     }
 
     @Test

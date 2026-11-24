@@ -46,9 +46,13 @@ interface EntryJpaRepository : JpaRepository<EntryDb, UUID> {
         @Param("tagId") tagId: UUID,
     )
 
+    @Query(
+        value = "SELECT * FROM lessoner.entry WHERE owner_id = :ownerId AND idempotency_key = :idempotencyKey",
+        nativeQuery = true,
+    )
     fun findByOwnerIdAndIdempotencyKey(
-        ownerId: UUID,
-        idempotencyKey: UUID,
+        @Param("ownerId") ownerId: UUID,
+        @Param("idempotencyKey") idempotencyKey: UUID,
     ): EntryDb?
 
     fun findByOwnerIdAndClassSessionIdOrderByOccurredAtDescCreatedAtDesc(
@@ -62,4 +66,37 @@ interface EntryJpaRepository : JpaRepository<EntryDb, UUID> {
         @Param("id") id: UUID,
         @Param("ownerId") ownerId: UUID,
     ): EntryDb?
+
+    @Modifying(clearAutomatically = true)
+    @Query(
+        value =
+            "UPDATE lessoner.entry SET deleted_at = COALESCE(deleted_at, :now) " +
+                "WHERE id = :id AND owner_id = :ownerId",
+        nativeQuery = true,
+    )
+    fun markDeleted(
+        @Param("id") id: UUID,
+        @Param("ownerId") ownerId: UUID,
+        @Param("now") now: Instant,
+    ): Int
+
+    @Modifying(clearAutomatically = true)
+    @Query(
+        value = "DELETE FROM lessoner.entry WHERE owner_id = :ownerId AND deleted_at IS NOT NULL AND id <> :id",
+        nativeQuery = true,
+    )
+    fun purgeDeletedExcept(
+        @Param("ownerId") ownerId: UUID,
+        @Param("id") id: UUID,
+    ): Int
+
+    @Modifying(clearAutomatically = true)
+    @Query(
+        value = "UPDATE lessoner.entry SET deleted_at = NULL WHERE id = :id AND owner_id = :ownerId",
+        nativeQuery = true,
+    )
+    fun restore(
+        @Param("id") id: UUID,
+        @Param("ownerId") ownerId: UUID,
+    ): Int
 }

@@ -49,3 +49,34 @@ patch:
             $ref: '../../components/class-sessions/components.yml#/components/schemas/ClassSessionAlreadyActiveProblem'
     '500':
       $ref: '../../components/errors/components.yml#/components/responses/InternalServerError'
+delete:
+  tags: [entries]
+  operationId: deleteEntry
+  summary: Delete an entry
+  description: >
+    Deletes an entry of the authenticated owner. Until the owner deletes another entry it can be restored with
+    POST /entries/{id}/restore; deleting another one deletes it for good. Deleting an entry that is already deleted
+    and still restorable answers 204 again.
+  security:
+    - sessionCookie: []
+      csrfHeader: []
+  parameters:
+    - $ref: '../../components/entries/components.yml#/components/parameters/EntryId'
+  responses:
+    '204':
+      description: The entry is deleted
+    '400':
+      $ref: '../../components/errors/components.yml#/components/responses/BadRequest'
+    '401':
+      $ref: '../../components/errors/components.yml#/components/responses/Unauthorized'
+    '403':
+      $ref: '../../components/errors/components.yml#/components/responses/Forbidden'
+    '404':
+      description: >
+        The entry does not exist, belongs to another user or can no longer be restored (ENTRY_NOT_FOUND).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/errors/components.yml#/components/schemas/Problem'
+    '500':
+      $ref: '../../components/errors/components.yml#/components/responses/InternalServerError'

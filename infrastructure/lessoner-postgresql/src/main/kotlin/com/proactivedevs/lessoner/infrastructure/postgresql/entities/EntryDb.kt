@@ -12,12 +12,14 @@ import jakarta.persistence.Id
 import jakarta.persistence.JoinColumn
 import jakarta.persistence.Table
 import org.hibernate.annotations.JdbcTypeCode
+import org.hibernate.annotations.SQLRestriction
 import org.hibernate.type.SqlTypes
 import java.time.Instant
 import java.util.UUID
 
 @Entity
 @Table(name = "entry")
+@SQLRestriction("deleted_at is null")
 class EntryDb(
     @Id
     var id: UUID = UUID(0, 0),
@@ -43,4 +45,5 @@ class EntryDb(
     @JdbcTypeCode(SqlTypes.CHAR)
     @Column(length = 64)
     var requestFingerprint: String = "",
+    var deletedAt: Instant? = null,
 )

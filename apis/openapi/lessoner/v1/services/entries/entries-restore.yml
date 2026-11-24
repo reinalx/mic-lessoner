@@ -1,0 +1,33 @@
+post:
+  tags: [entries]
+  operationId: restoreEntry
+  summary: Restore a deleted entry
+  description: >
+    Undoes the deletion of an entry of the authenticated owner and returns it exactly as it was. Only the last
+    deleted entry can be restored. Restoring an entry that is not deleted returns it unchanged.
+  security:
+    - sessionCookie: []
+      csrfHeader: []
+  parameters:
+    - $ref: '../../components/entries/components.yml#/components/parameters/EntryId'
+  responses:
+    '200':
+      description: The restored entry
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/entries/components.yml#/components/schemas/Entry'
+    '400':
+      $ref: '../../components/errors/components.yml#/components/responses/BadRequest'
+    '401':
+      $ref: '../../components/errors/components.yml#/components/responses/Unauthorized'
+    '403':
+      $ref: '../../components/errors/components.yml#/components/responses/Forbidden'
+    '404':
+      description: The entry does not exist, belongs to another user or can no longer be restored (ENTRY_NOT_FOUND).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/errors/components.yml#/components/schemas/Problem'
+    '500':
+      $ref: '../../components/errors/components.yml#/components/responses/InternalServerError'
