@@ -1,0 +1,25 @@
+apis/openapi/lessoner/openapi-rest.yml
+  s_04ed55dd4aa831::t_51193911ccba20 36-37,89-90
+apis/openapi/lessoner/v1/components/entries/components.yml
+  s_04ed55dd4aa831::t_ea9302bc0d8fb4 191-199
+apis/openapi/lessoner/v1/services/entries/entries-pending-count.yml
+  s_04ed55dd4aa831::t_ad4015fecbc478 1-18
+apis/openapi/lessoner/v1/services/entries/entries.yml
+  s_04ed55dd4aa831::t_5205bad9b160ba 84-90
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "2f11f98b48e5cf0464ecd8075d87a4ae9f05766a",
+  "prompts": {},
+  "sessions": {
+    "s_04ed55dd4aa831": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5d5b6b2e-716c-4bb4-984a-bead20414915",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
