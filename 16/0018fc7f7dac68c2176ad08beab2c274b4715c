@@ -1,0 +1,19 @@
+openspec/changes/40-pendientes-completar/tasks.md
+  s_90e3f64df84c81::t_39fa7eafdfacf4 3,12,17,19,22,28,34,39,45,52,57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "160018fc7f7dac68c2176ad08beab2c274b4715c",
+  "prompts": {},
+  "sessions": {
+    "s_90e3f64df84c81": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_90e3f64df84c81",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
