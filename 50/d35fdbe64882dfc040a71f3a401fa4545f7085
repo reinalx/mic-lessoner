@@ -1,0 +1,21 @@
+boot/src/test/kotlin/com/proactivedevs/lessoner/entries/EntryDetailIT.kt
+  s_04ed55dd4aa831::t_aa43da6d9440c1 1-250
+openspec/changes/63-ver-detalle-entrada/tasks.md
+  s_04ed55dd4aa831::t_d065a3228d8027 3,12,14,21,27,34,43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "50d35fdbe64882dfc040a71f3a401fa4545f7085",
+  "prompts": {},
+  "sessions": {
+    "s_04ed55dd4aa831": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5d5b6b2e-716c-4bb4-984a-bead20414915",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
