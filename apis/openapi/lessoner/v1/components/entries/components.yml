@@ -196,7 +196,7 @@ components:
           type: integer
           format: int64
           minimum: 0
-          description: Entries of the owner that match the request
+          description: Entries of the owner that match all the filters of the request
         totalPages:
           type: integer
           format: int32
