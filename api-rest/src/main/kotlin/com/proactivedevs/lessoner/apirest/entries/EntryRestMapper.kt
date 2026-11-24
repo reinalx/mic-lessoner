@@ -11,9 +11,9 @@ import com.proactivedevs.lessoner.apigenerator.openapi.api.model.RegisterEntryRe
 import com.proactivedevs.lessoner.apirest.tags.TagRestMapper
 import com.proactivedevs.lessoner.application.ports.input.commands.editentry.EditEntryCommand
 import com.proactivedevs.lessoner.application.ports.input.commands.registerentry.RegisterEntryCommand
-import com.proactivedevs.lessoner.application.readmodels.entry.EntryDetail
 import com.proactivedevs.lessoner.application.ports.output.entry.ClassSessionFilter
 import com.proactivedevs.lessoner.application.ports.output.entry.EntryFilters
+import com.proactivedevs.lessoner.application.readmodels.entry.EntryDetail
 import com.proactivedevs.lessoner.application.readmodels.entry.TaggedEntry
 import com.proactivedevs.lessoner.application.utils.searchs.SearchResult
 import com.proactivedevs.lessoner.domain.classsession.ClassSession
