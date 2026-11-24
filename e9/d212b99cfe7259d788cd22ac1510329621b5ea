@@ -1,0 +1,23 @@
+boot/src/test/kotlin/com/proactivedevs/lessoner/entries/EntryListIT.kt
+  s_04ed55dd4aa831::t_994c177f011669 1-285
+boot/src/test/kotlin/com/proactivedevs/lessoner/persistence/EntryRepositoryIT.kt
+  s_04ed55dd4aa831::t_52949d0e10fc96 527,717-835
+openspec/changes/54-ver-entradas-tabla/tasks.md
+  s_04ed55dd4aa831::t_197fb769585ede 3,11,13,20,22,31,38,44,49
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "e9d212b99cfe7259d788cd22ac1510329621b5ea",
+  "prompts": {},
+  "sessions": {
+    "s_04ed55dd4aa831": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5d5b6b2e-716c-4bb4-984a-bead20414915",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}

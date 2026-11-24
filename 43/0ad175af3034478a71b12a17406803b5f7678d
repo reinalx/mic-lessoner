@@ -1,0 +1,23 @@
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/entries/EntriesController.kt
+  s_04ed55dd4aa831::t_da0457390f98fe 6,14-15,27,42-47
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/entries/EntryRestMapper.kt
+  s_04ed55dd4aa831::t_e4641da5684374 6,12,50-58
+api-rest/src/test/kotlin/com/proactivedevs/lessoner/apirest/entries/EntriesControllerTest.kt
+  s_04ed55dd4aa831::t_217ee292207e3e 14-15,17,39-40,50,74-76,701-757,765,772-773
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "430ad175af3034478a71b12a17406803b5f7678d",
+  "prompts": {},
+  "sessions": {
+    "s_04ed55dd4aa831": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5d5b6b2e-716c-4bb4-984a-bead20414915",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}

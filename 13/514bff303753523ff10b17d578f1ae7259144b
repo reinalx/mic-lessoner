@@ -1,0 +1,27 @@
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listentries/ListEntriesHandler.kt
+  s_04ed55dd4aa831::t_912fd3dc234bf6 1-29
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listentries/ListEntriesQuery.kt
+  s_04ed55dd4aa831::t_125123c761fa33 1-6
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listentries/ListEntriesUseCase.kt
+  s_04ed55dd4aa831::t_f99b4888fe8e58 1-8
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/output/entry/EntryRepository.kt
+  s_04ed55dd4aa831::t_9584a43c603f2c 3,34-39
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listentries/ListEntriesHandlerTest.kt
+  s_04ed55dd4aa831::t_d56729b5a522c4 1-78
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "13514bff303753523ff10b17d578f1ae7259144b",
+  "prompts": {},
+  "sessions": {
+    "s_04ed55dd4aa831": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5d5b6b2e-716c-4bb4-984a-bead20414915",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
