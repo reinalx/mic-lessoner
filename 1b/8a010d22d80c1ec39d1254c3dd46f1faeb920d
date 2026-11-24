@@ -1,0 +1,27 @@
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/classsessions/ClassSessionsController.kt
+  s_04ed55dd4aa831::t_a5bcfee0bade41 10
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/entries/EntriesController.kt
+  s_04ed55dd4aa831::t_8435d0b647b967 7,10-11,22,26,55-60,62-64,88-102
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/entries/EntryRestMapper.kt
+  s_04ed55dd4aa831::t_b5ba4e800b550a 7,12-13,21,23,26,65-86,110-113
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/parameters/RegionZone.kt
+  s_04ed55dd4aa831::t_f76911fa7b9097 1-15
+api-rest/src/test/kotlin/com/proactivedevs/lessoner/apirest/entries/EntriesControllerTest.kt
+  s_04ed55dd4aa831::t_5e9fe625de91cd 18,28,35,60-61,807-920
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "1b8a010d22d80c1ec39d1254c3dd46f1faeb920d",
+  "prompts": {},
+  "sessions": {
+    "s_04ed55dd4aa831": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5d5b6b2e-716c-4bb4-984a-bead20414915",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
