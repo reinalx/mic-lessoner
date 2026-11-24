@@ -343,4 +343,14 @@ class EntryDeletionIT {
         // When / Then
         assertNotFound(this.client.patch("/api/entries/$id", this.session, """{"explanation": "Because"}"""))
     }
+
+    @Test
+    fun get_deletedEntry_respondsNotFound() {
+        // Given
+        val id = register()["id"].asText()
+        delete(id)
+
+        // When / Then
+        assertNotFound(this.client.get("/api/entries/$id", this.session))
+    }
 }
