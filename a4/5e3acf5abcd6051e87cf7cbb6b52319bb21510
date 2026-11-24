@@ -1,0 +1,25 @@
+openspec/changes/54-ver-entradas-tabla/design.md
+  s_04ed55dd4aa831::t_b938e5434f2c7b 1-174
+openspec/changes/54-ver-entradas-tabla/proposal.md
+  s_04ed55dd4aa831::t_8be0a70ed5f7c7 1-67
+openspec/changes/54-ver-entradas-tabla/specs/entries/spec.md
+  s_04ed55dd4aa831::t_f8b30274e92531 1-84
+openspec/changes/54-ver-entradas-tabla/tasks.md
+  s_04ed55dd4aa831::t_dd964ad7dd9ae5 1-51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "a45e3acf5abcd6051e87cf7cbb6b52319bb21510",
+  "prompts": {},
+  "sessions": {
+    "s_04ed55dd4aa831": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5d5b6b2e-716c-4bb4-984a-bead20414915",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
