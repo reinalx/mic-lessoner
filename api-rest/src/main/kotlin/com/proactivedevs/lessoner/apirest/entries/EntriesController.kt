@@ -5,8 +5,11 @@ import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EditEntryReques
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryDetailDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryPageDTO
+import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryTypeDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PendingEntryCountDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.RegisterEntryRequestDTO
+import com.proactivedevs.lessoner.apirest.errors.InvalidRequestParameterException
+import com.proactivedevs.lessoner.apirest.parameters.regionZone
 import com.proactivedevs.lessoner.application.ports.input.commands.deleteentry.DeleteEntryCommand
 import com.proactivedevs.lessoner.application.ports.input.commands.deleteentry.DeleteEntryUseCase
 import com.proactivedevs.lessoner.application.ports.input.commands.editentry.EditEntryUseCase
@@ -19,10 +22,11 @@ import com.proactivedevs.lessoner.application.ports.input.queries.getentry.GetEn
 import com.proactivedevs.lessoner.application.ports.input.queries.getentry.GetEntryUseCase
 import com.proactivedevs.lessoner.application.ports.input.queries.listentries.ListEntriesQuery
 import com.proactivedevs.lessoner.application.ports.input.queries.listentries.ListEntriesUseCase
-import com.proactivedevs.lessoner.application.ports.output.entry.EntryFilters
+import com.proactivedevs.lessoner.domain.entry.OccurrencePeriod
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.RestController
+import java.time.LocalDate
 import java.util.UUID
 
 @RestController
@@ -52,8 +56,16 @@ class EntriesController(
         page: Int,
         size: Int,
         pending: Boolean?,
+        occurredFrom: LocalDate?,
+        occurredTo: LocalDate?,
+        timeZone: String?,
+        type: EntryTypeDTO?,
+        tagId: List<UUID>?,
+        classSession: String?,
     ): ResponseEntity<EntryPageDTO> {
-        val query = ListEntriesQuery(EntryFilters(pending), page, size)
+        val period = occurrencePeriod(occurredFrom, occurredTo, timeZone)
+        val filters = this.mapper.toFilters(pending, period, type, tagId.orEmpty(), classSession)
+        val query = ListEntriesQuery(filters, page, size)
         return ResponseEntity.ok(this.mapper.toPageDto(this.listEntriesUseCase.execute(query)))
     }
 
@@ -80,4 +92,19 @@ class EntriesController(
 
     override fun getEntry(id: UUID): ResponseEntity<EntryDetailDTO> =
         ResponseEntity.ok(this.mapper.toDto(this.getEntryUseCase.execute(GetEntryQuery(id))))
+
+    private fun occurrencePeriod(
+        from: LocalDate?,
+        to: LocalDate?,
+        timeZone: String?,
+    ): OccurrencePeriod? {
+        if (from == null && to == null) return null
+        val zone = regionZone(timeZone)
+        if (from != null && to != null && to < from) throw InvalidRequestParameterException(OCCURRED_TO)
+        return OccurrencePeriod.of(from, to, zone)
+    }
+
+    private companion object {
+        const val OCCURRED_TO = "occurredTo"
+    }
 }
