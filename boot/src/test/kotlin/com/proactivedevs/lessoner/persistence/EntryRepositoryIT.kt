@@ -1,6 +1,7 @@
 package com.proactivedevs.lessoner.persistence
 
 import com.proactivedevs.lessoner.application.ports.output.classsession.ClassSessionRepository
+import com.proactivedevs.lessoner.application.ports.output.entry.ClassSessionFilter
 import com.proactivedevs.lessoner.application.ports.output.entry.EntryFilters
 import com.proactivedevs.lessoner.application.ports.output.entry.EntryRepository
 import com.proactivedevs.lessoner.application.ports.output.tag.TagRepository
@@ -16,22 +17,31 @@ import com.proactivedevs.lessoner.domain.entry.EntryText
 import com.proactivedevs.lessoner.domain.entry.EntryType
 import com.proactivedevs.lessoner.domain.entry.Explanation
 import com.proactivedevs.lessoner.domain.entry.ExplanationEdit
+import com.proactivedevs.lessoner.domain.entry.OccurrencePeriod
 import com.proactivedevs.lessoner.domain.idempotency.IdempotencyKey
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import com.proactivedevs.lessoner.domain.tag.Tag
 import com.proactivedevs.lessoner.domain.tag.TagColor
+import com.proactivedevs.lessoner.domain.tag.TagId
 import com.proactivedevs.lessoner.domain.tag.TagName
 import jakarta.persistence.EntityManagerFactory
 import org.assertj.core.api.Assertions.assertThat
 import org.hibernate.SessionFactory
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.assertThrows
+import org.junit.jupiter.api.extension.ExtendWith
 import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.boot.logging.LogLevel
+import org.springframework.boot.logging.LoggingSystem
+import org.springframework.boot.test.system.CapturedOutput
+import org.springframework.boot.test.system.OutputCaptureExtension
 import org.springframework.dao.DataIntegrityViolationException
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.transaction.support.TransactionTemplate
 import java.sql.Timestamp
 import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import java.util.UUID
 
 @IntegrationTest
@@ -964,5 +974,208 @@ class EntryRepositoryIT {
         // Then
         assertThat(page.items.map { it.id }).containsExactly(kept.id)
         assertThat(count).isEqualTo(1)
+    }
+
+    private val madrid = ZoneId.of("Europe/Madrid")
+
+    private fun october() = OccurrencePeriod.of(LocalDate.of(2026, 10, 1), LocalDate.of(2026, 10, 31), this.madrid)
+
+    private fun insertAll(vararg entries: Entry) = entries.forEach { insert(it, IdempotencyKey(UUID.randomUUID())) }
+
+    private fun assertFound(
+        filters: EntryFilters,
+        vararg expected: Entry,
+    ) {
+        val page = this.repository.findPage(this.ownerId, filters, 0, 50)
+        assertThat(page.items.map { it.id }).containsExactly(*expected.map { it.id }.toTypedArray())
+        assertThat(page.totalElements).isEqualTo(expected.size.toLong())
+        assertThat(this.repository.count(this.ownerId, filters)).isEqualTo(page.totalElements)
+    }
+
+    @Test
+    fun givenEntriesAroundTheLimitsOfOctoberInMadrid_whenFindPageWithPeriod_thenOnlyThoseOfOctober() {
+        // Given
+        val lastOfSeptember = newEntry(occurredAt = "2026-09-30T21:30:00Z")
+        val octoberMidnight = newEntry(occurredAt = "2026-09-30T22:00:00Z")
+        val firstOfOctober = newEntry(occurredAt = "2026-09-30T22:10:00Z")
+        val lastOfOctober = newEntry(occurredAt = "2026-10-31T22:50:00Z")
+        val novemberMidnight = newEntry(occurredAt = "2026-10-31T23:00:00Z")
+        val firstOfNovember = newEntry(occurredAt = "2026-10-31T23:05:00Z")
+        insertAll(lastOfSeptember, octoberMidnight, firstOfOctober, lastOfOctober, novemberMidnight, firstOfNovember)
+
+        // When / Then
+        assertFound(EntryFilters(period = october()), lastOfOctober, firstOfOctober, octoberMidnight)
+        assertFound(
+            EntryFilters(period = OccurrencePeriod.of(LocalDate.of(2026, 10, 1), null, this.madrid)),
+            firstOfNovember,
+            novemberMidnight,
+            lastOfOctober,
+            firstOfOctober,
+            octoberMidnight,
+        )
+        assertFound(
+            EntryFilters(period = OccurrencePeriod.of(null, LocalDate.of(2026, 10, 31), this.madrid)),
+            lastOfOctober,
+            firstOfOctober,
+            octoberMidnight,
+            lastOfSeptember,
+        )
+    }
+
+    @Test
+    fun givenBothTypes_whenFindPageWithType_thenOnlyThatType() {
+        // Given
+        val error = newEntry(occurredAt = "2026-10-10T10:00:00Z")
+        val improvement = newEntry(occurredAt = "2026-10-11T10:00:00Z", type = EntryType.IMPROVEMENT)
+        insertAll(error, improvement)
+
+        // When / Then
+        assertFound(EntryFilters(type = EntryType.ERROR), error)
+        assertFound(EntryFilters(type = EntryType.IMPROVEMENT), improvement)
+        assertFound(EntryFilters(), improvement, error)
+    }
+
+    @Test
+    fun givenEntriesWithSeveralTags_whenFindPageWithTags_thenAnyOfThemOnceEach() {
+        // Given
+        val grammar = newTag("Gramática")
+        val tenses = newTag("Tiempos verbales")
+        val prepositions = newTag("Preposiciones")
+        val withGrammar = newEntry(tags = setOf(grammar), occurredAt = "2026-10-10T10:00:00Z")
+        val withTenses = newEntry(tags = setOf(tenses), occurredAt = "2026-10-11T10:00:00Z")
+        val withBoth = newEntry(tags = setOf(grammar, tenses), occurredAt = "2026-10-12T10:00:00Z")
+        val withPrepositions = newEntry(tags = setOf(prepositions), occurredAt = "2026-10-13T10:00:00Z")
+        val untagged = newEntry(occurredAt = "2026-10-14T10:00:00Z")
+        insertAll(withGrammar, withTenses, withBoth, withPrepositions, untagged)
+
+        // When / Then
+        assertFound(EntryFilters(tagIds = setOf(grammar.id, tenses.id)), withBoth, withTenses, withGrammar)
+        assertFound(EntryFilters(tagIds = setOf(TagId(UUID.randomUUID()))))
+    }
+
+    @Test
+    fun givenEntriesInAndOutOfClasses_whenFindPageWithClassSession_thenOnlyThatClassOrNone() {
+        // Given
+        val finished = newFinishedSession()
+        val active = newSession()
+        val inFinished = newEntry(classSession = finished, occurredAt = "2026-10-10T10:00:00Z")
+        val inActive = newEntry(classSession = active, occurredAt = "2026-10-11T10:00:00Z")
+        val withoutClass = newEntry(occurredAt = "2026-10-12T10:00:00Z")
+        insertAll(inFinished, inActive, withoutClass)
+
+        // When / Then
+        assertFound(EntryFilters(classSession = ClassSessionFilter.Of(finished.id)), inFinished)
+        assertFound(EntryFilters(classSession = ClassSessionFilter.None), withoutClass)
+        assertFound(EntryFilters(classSession = ClassSessionFilter.Of(ClassSessionId.new())))
+    }
+
+    @Test
+    fun givenEveryFilterTogether_whenFindPage_thenOnlyEntriesMatchingAllOfThemMostRecentFirst() {
+        // Given
+        val grammar = newTag("Gramática")
+        val match = { at: String -> newEntry(tags = setOf(grammar), occurredAt = at) }
+        val older = match("2026-10-10T10:00:00Z")
+        val newer = match("2026-10-20T10:00:00Z")
+        val complete =
+            newEntry(explanation = Explanation.of("x"), tags = setOf(grammar), occurredAt = "2026-10-11T10:00:00Z")
+        val improvement =
+            newEntry(tags = setOf(grammar), occurredAt = "2026-10-12T10:00:00Z", type = EntryType.IMPROVEMENT)
+        val untagged = newEntry(occurredAt = "2026-10-13T10:00:00Z")
+        val inSeptember = match("2026-09-20T10:00:00Z")
+        val inClass = newEntry(tags = setOf(grammar), classSession = newSession(), occurredAt = "2026-10-14T10:00:00Z")
+        val deleted = match("2026-10-15T10:00:00Z")
+        insertAll(older, newer, complete, improvement, untagged, inSeptember, inClass, deleted)
+        markDeleted(deleted)
+        insertAll(newEntry(OwnerId(UUID.randomUUID()), tags = setOf(grammar), occurredAt = "2026-10-16T10:00:00Z"))
+
+        // When / Then
+        assertFound(
+            EntryFilters(
+                pending = true,
+                period = october(),
+                type = EntryType.ERROR,
+                tagIds = setOf(grammar.id),
+                classSession = ClassSessionFilter.None,
+            ),
+            newer,
+            older,
+        )
+    }
+
+    @Test
+    fun given45FilteredEntries_whenFindPageByPages_thenNeitherRepeatNorLoseAny() {
+        // Given
+        val grammar = newTag("Gramática")
+        val tenses = newTag("Tiempos verbales")
+        val base = Instant.parse("2026-10-01T10:00:00Z")
+        val entries =
+            (0 until 45).map {
+                newEntry(tags = setOf(grammar, tenses), occurredAt = base.plusSeconds(it * 60L).toString())
+            }
+        insertAll(*entries.toTypedArray(), newEntry(type = EntryType.IMPROVEMENT, tags = setOf(grammar)))
+        val filters = EntryFilters(period = october(), type = EntryType.ERROR, tagIds = setOf(grammar.id, tenses.id))
+
+        // When
+        val pages = (0..2).map { this.repository.findPage(this.ownerId, filters, it, 20) }
+
+        // Then
+        assertThat(
+            pages.flatMap { page ->
+                page.items.map { it.id }
+            },
+        ).containsExactlyElementsOf(entries.reversed().map { it.id })
+        assertThat(pages.map { it.totalElements }).containsOnly(45L)
+        assertThat(pages.map { it.totalPages }).containsOnly(3)
+        assertThat(this.repository.count(this.ownerId, filters)).isEqualTo(45)
+    }
+
+    @Test
+    @ExtendWith(OutputCaptureExtension::class)
+    fun givenTagFilter_whenCount_thenUsesAnExistsSubqueryOnEntryTag(output: CapturedOutput) {
+        // Given
+        val logging = LoggingSystem.get(javaClass.classLoader)
+        logging.setLogLevel(SQL_LOGGER, LogLevel.DEBUG)
+
+        // When
+        try {
+            this.repository.count(this.ownerId, EntryFilters(tagIds = setOf(TagId(UUID.randomUUID()))))
+        } finally {
+            logging.setLogLevel(SQL_LOGGER, null)
+        }
+
+        // Then
+        val sql =
+            output.all
+                .lines()
+                .last { it.contains("count(") }
+                .lowercase()
+        assertThat(sql).contains("exists(").contains("entry_tag").doesNotContain(" join ")
+    }
+
+    @Test
+    fun givenPeriodFilter_whenExplained_thenUsesTheOwnerAndOccurredAtIndex() {
+        // When
+        val plan =
+            this.transactionTemplate.execute {
+                this.jdbcTemplate.execute("SET LOCAL enable_seqscan = off")
+                this.jdbcTemplate.queryForList(
+                    """
+                    EXPLAIN SELECT id FROM lessoner.entry
+                    WHERE owner_id = ? AND occurred_at >= ? AND occurred_at < ? AND deleted_at IS NULL
+                    ORDER BY occurred_at DESC, created_at DESC, id DESC
+                    """.trimIndent(),
+                    String::class.java,
+                    this.ownerId.value,
+                    Timestamp.from(checkNotNull(october().start)),
+                    Timestamp.from(checkNotNull(october().end)),
+                )
+            }
+
+        // Then
+        assertThat(checkNotNull(plan).joinToString("\n")).contains("ix_entry_owner_occurred_at")
+    }
+
+    private companion object {
+        const val SQL_LOGGER = "org.hibernate.SQL"
     }
 }
