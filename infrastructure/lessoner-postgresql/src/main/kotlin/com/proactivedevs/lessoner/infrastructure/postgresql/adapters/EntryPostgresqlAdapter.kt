@@ -2,6 +2,7 @@ package com.proactivedevs.lessoner.infrastructure.postgresql.adapters
 
 import com.proactivedevs.lessoner.application.ports.output.entry.EntryRepository
 import com.proactivedevs.lessoner.application.ports.output.entry.IdempotentEntry
+import com.proactivedevs.lessoner.application.utils.searchs.SearchResult
 import com.proactivedevs.lessoner.domain.classsession.ClassSessionId
 import com.proactivedevs.lessoner.domain.entry.Entry
 import com.proactivedevs.lessoner.domain.entry.EntryId
@@ -11,9 +12,11 @@ import com.proactivedevs.lessoner.domain.owner.OwnerId
 import com.proactivedevs.lessoner.infrastructure.postgresql.entities.QEntryDb
 import com.proactivedevs.lessoner.infrastructure.postgresql.mappers.EntryMapper
 import com.proactivedevs.lessoner.infrastructure.postgresql.repositories.EntryJpaRepository
+import com.querydsl.core.types.dsl.BooleanExpression
 import com.querydsl.jpa.impl.JPAQueryFactory
 import org.springframework.stereotype.Repository
 import java.time.Instant
+import java.util.UUID
 
 @Repository
 class EntryPostgresqlAdapter(
@@ -81,6 +84,31 @@ class EntryPostgresqlAdapter(
         id: EntryId,
     ): Entry? = this.jpaRepository.findByIdAndOwnerId(id.value, ownerId.value)?.let(this.mapper::toDomain)
 
+    override fun findPage(
+        ownerId: OwnerId,
+        page: Int,
+        size: Int,
+    ): SearchResult<Entry> {
+        val where = listedBy(ownerId)
+        val totalElements =
+            this.queryFactory
+                .select(ENTRY.count())
+                .from(ENTRY)
+                .where(where)
+                .fetchOne() ?: 0L
+        val ids =
+            this.queryFactory
+                .select(ENTRY.id)
+                .from(ENTRY)
+                .where(where)
+                .orderBy(ENTRY.occurredAt.desc(), ENTRY.createdAt.desc(), ENTRY.id.desc())
+                .offset(page.toLong() * size)
+                .limit(size.toLong())
+                .fetch()
+        val items = if (ids.isEmpty()) emptyList() else fetchInOrder(ids)
+        return SearchResult(items, totalElements, Math.ceilDiv(totalElements, size.toLong()).toInt(), page, size)
+    }
+
     override fun findForUpdate(
         ownerId: OwnerId,
         id: EntryId,
@@ -108,6 +136,21 @@ class EntryPostgresqlAdapter(
         ownerId: OwnerId,
         id: EntryId,
     ): Boolean = this.jpaRepository.restore(id.value, ownerId.value) == 1
+
+    private fun fetchInOrder(ids: List<UUID>): List<Entry> {
+        val position = ids.withIndex().associate { it.value to it.index }
+        return this.queryFactory
+            .selectFrom(ENTRY)
+            .distinct()
+            .leftJoin(ENTRY.tagIds)
+            .fetchJoin()
+            .where(ENTRY.id.`in`(ids))
+            .fetch()
+            .sortedBy { position.getValue(it.id) }
+            .map(this.mapper::toDomain)
+    }
+
+    private fun listedBy(ownerId: OwnerId): BooleanExpression = ENTRY.ownerId.eq(ownerId.value)
 
     private companion object {
         val ENTRY: QEntryDb = QEntryDb.entryDb

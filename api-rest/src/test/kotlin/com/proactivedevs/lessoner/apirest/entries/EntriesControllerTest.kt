@@ -13,8 +13,11 @@ import com.proactivedevs.lessoner.application.ports.input.commands.restoreentry.
 import com.proactivedevs.lessoner.application.ports.input.commands.restoreentry.RestoreEntryUseCase
 import com.proactivedevs.lessoner.application.ports.input.queries.getentry.GetEntryQuery
 import com.proactivedevs.lessoner.application.ports.input.queries.getentry.GetEntryUseCase
+import com.proactivedevs.lessoner.application.ports.input.queries.listentries.ListEntriesQuery
+import com.proactivedevs.lessoner.application.ports.input.queries.listentries.ListEntriesUseCase
 import com.proactivedevs.lessoner.application.readmodels.entry.EntryDetail
 import com.proactivedevs.lessoner.application.readmodels.entry.TaggedEntry
+import com.proactivedevs.lessoner.application.utils.searchs.SearchResult
 import com.proactivedevs.lessoner.domain.classsession.ClassSession
 import com.proactivedevs.lessoner.domain.classsession.ClassSessionId
 import com.proactivedevs.lessoner.domain.entry.ClassSessionRequest
@@ -37,6 +40,8 @@ import io.mockk.runs
 import io.mockk.verify
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest
 import org.springframework.boot.test.context.TestConfiguration
@@ -73,6 +78,9 @@ class EntriesControllerTest {
     @Autowired
     private lateinit var getEntryUseCase: GetEntryUseCase
 
+    @Autowired
+    private lateinit var listEntriesUseCase: ListEntriesUseCase
+
     private val key = UUID.randomUUID()
 
     @BeforeEach
@@ -83,6 +91,7 @@ class EntriesControllerTest {
             this.deleteEntryUseCase,
             this.restoreEntryUseCase,
             this.getEntryUseCase,
+            this.listEntriesUseCase,
         )
     }
 
@@ -764,6 +773,63 @@ class EntriesControllerTest {
         verify(exactly = 0) { getEntryUseCase.execute(any()) }
     }
 
+    @Test
+    fun listEntries_withoutParameters_asksTheFirstPageOf20AndRespondsTheEntriesWithPaging() {
+        // Given
+        val entry = entry(Explanation.of("Use to be"), grammar)
+        every { listEntriesUseCase.execute(any()) } returns
+            SearchResult(listOf(entry, entry()), totalElements = 22, totalPages = 2, page = 0, size = 20)
+
+        // When / Then
+        this.mockMvc.get("/api/entries").andExpect {
+            status { isOk() }
+            jsonPath("$.items.length()") { value(2) }
+            jsonPath("$.items[0].id") {
+                value(
+                    entry.entry.id.value
+                        .toString(),
+                )
+            }
+            jsonPath("$.items[0].pending") { value(false) }
+            jsonPath("$.items[0].tags[0].name") { value("Gramática") }
+            jsonPath("$.items[0].classSessionId") { value(null) }
+            jsonPath("$.items[1].pending") { value(true) }
+            jsonPath("$.page") { value(0) }
+            jsonPath("$.size") { value(20) }
+            jsonPath("$.totalElements") { value(22) }
+            jsonPath("$.totalPages") { value(2) }
+        }
+        verify { listEntriesUseCase.execute(ListEntriesQuery(page = 0, size = 20)) }
+    }
+
+    @Test
+    fun listEntries_withPageAndSize_passesThemToTheQuery() {
+        // Given
+        every { listEntriesUseCase.execute(any()) } returns SearchResult(emptyList(), 0, 0, 3, 50)
+
+        // When / Then
+        this.mockMvc.get("/api/entries?page=3&size=50").andExpect {
+            status { isOk() }
+            jsonPath("$.items") { isEmpty() }
+        }
+        verify { listEntriesUseCase.execute(ListEntriesQuery(page = 3, size = 50)) }
+    }
+
+    @ParameterizedTest
+    @CsvSource("size,0", "size,51", "size,abc", "page,-1", "page,abc")
+    fun listEntries_withAPageOrSizeOutOfRange_respondsBadRequestOnThatParameter(
+        parameter: String,
+        value: String,
+    ) {
+        // When / Then
+        this.mockMvc.get("/api/entries?$parameter=$value").andExpect {
+            status { isBadRequest() }
+            jsonPath("$.code") { value(GlobalExceptionHandler.VALIDATION_ERROR) }
+            jsonPath("$.errors[0].field") { value(parameter) }
+        }
+        verify(exactly = 0) { listEntriesUseCase.execute(any()) }
+    }
+
     @TestConfiguration
     class UseCases {
         @Bean
@@ -780,5 +846,8 @@ class EntriesControllerTest {
 
         @Bean
         fun getEntryUseCase(): GetEntryUseCase = mockk()
+
+        @Bean
+        fun listEntriesUseCase(): ListEntriesUseCase = mockk()
     }
 }

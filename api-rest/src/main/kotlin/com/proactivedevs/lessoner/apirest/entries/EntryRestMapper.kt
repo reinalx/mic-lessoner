@@ -5,12 +5,14 @@ import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EditEntryReques
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryDetailClassSessionDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryDetailDTO
+import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryPageDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.RegisterEntryRequestDTO
 import com.proactivedevs.lessoner.apirest.tags.TagRestMapper
 import com.proactivedevs.lessoner.application.ports.input.commands.editentry.EditEntryCommand
 import com.proactivedevs.lessoner.application.ports.input.commands.registerentry.RegisterEntryCommand
 import com.proactivedevs.lessoner.application.readmodels.entry.EntryDetail
 import com.proactivedevs.lessoner.application.readmodels.entry.TaggedEntry
+import com.proactivedevs.lessoner.application.utils.searchs.SearchResult
 import com.proactivedevs.lessoner.domain.classsession.ClassSession
 import com.proactivedevs.lessoner.domain.classsession.ClassSessionId
 import com.proactivedevs.lessoner.domain.entry.ClassSessionRequest
@@ -63,6 +65,15 @@ abstract class EntryRestMapper {
         )
 
     fun toDto(tagged: TaggedEntry): EntryDTO = this.toDto(tagged.entry, tagged.tags)
+
+    fun toPageDto(page: SearchResult<TaggedEntry>): EntryPageDTO =
+        EntryPageDTO(
+            items = page.items.map { this.toDto(it) },
+            page = page.page,
+            propertySize = page.size,
+            totalElements = page.totalElements,
+            totalPages = page.totalPages,
+        )
 
     @Mapping(source = "tags", target = "tags")
     protected abstract fun toDto(
