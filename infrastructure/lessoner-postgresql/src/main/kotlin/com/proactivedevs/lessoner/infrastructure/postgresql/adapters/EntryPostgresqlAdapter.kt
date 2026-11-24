@@ -76,6 +76,11 @@ class EntryPostgresqlAdapter(
             .fetch()
             .map(this.mapper::toDomain)
 
+    override fun findById(
+        ownerId: OwnerId,
+        id: EntryId,
+    ): Entry? = this.jpaRepository.findByIdAndOwnerId(id.value, ownerId.value)?.let(this.mapper::toDomain)
+
     override fun findForUpdate(
         ownerId: OwnerId,
         id: EntryId,

@@ -60,6 +60,11 @@ interface EntryJpaRepository : JpaRepository<EntryDb, UUID> {
         classSessionId: UUID,
     ): List<EntryDb>
 
+    fun findByIdAndOwnerId(
+        id: UUID,
+        ownerId: UUID,
+    ): EntryDb?
+
     @Lock(LockModeType.PESSIMISTIC_WRITE)
     @Query("select e from EntryDb e where e.id = :id and e.ownerId = :ownerId")
     fun findForUpdate(

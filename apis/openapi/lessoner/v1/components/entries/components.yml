@@ -161,3 +161,16 @@ components:
         - occurredAt
         - createdAt
         - updatedAt
+    EntryDetail:
+      type: object
+      description: An entry with the class session it belongs to
+      required: [entry, classSession]
+      properties:
+        entry:
+          $ref: '#/components/schemas/Entry'
+        classSession:
+          description: Class session of the entry (the one in entry.classSessionId), or null when it has none
+          type: object
+          nullable: true
+          allOf:
+            - $ref: '../class-sessions/components.yml#/components/schemas/ClassSession'
