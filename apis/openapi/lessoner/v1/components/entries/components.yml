@@ -201,6 +201,61 @@ components:
           type: integer
           format: int32
           minimum: 0
+        highlights:
+          type: array
+          description: >
+            Only when q is sent: one element per entry in items, in the same order, with the ranges that match the search.
+          items:
+            $ref: '#/components/schemas/EntryHighlight'
+    EntryHighlight:
+      type: object
+      required: [entryId, originalText, correctedText, explanation, tags]
+      properties:
+        entryId:
+          type: string
+          format: uuid
+        originalText:
+          type: array
+          items:
+            $ref: '#/components/schemas/TextRange'
+        correctedText:
+          type: array
+          items:
+            $ref: '#/components/schemas/TextRange'
+        explanation:
+          type: array
+          items:
+            $ref: '#/components/schemas/TextRange'
+        tags:
+          type: array
+          description: Only the tags whose name matches
+          items:
+            $ref: '#/components/schemas/TagHighlight'
+    TagHighlight:
+      type: object
+      required: [tagId, ranges]
+      properties:
+        tagId:
+          type: string
+          format: uuid
+        ranges:
+          type: array
+          minItems: 1
+          items:
+            $ref: '#/components/schemas/TextRange'
+    TextRange:
+      type: object
+      required: [start, end]
+      description: UTF-16 code unit offsets in the text as returned; start inclusive, end exclusive
+      properties:
+        start:
+          type: integer
+          format: int32
+          minimum: 0
+        end:
+          type: integer
+          format: int32
+          minimum: 1
     PendingEntryCount:
       type: object
       required: [count]

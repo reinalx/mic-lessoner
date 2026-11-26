@@ -124,6 +124,14 @@ get:
       schema:
         type: string
         pattern: '^(none|[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$'
+    - name: q
+      in: query
+      required: false
+      description: >
+        Text to search in the original sentence, the correct form, the explanation, the tag names and the class session
+        title. Case and accent insensitive, tolerant to small typos. Trimmed and with inner spaces collapsed; it must then
+        have between 2 and 100 characters.
+      schema: { type: string, maxLength: 200 }
   responses:
     '200':
       description: A page of entries

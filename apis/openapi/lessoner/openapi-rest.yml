@@ -88,6 +88,12 @@ components:
       $ref: 'v1/components/entries/components.yml#/components/schemas/EntryDetail'
     EntryPage:
       $ref: 'v1/components/entries/components.yml#/components/schemas/EntryPage'
+    EntryHighlight:
+      $ref: 'v1/components/entries/components.yml#/components/schemas/EntryHighlight'
+    TagHighlight:
+      $ref: 'v1/components/entries/components.yml#/components/schemas/TagHighlight'
+    TextRange:
+      $ref: 'v1/components/entries/components.yml#/components/schemas/TextRange'
     PendingEntryCount:
       $ref: 'v1/components/entries/components.yml#/components/schemas/PendingEntryCount'
     TagColor:
