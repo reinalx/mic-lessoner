@@ -1,0 +1,19 @@
+openspec/changes/60-buscar-entradas/tasks.md
+  s_e0bd2b31c5cf91::t_e11f87788bf6be 3,10,14,21,25,34,41,47,52,57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "e6b3a48fa97b78be79e576947b520677bbcc3cab",
+  "prompts": {},
+  "sessions": {
+    "s_e0bd2b31c5cf91": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_e0bd2b31c5cf91",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
