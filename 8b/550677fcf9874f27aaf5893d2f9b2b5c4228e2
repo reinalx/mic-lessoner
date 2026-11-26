@@ -1,0 +1,21 @@
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/entries/EntryPageJsonModule.kt
+  s_77e39b12324e61::t_19cd5d2d921401 1-20
+api-rest/src/test/kotlin/com/proactivedevs/lessoner/apirest/entries/EntriesControllerTest.kt
+  s_77e39b12324e61::t_cdd0531c2c6303 52-53,827
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "8b550677fcf9874f27aaf5893d2f9b2b5c4228e2",
+  "prompts": {},
+  "sessions": {
+    "s_77e39b12324e61": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_77e39b12324e61",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
