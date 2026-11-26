@@ -1,0 +1,35 @@
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listentries/ListEntriesHandler.kt
+  s_497de1884ff544::t_0922405b12f420 5-6,19,23-26
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listentries/ListEntriesUseCase.kt
+  s_497de1884ff544::t_4837966720cd85 3,7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/output/entry/EntryFilters.kt
+  s_497de1884ff544::t_10e2a12dd4ea43 5,14
+application/src/main/kotlin/com/proactivedevs/lessoner/application/readmodels/entry/ListedEntry.kt
+  s_497de1884ff544::t_490cf618c64102 1-41
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listentries/ListEntriesHandlerTest.kt
+  s_80a05b961b59d8::t_cc495bdeb751f2 8,15,17-18,66-68,130-183
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "ccfd67d8a0dc2db996a2151918620753bc485004",
+  "prompts": {},
+  "sessions": {
+    "s_497de1884ff544": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de8dc8c04ffepGnOsuwG1EpIf6",
+        "model": "gemini-4-carbon"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    },
+    "s_80a05b961b59d8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_80a05b961b59d8",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
