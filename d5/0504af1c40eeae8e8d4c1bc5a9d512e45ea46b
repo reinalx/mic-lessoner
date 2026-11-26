@@ -1,0 +1,35 @@
+boot/pom.xml
+  s_497de1884ff544::t_f386763e73dc76 38-44
+boot/src/test/kotlin/com/proactivedevs/lessoner/persistence/EntrySearchConsistencyIT.kt
+  s_497de1884ff544::t_2780b00f09b3af 1-60
+boot/src/test/kotlin/com/proactivedevs/lessoner/persistence/EntrySearchSqlIT.kt
+  s_497de1884ff544::t_ea9b2789292a81 1-82
+boot/src/test/kotlin/com/proactivedevs/lessoner/entries/EntrySearchIT.kt
+  s_86aeb881487234::t_71fcfb3f068aee 1-360
+boot/src/test/kotlin/com/proactivedevs/lessoner/persistence/EntryRepositoryIT.kt
+  s_86aeb881487234::t_1f2524e80d11dc 11,22,1180-1404
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "d50504af1c40eeae8e8d4c1bc5a9d512e45ea46b",
+  "prompts": {},
+  "sessions": {
+    "s_497de1884ff544": {
+      "agent_id": {
+        "tool": "opencode",
+        "id": "ses_de8dc8c04ffepGnOsuwG1EpIf6",
+        "model": "gemini-4-carbon"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    },
+    "s_86aeb881487234": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_86aeb881487234",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
