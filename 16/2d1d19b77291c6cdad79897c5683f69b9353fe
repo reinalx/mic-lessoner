@@ -1,0 +1,100 @@
+openspec/changes/54-ver-entradas-tabla/design.md
+  s_04ed55dd4aa831::t_b938e5434f2c7b 1-143,146-174
+openspec/changes/54-ver-entradas-tabla/proposal.md
+  s_04ed55dd4aa831::t_8be0a70ed5f7c7 1-67
+openspec/changes/54-ver-entradas-tabla/specs/entries/spec.md
+  s_04ed55dd4aa831::t_f8b30274e92531 1-84
+openspec/changes/54-ver-entradas-tabla/tasks.md
+  s_04ed55dd4aa831::t_dd964ad7dd9ae5 1-2,4-10,12,14-19,21,23-30,32-37,39-43,45-48,50-51
+  s_04ed55dd4aa831::t_197fb769585ede 3,11,13,20,22,31,38,44,49
+apis/openapi/lessoner/openapi-rest.yml
+  s_04ed55dd4aa831::t_49c120cc81faaf 89-90
+  s_04ed55dd4aa831::t_51193911ccba20 36-37,91-92
+apis/openapi/lessoner/v1/components/entries/components.yml
+  s_04ed55dd4aa831::t_8200b44d2bf040 177-203
+  s_04ed55dd4aa831::t_ea9302bc0d8fb4 204-212
+apis/openapi/lessoner/v1/services/entries/entries.yml
+  s_04ed55dd4aa831::t_57514062ac0fa8 59-83,91-103
+  s_04ed55dd4aa831::t_5205bad9b160ba 84-90
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listentries/ListEntriesHandler.kt
+  s_04ed55dd4aa831::t_912fd3dc234bf6 1-19,21-29
+  s_04ed55dd4aa831::t_d405802f8395b9 20
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listentries/ListEntriesQuery.kt
+  s_04ed55dd4aa831::t_125123c761fa33 1-2,6
+  s_04ed55dd4aa831::t_11db193d9fb5cb 3-5,7-10
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listentries/ListEntriesUseCase.kt
+  s_04ed55dd4aa831::t_f99b4888fe8e58 1-8
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/output/entry/EntryRepository.kt
+  s_04ed55dd4aa831::t_9584a43c603f2c 3,39-40,42-45
+  s_04ed55dd4aa831::t_472bae31e9e03b 41,46-50
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listentries/ListEntriesHandlerTest.kt
+  s_04ed55dd4aa831::t_d56729b5a522c4 1-2,4-48,50-52,54-68,70-71,73-78,93
+  s_04ed55dd4aa831::t_b3e120ad6a2984 3,49,53,69,72,79-92
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/adapters/EntryPostgresqlAdapter.kt
+  s_04ed55dd4aa831::t_37ca1647d4a76b 6,16,20,88-89,91-93,96-108,147-159,173
+  s_04ed55dd4aa831::t_93386387a5a191 3,90,94-95,109-118,160-172
+infrastructure/lessoner-postgresql/src/main/resources/db/migration/V202611241000__add_entry_owner_occurred_at_index.sql
+  s_04ed55dd4aa831::t_4f7a4056aaf074 1-2
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/entries/EntriesController.kt
+  s_04ed55dd4aa831::t_da0457390f98fe 7,20-21,35,51-53,62
+  s_04ed55dd4aa831::t_7bf53f5781425f 8,16-17,22,36,54-61
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/entries/EntryRestMapper.kt
+  s_04ed55dd4aa831::t_e4641da5684374 8,15,69-77
+  s_04ed55dd4aa831::t_e038b8dd998b06 16
+api-rest/src/test/kotlin/com/proactivedevs/lessoner/apirest/entries/EntriesControllerTest.kt
+  s_04ed55dd4aa831::t_217ee292207e3e 18-19,23,46-47,57,81,84-86,85-86,783-808,810-821,860-876,884,891,894-895,895
+  s_04ed55dd4aa831::t_7613165700d4a0 21-22,24,83-84,893-894
+  s_04ed55dd4aa831::t_f8625909b901f8 14-15,20,87-89,94-96,100-102,809,822-859,896-898
+boot/src/test/kotlin/com/proactivedevs/lessoner/entries/EntryListIT.kt
+  s_04ed55dd4aa831::t_994c177f011669 1-285
+boot/src/test/kotlin/com/proactivedevs/lessoner/persistence/EntryRepositoryIT.kt
+  s_04ed55dd4aa831::t_52949d0e10fc96 562,752-761,763-781,783-807,809-823,825-839,841-857,859-860,862-870
+  s_04ed55dd4aa831::t_e0efbb786f422e 4,762,782,808,824,840,858,861,871,889-949
+openspec/changes/40-pendientes-completar/design.md
+  s_04ed55dd4aa831::t_85b1b54a1f87d0 1-167
+openspec/changes/40-pendientes-completar/proposal.md
+  s_04ed55dd4aa831::t_a2e22a88ba28a1 1-62
+openspec/changes/40-pendientes-completar/specs/entries/spec.md
+  s_04ed55dd4aa831::t_023e044262b68e 1-87
+openspec/changes/40-pendientes-completar/tasks.md
+  s_04ed55dd4aa831::t_05afd17a29a92e 1-2,4-11,13-16,18,20-21,23-27,29-33,35-38,40-44,46-51,53-56,58-59
+  s_90e3f64df84c81::t_39fa7eafdfacf4 3,12,17,19,22,28,34,39,45,52,57
+apis/openapi/lessoner/v1/services/entries/entries-pending-count.yml
+  s_04ed55dd4aa831::t_ad4015fecbc478 1-18
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/countpendingentries/CountPendingEntriesHandler.kt
+  s_04ed55dd4aa831::t_5c8aa517c3a962 1-17
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/countpendingentries/CountPendingEntriesQuery.kt
+  s_04ed55dd4aa831::t_a203240da9e4f0 1-3
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/countpendingentries/CountPendingEntriesUseCase.kt
+  s_04ed55dd4aa831::t_75dce931dead57 1-5
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/output/entry/EntryFilters.kt
+  s_04ed55dd4aa831::t_180191cc73db56 1-5
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/countpendingentries/CountPendingEntriesHandlerTest.kt
+  s_04ed55dd4aa831::t_81222aa8504eb5 1-31
+boot/src/test/kotlin/com/proactivedevs/lessoner/entries/PendingEntriesIT.kt
+  s_04ed55dd4aa831::t_b89b9c2b4e3729 1-254
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "162d1d19b77291c6cdad79897c5683f69b9353fe",
+  "prompts": {},
+  "sessions": {
+    "s_04ed55dd4aa831": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5d5b6b2e-716c-4bb4-984a-bead20414915",
+        "model": "claude-sonnet-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    },
+    "s_90e3f64df84c81": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_90e3f64df84c81",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}

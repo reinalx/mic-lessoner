@@ -1,0 +1,27 @@
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/output/entry/ClassSessionFilter.kt
+  s_04ed55dd4aa831::t_6479de1572cfdb 1-11
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/output/entry/EntryFilters.kt
+  s_04ed55dd4aa831::t_e5413f1cbfbce2 3-6,9-12
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listentries/ListEntriesHandlerTest.kt
+  s_04ed55dd4aa831::t_84e6f9b4ed6faa 3,10,13-14,25-26,99-124
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/entry/OccurrencePeriod.kt
+  s_04ed55dd4aa831::t_408f6a1a2e8f23 1-27
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/entry/OccurrencePeriodTest.kt
+  s_04ed55dd4aa831::t_1eca2cfe743081 1-64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "14c9343572e2b52800cb78bc3a23770f84bcba6e",
+  "prompts": {},
+  "sessions": {
+    "s_04ed55dd4aa831": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "5d5b6b2e-716c-4bb4-984a-bead20414915",
+        "model": "claude-opus-5-5"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
