@@ -5,13 +5,17 @@ import com.proactivedevs.lessoner.application.ports.output.entry.EntryFilters
 import com.proactivedevs.lessoner.application.ports.output.entry.EntryRepository
 import com.proactivedevs.lessoner.application.ports.output.owner.CurrentOwner
 import com.proactivedevs.lessoner.application.ports.output.tag.TagRepository
+import com.proactivedevs.lessoner.application.readmodels.entry.TagHighlight
 import com.proactivedevs.lessoner.application.readmodels.entry.TaggedEntries
 import com.proactivedevs.lessoner.application.utils.searchs.SearchResult
 import com.proactivedevs.lessoner.domain.classsession.ClassSessionId
 import com.proactivedevs.lessoner.domain.entry.Entry
 import com.proactivedevs.lessoner.domain.entry.EntryText
 import com.proactivedevs.lessoner.domain.entry.EntryType
+import com.proactivedevs.lessoner.domain.entry.Explanation
 import com.proactivedevs.lessoner.domain.entry.OccurrencePeriod
+import com.proactivedevs.lessoner.domain.entry.search.EntrySearch
+import com.proactivedevs.lessoner.domain.entry.search.TextRange
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import com.proactivedevs.lessoner.domain.tag.Tag
 import com.proactivedevs.lessoner.domain.tag.TagColor
@@ -59,8 +63,9 @@ class ListEntriesHandlerTest {
         val result = this.handler.execute(ListEntriesQuery(EntryFilters(), page = 1, size = 3))
 
         // Then
-        assertThat(result.items.map { it.entry }).isEqualTo(entries)
-        assertThat(result.items.map { it.tags }).allMatch { it == listOf(grammar) }
+        assertThat(result.items.map { it.entry.entry }).isEqualTo(entries)
+        assertThat(result.items.map { it.entry.tags }).allMatch { it == listOf(grammar) }
+        assertThat(result.items.map { it.highlight }).containsOnlyNulls()
         assertThat(result.totalElements).isEqualTo(10)
         assertThat(result.totalPages).isEqualTo(4)
         assertThat(result.page).isEqualTo(1)
@@ -121,5 +126,59 @@ class ListEntriesHandlerTest {
 
         // Then
         verify(exactly = 1) { entryRepository.findPage(owner, filters, 0, 20) }
+    }
+
+    @Test
+    fun givenSearch_whenExecute_thenHighlightsTheTextsAndOnlyTheMatchingTags() {
+        // Given
+        every { currentOwner.get() } returns owner
+        val prepositions = Tag.create(owner, TagName.of("Preposiciones"), TagColor.INDIGO, now)
+        val entry =
+            Entry.register(
+                owner,
+                EntryText.of("Prepo is short"),
+                EntryText.of("Nothing here"),
+                Explanation.ofNullable("A prepo test"),
+                setOf(grammar.id, prepositions.id),
+                null,
+                now,
+            )
+        val filters = EntryFilters(pending = true, search = EntrySearch.of("prepo"))
+        every { entryRepository.findPage(owner, filters, 0, 20) } returns SearchResult(listOf(entry), 7, 1, 0, 20)
+        every { tagRepository.findAllByIds(owner, any()) } returns listOf(grammar, prepositions)
+
+        // When
+        val result = this.handler.execute(ListEntriesQuery(filters, page = 0, size = 20))
+
+        // Then
+        val highlight = result.items.single().highlight!!
+        assertThat(highlight.entryId).isEqualTo(entry.id)
+        assertThat(highlight.originalText).containsExactly(TextRange(0, 5))
+        assertThat(highlight.correctedText).isEmpty()
+        assertThat(highlight.explanation).containsExactly(TextRange(2, 7))
+        assertThat(highlight.tags).containsExactly(TagHighlight(prepositions.id, listOf(TextRange(0, 5))))
+        assertThat(result.totalElements).isEqualTo(7)
+        assertThat(result.totalPages).isEqualTo(1)
+        verify(exactly = 1) { entryRepository.findPage(owner, filters, 0, 20) }
+    }
+
+    @Test
+    fun givenEntryThatOnlyMatchesByItsClassSession_whenExecute_thenHighlightsNothing() {
+        // Given
+        every { currentOwner.get() } returns owner
+        val filters = EntryFilters(search = EntrySearch.of("sarah"))
+        val entry = entry()
+        every { entryRepository.findPage(owner, filters, 0, 20) } returns SearchResult(listOf(entry), 1, 1, 0, 20)
+        every { tagRepository.findAllByIds(owner, setOf(grammar.id)) } returns listOf(grammar)
+
+        // When
+        val result = this.handler.execute(ListEntriesQuery(filters, page = 0, size = 20))
+
+        // Then
+        val highlight = result.items.single().highlight!!
+        assertThat(highlight.originalText).isEmpty()
+        assertThat(highlight.correctedText).isEmpty()
+        assertThat(highlight.explanation).isEmpty()
+        assertThat(highlight.tags).isEmpty()
     }
 }
