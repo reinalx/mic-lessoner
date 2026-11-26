@@ -1,0 +1,19 @@
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/entry/search/EntrySearchCases.kt
+  s_742c0ed9cea936::t_457eec688c7fef 33-37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "1d14e377e180791d3008623c1e244df74dc7b171",
+  "prompts": {},
+  "sessions": {
+    "s_742c0ed9cea936": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_742c0ed9cea936",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
