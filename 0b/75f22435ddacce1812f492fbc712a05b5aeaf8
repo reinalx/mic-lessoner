@@ -1,0 +1,33 @@
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/entry/search/EntrySearch.kt
+  s_920bcf2f038c39::t_fe8ad21720c7c7 1-62
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/entry/search/TextFold.kt
+  s_920bcf2f038c39::t_413cf1f80a25ca 1-80
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/entry/search/TextRange.kt
+  s_920bcf2f038c39::t_37f05c04f13dc6 1-10
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/entry/search/TypoTolerance.kt
+  s_920bcf2f038c39::t_4dad2bdccbe085 1-54
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/entry/search/EntrySearchCases.kt
+  s_920bcf2f038c39::t_acd0f8001fd4e7 1-41
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/entry/search/EntrySearchTest.kt
+  s_920bcf2f038c39::t_3cd96d7276a9d0 1-109
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/entry/search/TextFoldTest.kt
+  s_920bcf2f038c39::t_27d59590565eaa 1-42
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/entry/search/TypoToleranceTest.kt
+  s_920bcf2f038c39::t_bdff76fc9ff53f 1-37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "0b75f22435ddacce1812f492fbc712a05b5aeaf8",
+  "prompts": {},
+  "sessions": {
+    "s_920bcf2f038c39": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_920bcf2f038c39",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
