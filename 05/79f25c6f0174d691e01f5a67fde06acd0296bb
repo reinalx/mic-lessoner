@@ -1,0 +1,21 @@
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/adapters/EntryPostgresqlAdapter.kt
+  s_b6d9c146a5ee95::t_6db0aabb425ae7 12,17,19,26,182,210-243,248-249
+infrastructure/lessoner-postgresql/src/main/resources/db/migration/V202611261000__add_entry_search.sql
+  s_b6d9c146a5ee95::t_a7f39890a4276d 1-97
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "0579f25c6f0174d691e01f5a67fde06acd0296bb",
+  "prompts": {},
+  "sessions": {
+    "s_b6d9c146a5ee95": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_b6d9c146a5ee95",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
