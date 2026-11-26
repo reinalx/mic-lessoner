@@ -49,6 +49,8 @@ import io.mockk.just
 import io.mockk.mockk
 import io.mockk.runs
 import io.mockk.verify
+import org.hamcrest.Matchers.containsString
+import org.hamcrest.Matchers.not
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
@@ -822,7 +824,7 @@ class EntriesControllerTest {
             jsonPath("$.size") { value(20) }
             jsonPath("$.totalElements") { value(22) }
             jsonPath("$.totalPages") { value(2) }
-            jsonPath("$.highlights") { doesNotExist() }
+            content { string(not(containsString("highlights"))) }
         }
         verify { listEntriesUseCase.execute(ListEntriesQuery(EntryFilters(), page = 0, size = 20)) }
     }
