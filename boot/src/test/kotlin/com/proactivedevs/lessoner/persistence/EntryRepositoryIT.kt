@@ -8,6 +8,7 @@ import com.proactivedevs.lessoner.application.ports.output.tag.TagRepository
 import com.proactivedevs.lessoner.config.IntegrationTest
 import com.proactivedevs.lessoner.domain.classsession.ClassSession
 import com.proactivedevs.lessoner.domain.classsession.ClassSessionId
+import com.proactivedevs.lessoner.domain.classsession.ClassSessionTitle
 import com.proactivedevs.lessoner.domain.entry.ClassSessionChange
 import com.proactivedevs.lessoner.domain.entry.ClassSessionRequest
 import com.proactivedevs.lessoner.domain.entry.Entry
@@ -18,6 +19,7 @@ import com.proactivedevs.lessoner.domain.entry.EntryType
 import com.proactivedevs.lessoner.domain.entry.Explanation
 import com.proactivedevs.lessoner.domain.entry.ExplanationEdit
 import com.proactivedevs.lessoner.domain.entry.OccurrencePeriod
+import com.proactivedevs.lessoner.domain.entry.search.EntrySearch
 import com.proactivedevs.lessoner.domain.idempotency.IdempotencyKey
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import com.proactivedevs.lessoner.domain.tag.Tag
@@ -1173,6 +1175,231 @@ class EntryRepositoryIT {
 
         // Then
         assertThat(checkNotNull(plan).joinToString("\n")).contains("ix_entry_owner_occurred_at")
+    }
+
+    private fun searchEntry(
+        original: String,
+        corrected: String = "Nothing to see",
+        explanation: String? = null,
+        tags: Set<Tag> = emptySet(),
+        classSession: ClassSession? = null,
+        occurredAt: String = "2026-10-14T10:00:00Z",
+        owner: OwnerId = this.ownerId,
+    ) = Entry.register(
+        owner,
+        EntryText.of(original),
+        EntryText.of(corrected),
+        Explanation.ofNullable(explanation),
+        tags.map { it.id }.toSet(),
+        classSession,
+        Instant.parse(occurredAt),
+    )
+
+    private fun namedTag(
+        name: String,
+        owner: OwnerId = this.ownerId,
+    ) = Tag
+        .create(owner, TagName.of(name), TagColor.INDIGO, Instant.now())
+        .also { this.transactionTemplate.executeWithoutResult { _ -> this.tagRepository.saveAll(listOf(it)) } }
+
+    private fun titledSession(
+        title: String?,
+        owner: OwnerId = this.ownerId,
+    ) = ClassSession(
+        ClassSessionId.new(),
+        owner,
+        title?.let(ClassSessionTitle::of),
+        null,
+        Instant.parse("2026-10-14T09:00:00Z"),
+        Instant.parse("2026-10-14T10:00:00Z"),
+    ).also { this.transactionTemplate.executeWithoutResult { _ -> this.classSessionRepository.save(it) } }
+
+    private fun searching(q: String) = EntryFilters(search = EntrySearch.of(q))
+
+    @Test
+    fun givenEntriesMatchingInEachPlace_whenFindPageWithSearch_thenFindsEachOne() {
+        // Given
+        val prepositions = namedTag("Preposiciones")
+        val sarah = titledSession("Clase con Sarah")
+        val inOriginal = searchEntry("It is expected that the guys will come.", occurredAt = "2026-10-10T10:00:00Z")
+        val inCorrected =
+            searchEntry("The bridge was build.", "The bridge was built in 1990.", occurredAt = "2026-10-11T10:00:00Z")
+        val inExplanation =
+            searchEntry("I live here from 2010.", explanation = "Con «since» la acción sigue hasta hoy.")
+        val inTag = searchEntry("I am agree", tags = setOf(prepositions), occurredAt = "2026-10-12T10:00:00Z")
+        val inClass = searchEntry("I am agree", classSession = sarah, occurredAt = "2026-10-13T10:00:00Z")
+        insertAll(inOriginal, inCorrected, inExplanation, inTag, inClass)
+
+        // When / Then
+        assertFound(searching("EXPECTED"), inOriginal)
+        assertFound(searching("built"), inCorrected)
+        assertFound(searching("since"), inExplanation)
+        assertFound(searching("prepo"), inTag)
+        assertFound(searching("sarah"), inClass)
+        assertFound(searching("phrasal verb"))
+    }
+
+    @Test
+    fun givenEntriesInTitledAndUntitledClasses_whenFindPageWithSearch_thenOnlyTheTitledOnes() {
+        // Given
+        val sarah = titledSession("Clase con Sarah")
+        val first = searchEntry("One", classSession = sarah, occurredAt = "2026-10-10T10:00:00Z")
+        val second = searchEntry("Two", classSession = sarah, occurredAt = "2026-10-11T10:00:00Z")
+        insertAll(
+            first,
+            second,
+            searchEntry("Three", classSession = titledSession(null)),
+            searchEntry("Four"),
+        )
+
+        // When / Then
+        assertFound(searching("sarah"), second, first)
+    }
+
+    @Test
+    fun givenEntryMatchingInSeveralPlaces_whenFindPageWithSearch_thenListsAndCountsItOnce() {
+        // Given
+        val entry =
+            searchEntry(
+                "I expected it",
+                tags = setOf(namedTag("Expected forms"), namedTag("Expected verbs")),
+                classSession = titledSession("Expected class"),
+            )
+        insertAll(entry)
+
+        // When / Then
+        assertFound(searching("expected"), entry)
+    }
+
+    @Test
+    fun givenSearchAndOtherFilters_whenFindPage_thenCombinesThem() {
+        // Given
+        val tag = namedTag("Grammar")
+        val pendingOne = searchEntry("It is expected", tags = setOf(tag), occurredAt = "2026-10-10T10:00:00Z")
+        val complete =
+            searchEntry("It is expected", explanation = "x", tags = setOf(tag), occurredAt = "2026-10-11T10:00:00Z")
+        val inSeptember = searchEntry("It is expected", occurredAt = "2026-09-11T10:00:00Z")
+        insertAll(pendingOne, complete, inSeptember, searchEntry("Other", occurredAt = "2026-10-12T10:00:00Z"))
+        val search = EntrySearch.of("expected")
+
+        // When / Then
+        assertFound(EntryFilters(pending = true, period = october(), search = search), pendingOne)
+        assertFound(EntryFilters(tagIds = setOf(tag.id), search = search), complete, pendingOne)
+    }
+
+    @Test
+    fun givenExactAndTypoMatches_whenFindPageWithSearch_thenKeepsTheOrderByDate() {
+        // Given
+        val oldest = searchEntry("I will receive it.", occurredAt = "2026-10-10T10:00:00Z")
+        val middle = searchEntry("I recieve it.", occurredAt = "2026-10-11T10:00:00Z")
+        val newest = searchEntry("I received it.", occurredAt = "2026-10-12T10:00:00Z")
+        insertAll(oldest, middle, newest, searchEntry("I believe it.", occurredAt = "2026-10-13T10:00:00Z"))
+
+        // When / Then
+        assertFound(searching("recieve"), newest, middle, oldest)
+    }
+
+    @Test
+    fun givenToleranceLimits_whenFindPageWithSearch_thenOnlyModerateTypos() {
+        // Given
+        val cat = searchEntry("The cat is black.")
+        insertAll(cat, searchEntry("I will receive it tomorrow."))
+
+        // When / Then
+        assertFound(searching("car"))
+        assertFound(searching("reseeve"))
+        assertFound(searching("cat"), cat)
+    }
+
+    @Test
+    fun givenOtherOwnerAndDeletedEntries_whenFindPageWithSearch_thenLeavesThemOut() {
+        // Given
+        val other = OwnerId(UUID.randomUUID())
+        val mine = searchEntry("Expected one", occurredAt = "2026-10-10T10:00:00Z")
+        val deleted = searchEntry("Expected two", occurredAt = "2026-10-11T10:00:00Z")
+        insertAll(
+            mine,
+            deleted,
+            searchEntry(
+                "Expected three",
+                tags = setOf(namedTag("Expected", other)),
+                classSession = titledSession("Expected", other),
+                owner = other,
+            ),
+        )
+        markDeleted(deleted)
+
+        // When / Then
+        assertFound(searching("expected"), mine)
+    }
+
+    @Test
+    fun given25MatchingEntries_whenFindPageWithSearchByPages_thenNeitherRepeatNorLoseAny() {
+        // Given
+        val base = Instant.parse("2026-10-01T10:00:00Z")
+        val entries =
+            (0 until 25).map {
+                searchEntry(
+                    "Expected $it",
+                    occurredAt = base.plusSeconds(it * 60L).toString(),
+                )
+            }
+        insertAll(*entries.toTypedArray(), searchEntry("Nothing"))
+
+        // When
+        val pages = (0..2).map { this.repository.findPage(this.ownerId, searching("expectd"), it, 10) }
+
+        // Then
+        assertThat(pages.flatMap { page -> page.items.map { it.id } })
+            .containsExactlyElementsOf(entries.reversed().map { it.id })
+        assertThat(pages.map { it.totalElements }).containsOnly(25L)
+    }
+
+    @Test
+    fun givenSearch_whenFindPage_thenRunsTheSameStatementsAsWithoutIt() {
+        // Given
+        val tag = namedTag("Grammar")
+        repeat(3) { insertAll(searchEntry("Expected $it", tags = setOf(tag))) }
+        val statistics = this.entityManagerFactory.unwrap(SessionFactory::class.java).statistics
+        statistics.isStatisticsEnabled = true
+        statistics.clear()
+
+        // When
+        val found = this.repository.findPage(this.ownerId, searching("expected"), 0, 20)
+        val statements = statistics.prepareStatementCount
+        statistics.isStatisticsEnabled = false
+
+        // Then
+        assertThat(found.items).hasSize(3)
+        assertThat(statements).isEqualTo(3)
+    }
+
+    @Test
+    @ExtendWith(OutputCaptureExtension::class)
+    fun givenSearch_whenCount_thenUsesSubqueriesInsteadOfJoins(output: CapturedOutput) {
+        // Given
+        val logging = LoggingSystem.get(javaClass.classLoader)
+        logging.setLogLevel(SQL_LOGGER, LogLevel.DEBUG)
+
+        // When
+        try {
+            this.repository.count(this.ownerId, searching("expected"))
+        } finally {
+            logging.setLogLevel(SQL_LOGGER, null)
+        }
+
+        // Then
+        val sql =
+            output.all
+                .lines()
+                .last { it.contains("count(") }
+                .lowercase()
+        assertThat(sql)
+            .contains("lessoner_text_matches(")
+            .contains("exists(")
+            .contains("entry_tag")
+            .contains("class_session")
+            .doesNotContain(" join ")
     }
 
     private companion object {
