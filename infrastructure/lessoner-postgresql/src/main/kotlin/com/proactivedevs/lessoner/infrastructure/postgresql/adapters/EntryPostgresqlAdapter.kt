@@ -9,17 +9,21 @@ import com.proactivedevs.lessoner.domain.classsession.ClassSessionId
 import com.proactivedevs.lessoner.domain.entry.Entry
 import com.proactivedevs.lessoner.domain.entry.EntryId
 import com.proactivedevs.lessoner.domain.entry.OccurrencePeriod
+import com.proactivedevs.lessoner.domain.entry.search.EntrySearch
 import com.proactivedevs.lessoner.domain.idempotency.IdempotencyKey
 import com.proactivedevs.lessoner.domain.idempotency.RequestFingerprint
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import com.proactivedevs.lessoner.domain.tag.TagId
+import com.proactivedevs.lessoner.infrastructure.postgresql.entities.QClassSessionDb
 import com.proactivedevs.lessoner.infrastructure.postgresql.entities.QEntryDb
+import com.proactivedevs.lessoner.infrastructure.postgresql.entities.QTagDb
 import com.proactivedevs.lessoner.infrastructure.postgresql.mappers.EntryMapper
 import com.proactivedevs.lessoner.infrastructure.postgresql.repositories.EntryJpaRepository
 import com.querydsl.core.types.ExpressionUtils
 import com.querydsl.core.types.Predicate
 import com.querydsl.core.types.dsl.BooleanExpression
 import com.querydsl.core.types.dsl.Expressions
+import com.querydsl.core.types.dsl.StringPath
 import com.querydsl.jpa.JPAExpressions
 import com.querydsl.jpa.impl.JPAQueryFactory
 import org.springframework.stereotype.Repository
@@ -175,6 +179,7 @@ class EntryPostgresqlAdapter(
                 filters.type?.let { ENTRY.type.eq(it) },
                 filters.tagIds.takeIf { it.isNotEmpty() }?.let(::taggedWithAny),
                 filters.classSession?.let(::inClassSession),
+                filters.search?.let { searchedBy(ownerId, it) },
             ),
         )
 
@@ -202,9 +207,45 @@ class EntryPostgresqlAdapter(
             ClassSessionFilter.None -> ENTRY.classSessionId.isNull
         }
 
+    private fun searchedBy(
+        ownerId: OwnerId,
+        search: EntrySearch,
+    ): Predicate? {
+        val tagId = Expressions.comparablePath(UUID::class.java, "tagId")
+        val matchingTagIds =
+            JPAExpressions
+                .select(TAG.id)
+                .from(TAG)
+                .where(TAG.ownerId.eq(ownerId.value), textMatches(TAG.name, search))
+        val matchingClassSessionIds =
+            JPAExpressions
+                .select(CLASS_SESSION.id)
+                .from(CLASS_SESSION)
+                .where(CLASS_SESSION.ownerId.eq(ownerId.value), textMatches(CLASS_SESSION.title, search))
+        return ExpressionUtils.anyOf(
+            textMatches(ENTRY.originalText, search),
+            textMatches(ENTRY.correctedText, search),
+            textMatches(ENTRY.explanation, search),
+            JPAExpressions
+                .selectOne()
+                .from(ENTRY.tagIds, tagId)
+                .where(tagId.`in`(matchingTagIds))
+                .exists(),
+            ENTRY.classSessionId.`in`(matchingClassSessionIds),
+        )
+    }
+
+    private fun textMatches(
+        text: StringPath,
+        search: EntrySearch,
+    ): BooleanExpression =
+        Expressions.booleanTemplate("function('lessoner_text_matches', {0}, {1}) = true", text, search.value)
+
     private fun pendingOnly(): BooleanExpression = ENTRY.explanation.isNull.or(ENTRY.tagIds.isEmpty)
 
     private companion object {
         val ENTRY: QEntryDb = QEntryDb.entryDb
+        val TAG: QTagDb = QTagDb.tagDb
+        val CLASS_SESSION: QClassSessionDb = QClassSessionDb.classSessionDb
     }
 }
