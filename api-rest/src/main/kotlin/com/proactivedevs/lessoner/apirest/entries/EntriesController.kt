@@ -23,6 +23,7 @@ import com.proactivedevs.lessoner.application.ports.input.queries.getentry.GetEn
 import com.proactivedevs.lessoner.application.ports.input.queries.listentries.ListEntriesQuery
 import com.proactivedevs.lessoner.application.ports.input.queries.listentries.ListEntriesUseCase
 import com.proactivedevs.lessoner.domain.entry.OccurrencePeriod
+import com.proactivedevs.lessoner.domain.entry.search.EntrySearch
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.RestController
@@ -62,11 +63,14 @@ class EntriesController(
         type: EntryTypeDTO?,
         tagId: List<UUID>?,
         classSession: String?,
+        q: String?,
     ): ResponseEntity<EntryPageDTO> {
         val period = occurrencePeriod(occurredFrom, occurredTo, timeZone)
-        val filters = this.mapper.toFilters(pending, period, type, tagId.orEmpty(), classSession)
+        val search = q?.let { EntrySearch.ofOrNull(it) ?: throw InvalidRequestParameterException(SEARCH) }
+        val filters = this.mapper.toFilters(pending, period, type, tagId.orEmpty(), classSession, search)
         val query = ListEntriesQuery(filters, page, size)
-        return ResponseEntity.ok(this.mapper.toPageDto(this.listEntriesUseCase.execute(query)))
+        val found = this.listEntriesUseCase.execute(query)
+        return ResponseEntity.ok(this.mapper.toPageDto(found, withHighlights = search != null))
     }
 
     override fun countPendingEntries(): ResponseEntity<PendingEntryCountDTO> =
@@ -106,5 +110,6 @@ class EntriesController(
 
     private companion object {
         const val OCCURRED_TO = "occurredTo"
+        const val SEARCH = "q"
     }
 }

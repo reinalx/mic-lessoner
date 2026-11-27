@@ -5,15 +5,20 @@ import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EditEntryReques
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryDetailClassSessionDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryDetailDTO
+import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryHighlightDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryPageDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryTypeDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.RegisterEntryRequestDTO
+import com.proactivedevs.lessoner.apigenerator.openapi.api.model.TagHighlightDTO
+import com.proactivedevs.lessoner.apigenerator.openapi.api.model.TextRangeDTO
 import com.proactivedevs.lessoner.apirest.tags.TagRestMapper
 import com.proactivedevs.lessoner.application.ports.input.commands.editentry.EditEntryCommand
 import com.proactivedevs.lessoner.application.ports.input.commands.registerentry.RegisterEntryCommand
 import com.proactivedevs.lessoner.application.ports.output.entry.ClassSessionFilter
 import com.proactivedevs.lessoner.application.ports.output.entry.EntryFilters
 import com.proactivedevs.lessoner.application.readmodels.entry.EntryDetail
+import com.proactivedevs.lessoner.application.readmodels.entry.EntryHighlight
+import com.proactivedevs.lessoner.application.readmodels.entry.ListedEntry
 import com.proactivedevs.lessoner.application.readmodels.entry.TaggedEntry
 import com.proactivedevs.lessoner.application.utils.searchs.SearchResult
 import com.proactivedevs.lessoner.domain.classsession.ClassSession
@@ -25,6 +30,8 @@ import com.proactivedevs.lessoner.domain.entry.EntryText
 import com.proactivedevs.lessoner.domain.entry.EntryType
 import com.proactivedevs.lessoner.domain.entry.Explanation
 import com.proactivedevs.lessoner.domain.entry.OccurrencePeriod
+import com.proactivedevs.lessoner.domain.entry.search.EntrySearch
+import com.proactivedevs.lessoner.domain.entry.search.TextRange
 import com.proactivedevs.lessoner.domain.idempotency.IdempotencyKey
 import com.proactivedevs.lessoner.domain.tag.Tag
 import com.proactivedevs.lessoner.domain.tag.TagId
@@ -72,9 +79,13 @@ abstract class EntryRestMapper {
 
     fun toDto(tagged: TaggedEntry): EntryDTO = this.toDto(tagged.entry, tagged.tags)
 
-    fun toPageDto(page: SearchResult<TaggedEntry>): EntryPageDTO =
+    fun toPageDto(
+        page: SearchResult<ListedEntry>,
+        withHighlights: Boolean,
+    ): EntryPageDTO =
         EntryPageDTO(
-            items = page.items.map { this.toDto(it) },
+            items = page.items.map { this.toDto(it.entry) },
+            highlights = page.items.takeIf { withHighlights }?.map { toDto(requireNotNull(it.highlight)) },
             page = page.page,
             propertySize = page.size,
             totalElements = page.totalElements,
@@ -87,6 +98,7 @@ abstract class EntryRestMapper {
         type: EntryTypeDTO?,
         tagIds: List<UUID>,
         classSession: String?,
+        search: EntrySearch?,
     ): EntryFilters =
         EntryFilters(
             pending = pending,
@@ -94,7 +106,19 @@ abstract class EntryRestMapper {
             type = type?.let { EntryType.valueOf(it.value) },
             tagIds = tagIds.map(::TagId).toSet(),
             classSession = classSession?.let(::toClassSessionFilter),
+            search = search,
         )
+
+    private fun toDto(highlight: EntryHighlight): EntryHighlightDTO =
+        EntryHighlightDTO(
+            entryId = highlight.entryId.value,
+            originalText = highlight.originalText.map(::toDto),
+            correctedText = highlight.correctedText.map(::toDto),
+            explanation = highlight.explanation.map(::toDto),
+            tags = highlight.tags.map { TagHighlightDTO(it.tagId.value, it.ranges.map(::toDto)) },
+        )
+
+    private fun toDto(range: TextRange): TextRangeDTO = TextRangeDTO(range.start, range.end)
 
     private fun toClassSessionFilter(value: String): ClassSessionFilter =
         if (value == NO_CLASS_SESSION) {

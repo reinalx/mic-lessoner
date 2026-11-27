@@ -20,6 +20,9 @@ import com.proactivedevs.lessoner.application.ports.input.queries.listentries.Li
 import com.proactivedevs.lessoner.application.ports.output.entry.ClassSessionFilter
 import com.proactivedevs.lessoner.application.ports.output.entry.EntryFilters
 import com.proactivedevs.lessoner.application.readmodels.entry.EntryDetail
+import com.proactivedevs.lessoner.application.readmodels.entry.EntryHighlight
+import com.proactivedevs.lessoner.application.readmodels.entry.ListedEntry
+import com.proactivedevs.lessoner.application.readmodels.entry.TagHighlight
 import com.proactivedevs.lessoner.application.readmodels.entry.TaggedEntry
 import com.proactivedevs.lessoner.application.utils.searchs.SearchResult
 import com.proactivedevs.lessoner.domain.classsession.ClassSession
@@ -30,6 +33,8 @@ import com.proactivedevs.lessoner.domain.entry.EntryText
 import com.proactivedevs.lessoner.domain.entry.EntryType
 import com.proactivedevs.lessoner.domain.entry.Explanation
 import com.proactivedevs.lessoner.domain.entry.OccurrencePeriod
+import com.proactivedevs.lessoner.domain.entry.search.EntrySearch
+import com.proactivedevs.lessoner.domain.entry.search.TextRange
 import com.proactivedevs.lessoner.domain.exceptions.ErrorCode
 import com.proactivedevs.lessoner.domain.exceptions.FunctionalException
 import com.proactivedevs.lessoner.domain.idempotency.IdempotencyKey
@@ -44,10 +49,13 @@ import io.mockk.just
 import io.mockk.mockk
 import io.mockk.runs
 import io.mockk.verify
+import org.hamcrest.Matchers.containsString
+import org.hamcrest.Matchers.not
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.params.ParameterizedTest
 import org.junit.jupiter.params.provider.CsvSource
+import org.junit.jupiter.params.provider.ValueSource
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest
 import org.springframework.boot.test.context.TestConfiguration
@@ -790,7 +798,13 @@ class EntriesControllerTest {
         // Given
         val entry = entry(Explanation.of("Use to be"), grammar)
         every { listEntriesUseCase.execute(any()) } returns
-            SearchResult(listOf(entry, entry()), totalElements = 22, totalPages = 2, page = 0, size = 20)
+            SearchResult(
+                listOf(entry, entry()).map { ListedEntry(it, null) },
+                totalElements = 22,
+                totalPages = 2,
+                page = 0,
+                size = 20,
+            )
 
         // When / Then
         this.mockMvc.get("/api/entries").andExpect {
@@ -810,8 +824,84 @@ class EntriesControllerTest {
             jsonPath("$.size") { value(20) }
             jsonPath("$.totalElements") { value(22) }
             jsonPath("$.totalPages") { value(2) }
+            content { string(not(containsString("highlights"))) }
         }
         verify { listEntriesUseCase.execute(ListEntriesQuery(EntryFilters(), page = 0, size = 20)) }
+    }
+
+    @Test
+    fun listEntries_withSearch_passesItNormalizedAndRespondsTheHighlightsInTheOrderOfTheItems() {
+        // Given
+        val first = entry(Explanation.of("Use to be"), grammar)
+        val second = entry()
+        val tagHighlight = TagHighlight(grammar.id, listOf(TextRange(0, 4)))
+        val highlights =
+            listOf(
+                EntryHighlight(first.entry.id, listOf(TextRange(2, 6)), emptyList(), emptyList(), listOf(tagHighlight)),
+                EntryHighlight(second.entry.id, emptyList(), listOf(TextRange(0, 1)), emptyList(), emptyList()),
+            )
+        every { listEntriesUseCase.execute(any()) } returns
+            SearchResult(
+                listOf(ListedEntry(first, highlights[0]), ListedEntry(second, highlights[1])),
+                totalElements = 2,
+                totalPages = 1,
+                page = 0,
+                size = 20,
+            )
+
+        // When / Then
+        this.mockMvc.get("/api/entries?q=  expected   to  &pending=true").andExpect {
+            status { isOk() }
+            jsonPath("$.highlights.length()") { value(2) }
+            jsonPath("$.highlights[0].entryId") {
+                value(
+                    first.entry.id.value
+                        .toString(),
+                )
+            }
+            jsonPath("$.highlights[0].originalText[0].start") { value(2) }
+            jsonPath("$.highlights[0].originalText[0].end") { value(6) }
+            jsonPath("$.highlights[0].correctedText") { isEmpty() }
+            jsonPath("$.highlights[0].tags[0].tagId") { value(grammar.id.value.toString()) }
+            jsonPath("$.highlights[0].tags[0].ranges[0].end") { value(4) }
+            jsonPath("$.highlights[1].entryId") {
+                value(
+                    second.entry.id.value
+                        .toString(),
+                )
+            }
+            jsonPath("$.highlights[1].correctedText[0].start") { value(0) }
+            jsonPath("$.highlights[1].tags") { isEmpty() }
+        }
+        listedWith(EntryFilters(pending = true, search = EntrySearch.of("expected to")))
+    }
+
+    @Test
+    fun listEntries_withSearchWithoutResults_respondsEmptyHighlights() {
+        // Given
+        givenAnEmptyPage()
+
+        // When / Then
+        this.mockMvc.get("/api/entries?q=phrasal verb").andExpect {
+            status { isOk() }
+            jsonPath("$.items") { isEmpty() }
+            jsonPath("$.highlights") { isEmpty() }
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = ["a", "  a  "])
+    fun listEntries_withTooShortSearch_respondsBadRequestOnQ(q: String) {
+        // When / Then
+        this.mockMvc.get("/api/entries") { param("q", q) }.andExpect { validationError("q") }
+        verify(exactly = 0) { listEntriesUseCase.execute(any()) }
+    }
+
+    @Test
+    fun listEntries_withTooLongSearch_respondsBadRequestOnQ() {
+        // When / Then
+        this.mockMvc.get("/api/entries") { param("q", "a".repeat(101)) }.andExpect { validationError("q") }
+        verify(exactly = 0) { listEntriesUseCase.execute(any()) }
     }
 
     @Test
