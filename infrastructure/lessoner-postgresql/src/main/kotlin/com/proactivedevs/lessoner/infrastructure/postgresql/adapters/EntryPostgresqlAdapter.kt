@@ -1,5 +1,6 @@
 package com.proactivedevs.lessoner.infrastructure.postgresql.adapters
 
+import com.proactivedevs.lessoner.application.ports.output.entry.ClassSessionFilter
 import com.proactivedevs.lessoner.application.ports.output.entry.EntryFilters
 import com.proactivedevs.lessoner.application.ports.output.entry.EntryRepository
 import com.proactivedevs.lessoner.application.ports.output.entry.IdempotentEntry
@@ -7,13 +8,19 @@ import com.proactivedevs.lessoner.application.utils.searchs.SearchResult
 import com.proactivedevs.lessoner.domain.classsession.ClassSessionId
 import com.proactivedevs.lessoner.domain.entry.Entry
 import com.proactivedevs.lessoner.domain.entry.EntryId
+import com.proactivedevs.lessoner.domain.entry.OccurrencePeriod
 import com.proactivedevs.lessoner.domain.idempotency.IdempotencyKey
 import com.proactivedevs.lessoner.domain.idempotency.RequestFingerprint
 import com.proactivedevs.lessoner.domain.owner.OwnerId
+import com.proactivedevs.lessoner.domain.tag.TagId
 import com.proactivedevs.lessoner.infrastructure.postgresql.entities.QEntryDb
 import com.proactivedevs.lessoner.infrastructure.postgresql.mappers.EntryMapper
 import com.proactivedevs.lessoner.infrastructure.postgresql.repositories.EntryJpaRepository
+import com.querydsl.core.types.ExpressionUtils
+import com.querydsl.core.types.Predicate
 import com.querydsl.core.types.dsl.BooleanExpression
+import com.querydsl.core.types.dsl.Expressions
+import com.querydsl.jpa.JPAExpressions
 import com.querydsl.jpa.impl.JPAQueryFactory
 import org.springframework.stereotype.Repository
 import java.time.Instant
@@ -160,14 +167,40 @@ class EntryPostgresqlAdapter(
     private fun listedBy(
         ownerId: OwnerId,
         filters: EntryFilters,
-    ): BooleanExpression {
-        val owned = ENTRY.ownerId.eq(ownerId.value)
-        return when (filters.pending) {
-            true -> owned.and(pendingOnly())
-            false -> owned.and(pendingOnly().not())
-            null -> owned
-        }
+    ): BooleanExpression =
+        ENTRY.ownerId.eq(ownerId.value).and(
+            ExpressionUtils.allOf(
+                filters.pending?.let(::pendingCondition),
+                filters.period?.let(::occurredIn),
+                filters.type?.let { ENTRY.type.eq(it) },
+                filters.tagIds.takeIf { it.isNotEmpty() }?.let(::taggedWithAny),
+                filters.classSession?.let(::inClassSession),
+            ),
+        )
+
+    private fun pendingCondition(pending: Boolean): BooleanExpression =
+        if (pending) pendingOnly() else pendingOnly().not()
+
+    private fun occurredIn(period: OccurrencePeriod): Predicate? =
+        ExpressionUtils.allOf(
+            period.start?.let { ENTRY.occurredAt.goe(it) },
+            period.end?.let { ENTRY.occurredAt.lt(it) },
+        )
+
+    private fun taggedWithAny(tagIds: Set<TagId>): BooleanExpression {
+        val tagId = Expressions.comparablePath(UUID::class.java, "tagId")
+        return JPAExpressions
+            .selectOne()
+            .from(ENTRY.tagIds, tagId)
+            .where(tagId.`in`(tagIds.map { it.value }))
+            .exists()
     }
+
+    private fun inClassSession(filter: ClassSessionFilter): BooleanExpression =
+        when (filter) {
+            is ClassSessionFilter.Of -> ENTRY.classSessionId.eq(filter.classSessionId.value)
+            ClassSessionFilter.None -> ENTRY.classSessionId.isNull
+        }
 
     private fun pendingOnly(): BooleanExpression = ENTRY.explanation.isNull.or(ENTRY.tagIds.isEmpty)
 

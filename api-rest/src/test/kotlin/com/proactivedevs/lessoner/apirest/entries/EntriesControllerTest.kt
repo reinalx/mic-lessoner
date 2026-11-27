@@ -17,6 +17,7 @@ import com.proactivedevs.lessoner.application.ports.input.queries.getentry.GetEn
 import com.proactivedevs.lessoner.application.ports.input.queries.getentry.GetEntryUseCase
 import com.proactivedevs.lessoner.application.ports.input.queries.listentries.ListEntriesQuery
 import com.proactivedevs.lessoner.application.ports.input.queries.listentries.ListEntriesUseCase
+import com.proactivedevs.lessoner.application.ports.output.entry.ClassSessionFilter
 import com.proactivedevs.lessoner.application.ports.output.entry.EntryFilters
 import com.proactivedevs.lessoner.application.readmodels.entry.EntryDetail
 import com.proactivedevs.lessoner.application.readmodels.entry.TaggedEntry
@@ -28,12 +29,14 @@ import com.proactivedevs.lessoner.domain.entry.Entry
 import com.proactivedevs.lessoner.domain.entry.EntryText
 import com.proactivedevs.lessoner.domain.entry.EntryType
 import com.proactivedevs.lessoner.domain.entry.Explanation
+import com.proactivedevs.lessoner.domain.entry.OccurrencePeriod
 import com.proactivedevs.lessoner.domain.exceptions.ErrorCode
 import com.proactivedevs.lessoner.domain.exceptions.FunctionalException
 import com.proactivedevs.lessoner.domain.idempotency.IdempotencyKey
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import com.proactivedevs.lessoner.domain.tag.Tag
 import com.proactivedevs.lessoner.domain.tag.TagColor
+import com.proactivedevs.lessoner.domain.tag.TagId
 import com.proactivedevs.lessoner.domain.tag.TagName
 import io.mockk.clearMocks
 import io.mockk.every
@@ -58,6 +61,8 @@ import org.springframework.test.web.servlet.get
 import org.springframework.test.web.servlet.patch
 import org.springframework.test.web.servlet.post
 import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import java.util.UUID
 
 @WebMvcTest(controllers = [EntriesController::class])
@@ -870,6 +875,120 @@ class EntriesControllerTest {
             status { isBadRequest() }
             jsonPath("$.code") { value(GlobalExceptionHandler.VALIDATION_ERROR) }
             jsonPath("$.errors[0].field") { value(parameter) }
+        }
+        verify(exactly = 0) { listEntriesUseCase.execute(any()) }
+    }
+
+    private fun listedWith(filters: EntryFilters) =
+        verify { listEntriesUseCase.execute(ListEntriesQuery(filters, page = 0, size = 20)) }
+
+    private fun givenAnEmptyPage() {
+        every { listEntriesUseCase.execute(any()) } returns SearchResult(emptyList(), 0, 0, 0, 20)
+    }
+
+    @Test
+    fun listEntries_withEveryFilter_passesThemToTheQuery() {
+        // Given
+        givenAnEmptyPage()
+        val tagA = UUID.randomUUID()
+        val tagB = UUID.randomUUID()
+        val classSession = UUID.randomUUID()
+
+        // When
+        this.mockMvc
+            .get(
+                "/api/entries?pending=true&occurredFrom=2026-10-01&occurredTo=2026-10-31&timeZone=Europe/Madrid" +
+                    "&type=IMPROVEMENT&tagId=$tagA&tagId=$tagB&classSession=$classSession",
+            ).andExpect { status { isOk() } }
+
+        // Then
+        listedWith(
+            EntryFilters(
+                pending = true,
+                period =
+                    OccurrencePeriod.of(
+                        LocalDate.of(2026, 10, 1),
+                        LocalDate.of(2026, 10, 31),
+                        ZoneId.of("Europe/Madrid"),
+                    ),
+                type = EntryType.IMPROVEMENT,
+                tagIds = setOf(TagId(tagA), TagId(tagB)),
+                classSession = ClassSessionFilter.Of(ClassSessionId(classSession)),
+            ),
+        )
+    }
+
+    @Test
+    fun listEntries_withClassSessionNone_asksForEntriesWithoutClass() {
+        // Given
+        givenAnEmptyPage()
+
+        // When
+        this.mockMvc.get("/api/entries?classSession=none").andExpect { status { isOk() } }
+
+        // Then
+        listedWith(EntryFilters(classSession = ClassSessionFilter.None))
+    }
+
+    @Test
+    fun listEntries_withOnlyOneDate_leavesThePeriodOpen() {
+        // Given
+        givenAnEmptyPage()
+        val utc = ZoneId.of("UTC")
+
+        // When
+        this.mockMvc.get("/api/entries?occurredFrom=2026-10-01&timeZone=UTC").andExpect { status { isOk() } }
+        this.mockMvc.get("/api/entries?occurredTo=2026-10-31&timeZone=UTC").andExpect { status { isOk() } }
+
+        // Then
+        listedWith(EntryFilters(period = OccurrencePeriod.of(LocalDate.of(2026, 10, 1), null, utc)))
+        listedWith(EntryFilters(period = OccurrencePeriod.of(null, LocalDate.of(2026, 10, 31), utc)))
+    }
+
+    @Test
+    fun listEntries_withTimeZoneButNoDates_ignoresIt() {
+        // Given
+        givenAnEmptyPage()
+
+        // When
+        this.mockMvc.get("/api/entries?timeZone=Marte/Olympus").andExpect { status { isOk() } }
+
+        // Then
+        listedWith(EntryFilters())
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = [
+            "occurredFrom=2026-10-31&occurredTo=2026-10-01&timeZone=Europe/Madrid|occurredTo",
+            "occurredFrom=2026-10-01|timeZone",
+            "occurredTo=2026-10-01&timeZone=Marte/Olympus|timeZone",
+            "occurredFrom=2026-10-01&timeZone=%2B02:00|timeZone",
+            "occurredFrom=2026-13-45&timeZone=Europe/Madrid|occurredFrom",
+            "type=TYPO|type",
+            "tagId=abc|tagId",
+            "classSession=ayer|classSession",
+        ],
+    )
+    fun listEntries_withAnInvalidFilter_respondsBadRequestOnThatParameter(
+        query: String,
+        field: String,
+    ) {
+        // When / Then
+        this.mockMvc.get("/api/entries?$query").andExpect { validationError(field) }
+        verify(exactly = 0) { listEntriesUseCase.execute(any()) }
+    }
+
+    @Test
+    fun listEntries_withMoreThan50Tags_respondsBadRequest() {
+        // Given
+        val tags = (1..51).joinToString("&") { "tagId=${UUID.randomUUID()}" }
+
+        // When / Then
+        this.mockMvc.get("/api/entries?$tags").andExpect {
+            status { isBadRequest() }
+            jsonPath("$.code") { value(GlobalExceptionHandler.VALIDATION_ERROR) }
         }
         verify(exactly = 0) { listEntriesUseCase.execute(any()) }
     }

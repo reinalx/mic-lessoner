@@ -1,13 +1,17 @@
 package com.proactivedevs.lessoner.application.ports.input.queries.listentries
 
+import com.proactivedevs.lessoner.application.ports.output.entry.ClassSessionFilter
 import com.proactivedevs.lessoner.application.ports.output.entry.EntryFilters
 import com.proactivedevs.lessoner.application.ports.output.entry.EntryRepository
 import com.proactivedevs.lessoner.application.ports.output.owner.CurrentOwner
 import com.proactivedevs.lessoner.application.ports.output.tag.TagRepository
 import com.proactivedevs.lessoner.application.readmodels.entry.TaggedEntries
 import com.proactivedevs.lessoner.application.utils.searchs.SearchResult
+import com.proactivedevs.lessoner.domain.classsession.ClassSessionId
 import com.proactivedevs.lessoner.domain.entry.Entry
 import com.proactivedevs.lessoner.domain.entry.EntryText
+import com.proactivedevs.lessoner.domain.entry.EntryType
+import com.proactivedevs.lessoner.domain.entry.OccurrencePeriod
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import com.proactivedevs.lessoner.domain.tag.Tag
 import com.proactivedevs.lessoner.domain.tag.TagColor
@@ -18,6 +22,8 @@ import io.mockk.verify
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import java.time.Instant
+import java.time.LocalDate
+import java.time.ZoneId
 import java.util.UUID
 
 class ListEntriesHandlerTest {
@@ -89,5 +95,31 @@ class ListEntriesHandlerTest {
 
         // Then
         verify(exactly = 1) { entryRepository.findPage(owner, filters, 2, 5) }
+    }
+
+    @Test
+    fun givenEveryFilter_whenExecute_thenPassesThemToTheRepositoryWithTheCurrentOwner() {
+        // Given
+        every { currentOwner.get() } returns owner
+        val filters =
+            EntryFilters(
+                pending = false,
+                period =
+                    OccurrencePeriod.of(
+                        LocalDate.of(2026, 10, 1),
+                        LocalDate.of(2026, 10, 31),
+                        ZoneId.of("Europe/Madrid"),
+                    ),
+                type = EntryType.IMPROVEMENT,
+                tagIds = setOf(grammar.id),
+                classSession = ClassSessionFilter.Of(ClassSessionId(UUID.randomUUID())),
+            )
+        every { entryRepository.findPage(owner, filters, 0, 20) } returns SearchResult(emptyList(), 0, 0, 0, 20)
+
+        // When
+        this.handler.execute(ListEntriesQuery(filters, page = 0, size = 20))
+
+        // Then
+        verify(exactly = 1) { entryRepository.findPage(owner, filters, 0, 20) }
     }
 }

@@ -62,7 +62,8 @@ get:
   summary: List the entries
   description: >
     Every entry of the authenticated owner, from any class session or none, most recent first (occurredAt, then
-    createdAt, then id, all descending). The order is fixed.
+    createdAt, then id, all descending). The order is fixed. Every filter is optional and they combine: an entry is
+    listed only when it matches all the filters sent.
   parameters:
     - name: page
       in: query
@@ -88,6 +89,41 @@ get:
         Without it, every entry. The order is the same.
       schema:
         type: boolean
+    - name: occurredFrom
+      in: query
+      description: >
+        Only entries that happened on this day or later, in timeZone. Requires timeZone. Together with occurredTo it
+        cannot be later than it.
+      schema: { type: string, format: date }
+    - name: occurredTo
+      in: query
+      description: Only entries that happened on this day or earlier, in timeZone. Requires timeZone.
+      schema: { type: string, format: date }
+    - name: timeZone
+      in: query
+      description: IANA region time zone of the client, used to read occurredFrom and occurredTo. Ignored without them.
+      schema: { type: string, maxLength: 64 }
+    - name: type
+      in: query
+      description: Only entries of this type.
+      schema: { $ref: '../../components/entries/components.yml#/components/schemas/EntryType' }
+    - name: tagId
+      in: query
+      description: Only entries that have at least one of these tags. Unknown tags match nothing.
+      style: form
+      explode: true
+      schema:
+        type: array
+        maxItems: 50
+        items: { type: string, format: uuid }
+    - name: classSession
+      in: query
+      description: >
+        Only entries of this class session, or none for the entries without a class session. Unknown class sessions
+        match nothing.
+      schema:
+        type: string
+        pattern: '^(none|[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12})$'
   responses:
     '200':
       description: A page of entries
