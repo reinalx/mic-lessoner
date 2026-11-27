@@ -1,0 +1,23 @@
+openspec/specs/class-sessions/spec.md
+  s_cbc097c1a4490b::t_87b7ab1db778fd 1-465
+openspec/specs/entries/spec.md
+  s_cbc097c1a4490b::t_811751a761f11a 1-1249
+openspec/specs/tags/spec.md
+  s_cbc097c1a4490b::t_26fade261defd7 1-68
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "36a4a7fb7b28be87b14ad1b471b8e1e4442ae6c2",
+  "prompts": {},
+  "sessions": {
+    "s_cbc097c1a4490b": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_cbc097c1a4490b",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
