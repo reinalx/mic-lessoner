@@ -1,0 +1,27 @@
+apis/openapi/lessoner/openapi-rest.yml
+  s_cda68f1d4f3fa9::t_18c2f299eff972 44-47,107-112,126-127
+apis/openapi/lessoner/v1/components/tags/components.yml
+  s_cda68f1d4f3fa9::t_714ad6fedb469f 2-10,33-77,79
+apis/openapi/lessoner/v1/services/tags/tags-deleted.yml
+  s_cda68f1d4f3fa9::t_ef00d6f821bad6 1-20
+apis/openapi/lessoner/v1/services/tags/tags-detail.yml
+  s_cda68f1d4f3fa9::t_a9214642b68602 1-76
+apis/openapi/lessoner/v1/services/tags/tags.yml
+  s_cda68f1d4f3fa9::t_7e85ebd1999785 6,15,20-63
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "4a97dc2e79422069866eedcdc10c1187d1070fe3",
+  "prompts": {},
+  "sessions": {
+    "s_cda68f1d4f3fa9": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_cda68f1d4f3fa9",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
