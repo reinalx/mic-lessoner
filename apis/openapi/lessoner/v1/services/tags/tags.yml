@@ -3,7 +3,7 @@ get:
   operationId: listTags
   summary: List the tags
   description: >
-    Returns the tags of the authenticated owner, the most used first. Ties are ordered by name.
+    Returns the tags of the authenticated owner that are not deleted, the most used first. Ties are ordered by name.
   responses:
     '200':
       description: The tags, ordered by use
@@ -12,8 +12,52 @@ get:
           schema:
             type: array
             items:
-              $ref: '../../components/tags/components.yml#/components/schemas/Tag'
+              $ref: '../../components/tags/components.yml#/components/schemas/TagOverview'
     '401':
       $ref: '../../components/errors/components.yml#/components/responses/Unauthorized'
+    '500':
+      $ref: '../../components/errors/components.yml#/components/responses/InternalServerError'
+post:
+  tags: [tags]
+  operationId: createTag
+  summary: Create a tag
+  description: >
+    Creates a tag for the authenticated owner. The name is trimmed, its repeated inner spaces are reduced to one and it
+    is unique per owner ignoring case and accents. If it is the name of a deleted tag, that tag is recovered with its
+    previous name and its entries instead of creating another one.
+  security:
+    - sessionCookie: []
+      csrfHeader: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '../../components/tags/components.yml#/components/schemas/TagNameRequest'
+  responses:
+    '200':
+      description: A deleted tag with that name has been recovered
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/tags/components.yml#/components/schemas/TagOverview'
+    '201':
+      description: The tag has been created
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/tags/components.yml#/components/schemas/TagOverview'
+    '400':
+      $ref: '../../components/errors/components.yml#/components/responses/BadRequest'
+    '401':
+      $ref: '../../components/errors/components.yml#/components/responses/Unauthorized'
+    '403':
+      $ref: '../../components/errors/components.yml#/components/responses/Forbidden'
+    '409':
+      description: There is already a tag with that name (TAG_NAME_IN_USE), which comes in details
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/tags/components.yml#/components/schemas/TagNameConflictProblem'
     '500':
       $ref: '../../components/errors/components.yml#/components/responses/InternalServerError'

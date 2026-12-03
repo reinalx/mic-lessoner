@@ -41,6 +41,10 @@ paths:
     $ref: 'v1/services/entries/entries-restore.yml'
   /tags:
     $ref: 'v1/services/tags/tags.yml'
+  /tags/deleted:
+    $ref: 'v1/services/tags/tags-deleted.yml'
+  /tags/{tagId}:
+    $ref: 'v1/services/tags/tags-detail.yml'
   /class-sessions:
     $ref: 'v1/services/class-sessions/class-sessions.yml'
   /class-sessions/active:
@@ -100,6 +104,12 @@ components:
       $ref: 'v1/components/tags/components.yml#/components/schemas/TagColor'
     Tag:
       $ref: 'v1/components/tags/components.yml#/components/schemas/Tag'
+    TagOverview:
+      $ref: 'v1/components/tags/components.yml#/components/schemas/TagOverview'
+    TagNameRequest:
+      $ref: 'v1/components/tags/components.yml#/components/schemas/TagNameRequest'
+    TagNameConflictProblem:
+      $ref: 'v1/components/tags/components.yml#/components/schemas/TagNameConflictProblem'
     TagNotFoundProblem:
       $ref: 'v1/components/tags/components.yml#/components/schemas/TagNotFoundProblem'
     ClassSessionSummary:
@@ -113,6 +123,8 @@ components:
     ClassSessionMonth:
       $ref: 'v1/components/class-sessions/components.yml#/components/schemas/ClassSessionMonth'
   parameters:
+    TagId:
+      $ref: 'v1/components/tags/components.yml#/components/parameters/TagId'
     IdempotencyKey:
       $ref: 'v1/components/entries/components.yml#/components/parameters/IdempotencyKey'
     EntryId:

@@ -1,0 +1,20 @@
+get:
+  tags: [tags]
+  operationId: listDeletedTags
+  summary: List the deleted tags
+  description: >
+    Returns the deleted tags of the authenticated owner, ordered by name. Creating a tag with one of these names
+    recovers it.
+  responses:
+    '200':
+      description: The deleted tags, ordered by name
+      content:
+        application/json:
+          schema:
+            type: array
+            items:
+              $ref: '../../components/tags/components.yml#/components/schemas/TagOverview'
+    '401':
+      $ref: '../../components/errors/components.yml#/components/responses/Unauthorized'
+    '500':
+      $ref: '../../components/errors/components.yml#/components/responses/InternalServerError'
