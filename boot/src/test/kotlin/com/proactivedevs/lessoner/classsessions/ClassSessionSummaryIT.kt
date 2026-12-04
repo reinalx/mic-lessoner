@@ -130,7 +130,7 @@ class ClassSessionSummaryIT {
         assertThat(body["pendingCount"].asInt()).isEqualTo(2)
         assertThat(topTags(body)).containsExactly("Gramática" to 3, "Preposiciones" to 2, "Vocabulario" to 2)
         assertThat(body["topTags"][0]["tag"]["id"].asText()).isEqualTo(tagId("Gramática"))
-        assertThat(body["topTags"][0]["tag"]["color"].asText()).isEqualTo("INDIGO")
+        assertThat(body["topTags"][0]["tag"].has("color")).isFalse()
     }
 
     @Test

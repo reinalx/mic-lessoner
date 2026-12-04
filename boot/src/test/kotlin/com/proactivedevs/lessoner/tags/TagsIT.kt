@@ -124,16 +124,14 @@ class TagsIT {
     }
 
     @Test
-    fun listTags_atFirstUse_hasTheColorsOfTheCatalogAndNoneRepeated() {
+    fun listTags_atFirstUse_returnsNoColor() {
         // When
-        val colors = listTags().associate { it["name"].asText() to it["color"].asText() }
+        val tags = listTags()
 
         // Then
-        assertThat(colors)
-            .containsEntry("Gramática", "INDIGO")
-            .containsEntry("Preposiciones", "ORANGE")
-            .containsEntry("Ortografía", "SLATE")
-        assertThat(colors.values).doesNotHaveDuplicates()
+        assertThat(tags).allSatisfy {
+            assertThat(it.fieldNames().asSequence().toList()).containsExactlyInAnyOrder("id", "name", "entryCount")
+        }
     }
 
     @Test
@@ -179,24 +177,22 @@ class TagsIT {
     }
 
     @Test
-    fun listTags_afterUsingAnotherTagMore_changesTheOrderButNotTheColors() {
+    fun listTags_afterUsingAnotherTagMore_changesTheOrder() {
         // Given
         repeat(3) { registerEntryWith("Preposiciones") }
-        val colorsBefore = listTags().associate { it["name"].asText() to it["color"].asText() }
 
         // When
         repeat(5) { registerEntryWith("Vocabulario") }
 
         // Then
         assertThat(names().first()).isEqualTo("Vocabulario")
-        assertThat(listTags().associate { it["name"].asText() to it["color"].asText() }).isEqualTo(colorsBefore)
     }
 
     @Test
     fun listTags_withTagOfOtherOwner_doesNotIncludeIt() {
         // Given
         this.jdbcTemplate.update(
-            "insert into lessoner.tag (id, owner_id, name, color, created_at) values (?, ?, 'Ajena', 'RED', now())",
+            "insert into lessoner.tag (id, owner_id, name, created_at) values (?, ?, 'Ajena', now())",
             UUID.randomUUID(),
             UUID.randomUUID(),
         )
@@ -223,7 +219,6 @@ class TagsIT {
         assertThat(result.response.status).isEqualTo(201)
         val created = json(result)
         assertThat(created["name"].asText()).isEqualTo("Inglés de oficina")
-        assertThat(created["color"].asText()).isEqualTo("SLATE")
         assertThat(created["entryCount"].asLong()).isZero()
         assertThat(names()).contains("Inglés de oficina")
     }
@@ -281,7 +276,6 @@ class TagsIT {
 
         assertThat(result.response.status).isEqualTo(200)
         assertThat(json(result)["entryCount"].asLong()).isEqualTo(1)
-        assertThat(json(result)["color"].asText()).isEqualTo("LIME")
         assertThat(entries()[0]["tags"][0]["name"].asText()).isEqualTo("Articles")
     }
 
@@ -327,7 +321,7 @@ class TagsIT {
     fun tagOfAnotherOwner_cannotBeRenamedNorDeleted() {
         val id = UUID.randomUUID()
         this.jdbcTemplate.update(
-            "insert into lessoner.tag (id, owner_id, name, color, created_at) values (?, ?, 'De otro', 'RED', now())",
+            "insert into lessoner.tag (id, owner_id, name, created_at) values (?, ?, 'De otro', now())",
             id,
             UUID.randomUUID(),
         )

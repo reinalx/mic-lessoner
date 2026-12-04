@@ -35,7 +35,6 @@ import com.proactivedevs.lessoner.domain.exceptions.ErrorCode
 import com.proactivedevs.lessoner.domain.exceptions.FunctionalException
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import com.proactivedevs.lessoner.domain.tag.Tag
-import com.proactivedevs.lessoner.domain.tag.TagColor
 import com.proactivedevs.lessoner.domain.tag.TagName
 import com.proactivedevs.lessoner.domain.tag.TagUsage
 import io.mockk.clearMocks
@@ -406,7 +405,7 @@ class ClassSessionsControllerTest {
     }
 
     private fun summary(session: ClassSession): ClassSessionSummary {
-        val grammar = Tag.create(session.ownerId, TagName.of("Gramática"), TagColor.INDIGO, startedAt)
+        val grammar = Tag.create(session.ownerId, TagName.of("Gramática"), startedAt)
         return ClassSessionSummary(
             session = session,
             durationMinutes = session.durationMinutes(),
@@ -435,7 +434,7 @@ class ClassSessionsControllerTest {
             jsonPath("$.pendingCount") { value(2) }
             jsonPath("$.topTags.length()") { value(1) }
             jsonPath("$.topTags[0].tag.name") { value("Gramática") }
-            jsonPath("$.topTags[0].tag.color") { value("INDIGO") }
+            jsonPath("$.topTags[0].tag.color") { doesNotExist() }
             jsonPath("$.topTags[0].count") { value(4) }
         }
     }

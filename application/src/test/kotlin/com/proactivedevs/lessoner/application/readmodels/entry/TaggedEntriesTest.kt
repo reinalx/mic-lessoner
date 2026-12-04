@@ -7,7 +7,6 @@ import com.proactivedevs.lessoner.domain.exceptions.ErrorCode
 import com.proactivedevs.lessoner.domain.exceptions.FunctionalException
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import com.proactivedevs.lessoner.domain.tag.Tag
-import com.proactivedevs.lessoner.domain.tag.TagColor
 import com.proactivedevs.lessoner.domain.tag.TagId
 import com.proactivedevs.lessoner.domain.tag.TagName
 import io.mockk.every
@@ -28,7 +27,7 @@ class TaggedEntriesTest {
     private val vocabulary = tag("Vocabulario")
     private val spelling = tag("Ortografía")
 
-    private fun tag(name: String) = Tag.create(this.owner, TagName.of(name), TagColor.INDIGO, this.now)
+    private fun tag(name: String) = Tag.create(this.owner, TagName.of(name), this.now)
 
     private fun entry(vararg tags: Tag) =
         Entry.register(

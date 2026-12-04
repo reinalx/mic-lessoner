@@ -18,7 +18,6 @@ import com.proactivedevs.lessoner.domain.entry.search.EntrySearch
 import com.proactivedevs.lessoner.domain.entry.search.TextRange
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import com.proactivedevs.lessoner.domain.tag.Tag
-import com.proactivedevs.lessoner.domain.tag.TagColor
 import com.proactivedevs.lessoner.domain.tag.TagName
 import io.mockk.every
 import io.mockk.mockk
@@ -38,7 +37,7 @@ class ListEntriesHandlerTest {
         ListEntriesHandler(this.entryRepository, TaggedEntries(this.tagRepository), this.currentOwner)
     private val owner = OwnerId(UUID.randomUUID())
     private val now = Instant.parse("2026-10-14T10:00:00Z")
-    private val grammar = Tag.create(owner, TagName.of("Gramática"), TagColor.INDIGO, now)
+    private val grammar = Tag.create(owner, TagName.of("Gramática"), now)
 
     private fun entry() =
         Entry.register(
@@ -132,7 +131,7 @@ class ListEntriesHandlerTest {
     fun givenSearch_whenExecute_thenHighlightsTheTextsAndOnlyTheMatchingTags() {
         // Given
         every { currentOwner.get() } returns owner
-        val prepositions = Tag.create(owner, TagName.of("Preposiciones"), TagColor.INDIGO, now)
+        val prepositions = Tag.create(owner, TagName.of("Preposiciones"), now)
         val entry =
             Entry.register(
                 owner,

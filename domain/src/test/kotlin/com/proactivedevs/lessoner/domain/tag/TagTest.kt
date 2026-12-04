@@ -11,8 +11,7 @@ class TagTest {
     private val tag = Tag.create(OwnerId(UUID.randomUUID()), TagName.of("Modismos"), this.now)
 
     @Test
-    fun create_withoutColor_isSlateAndNotDeleted() {
-        assertThat(tag.color).isEqualTo(TagColor.SLATE)
+    fun create_isNotDeleted() {
         assertThat(tag.isDeleted).isFalse()
     }
 
@@ -29,11 +28,10 @@ class TagTest {
     }
 
     @Test
-    fun rename_keepsColorAndCreationDate() {
+    fun rename_keepsCreationDate() {
         val renamed = tag.rename(TagName.of("Idioms"))
 
         assertThat(renamed.name.value).isEqualTo("Idioms")
-        assertThat(renamed.color).isEqualTo(tag.color)
         assertThat(renamed.createdAt).isEqualTo(tag.createdAt)
     }
 

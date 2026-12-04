@@ -18,7 +18,6 @@ import com.proactivedevs.lessoner.domain.idempotency.IdempotencyKey
 import com.proactivedevs.lessoner.domain.idempotency.RequestFingerprint
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import com.proactivedevs.lessoner.domain.tag.Tag
-import com.proactivedevs.lessoner.domain.tag.TagColor
 import com.proactivedevs.lessoner.domain.tag.TagId
 import com.proactivedevs.lessoner.domain.tag.TagName
 import io.mockk.Runs
@@ -79,7 +78,7 @@ class RegisterEntryHandlerTest {
         type,
     )
 
-    private fun tag(name: String) = Tag.create(this.owner, TagName.of(name), TagColor.INDIGO, this.now)
+    private fun tag(name: String) = Tag.create(this.owner, TagName.of(name), this.now)
 
     private fun existing(
         fingerprint: RequestFingerprint,

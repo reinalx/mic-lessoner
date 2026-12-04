@@ -13,7 +13,6 @@ import com.proactivedevs.lessoner.domain.exceptions.ErrorCode
 import com.proactivedevs.lessoner.domain.exceptions.FunctionalException
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import com.proactivedevs.lessoner.domain.tag.Tag
-import com.proactivedevs.lessoner.domain.tag.TagColor
 import com.proactivedevs.lessoner.domain.tag.TagName
 import io.mockk.every
 import io.mockk.mockk
@@ -38,7 +37,7 @@ class GetEntryHandlerTest {
         )
     private val owner = OwnerId(UUID.randomUUID())
     private val now = Instant.parse("2026-11-21T19:05:00Z")
-    private val grammar = Tag.create(owner, TagName.of("Gramática"), TagColor.INDIGO, now)
+    private val grammar = Tag.create(owner, TagName.of("Gramática"), now)
 
     private fun entry(classSession: ClassSession?) =
         Entry.register(

@@ -9,7 +9,6 @@ import com.proactivedevs.lessoner.domain.entry.EntryText
 import com.proactivedevs.lessoner.domain.idempotency.IdempotencyKey
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import com.proactivedevs.lessoner.domain.tag.Tag
-import com.proactivedevs.lessoner.domain.tag.TagColor
 import com.proactivedevs.lessoner.domain.tag.TagId
 import com.proactivedevs.lessoner.domain.tag.TagName
 import org.assertj.core.api.Assertions.assertThat
@@ -40,7 +39,7 @@ class TagRepositoryIT {
     private fun tag(
         name: String,
         ownerId: OwnerId = this.owner,
-    ) = Tag.create(ownerId, TagName.of(name), TagColor.INDIGO, this.now)
+    ) = Tag.create(ownerId, TagName.of(name), this.now)
 
     private fun save(vararg tags: Tag) =
         this.transactionTemplate.executeWithoutResult {

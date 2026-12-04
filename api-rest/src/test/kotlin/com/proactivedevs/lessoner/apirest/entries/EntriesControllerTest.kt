@@ -40,7 +40,6 @@ import com.proactivedevs.lessoner.domain.exceptions.FunctionalException
 import com.proactivedevs.lessoner.domain.idempotency.IdempotencyKey
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import com.proactivedevs.lessoner.domain.tag.Tag
-import com.proactivedevs.lessoner.domain.tag.TagColor
 import com.proactivedevs.lessoner.domain.tag.TagId
 import com.proactivedevs.lessoner.domain.tag.TagName
 import io.mockk.clearMocks
@@ -117,7 +116,7 @@ class EntriesControllerTest {
 
     private val owner = OwnerId(UUID.randomUUID())
     private val now = Instant.parse("2026-10-14T10:15:30.123456Z")
-    private val grammar = Tag.create(owner, TagName.of("Gramática"), TagColor.INDIGO, now)
+    private val grammar = Tag.create(owner, TagName.of("Gramática"), now)
 
     private fun entry(
         explanation: Explanation? = null,
@@ -197,7 +196,7 @@ class EntriesControllerTest {
             jsonPath("$.tags.length()") { value(1) }
             jsonPath("$.tags[0].id") { value(grammar.id.value.toString()) }
             jsonPath("$.tags[0].name") { value("Gramática") }
-            jsonPath("$.tags[0].color") { value("INDIGO") }
+            jsonPath("$.tags[0].color") { doesNotExist() }
             jsonPath("$.pending") { value(false) }
         }
         verify {

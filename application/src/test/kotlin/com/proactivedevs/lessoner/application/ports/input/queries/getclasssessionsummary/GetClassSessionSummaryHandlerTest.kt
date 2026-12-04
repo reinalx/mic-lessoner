@@ -13,7 +13,6 @@ import com.proactivedevs.lessoner.domain.exceptions.ErrorCode
 import com.proactivedevs.lessoner.domain.exceptions.FunctionalException
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import com.proactivedevs.lessoner.domain.tag.Tag
-import com.proactivedevs.lessoner.domain.tag.TagColor
 import com.proactivedevs.lessoner.domain.tag.TagName
 import io.mockk.every
 import io.mockk.mockk
@@ -40,8 +39,8 @@ class GetClassSessionSummaryHandlerTest {
     private val now = Instant.parse("2026-10-14T19:05:00Z")
     private val session =
         ClassSession(ClassSessionId.new(), owner, null, null, Instant.parse("2026-10-14T18:00:00Z"), now)
-    private val grammar = Tag.create(owner, TagName.of("Gramática"), TagColor.INDIGO, now)
-    private val vocabulary = Tag.create(owner, TagName.of("Vocabulario"), TagColor.GREEN, now)
+    private val grammar = Tag.create(owner, TagName.of("Gramática"), now)
+    private val vocabulary = Tag.create(owner, TagName.of("Vocabulario"), now)
 
     private fun entry(vararg tags: Tag) =
         Entry.register(

@@ -16,7 +16,6 @@ import com.proactivedevs.lessoner.domain.exceptions.ErrorCode
 import com.proactivedevs.lessoner.domain.exceptions.FunctionalException
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import com.proactivedevs.lessoner.domain.tag.Tag
-import com.proactivedevs.lessoner.domain.tag.TagColor
 import com.proactivedevs.lessoner.domain.tag.TagId
 import com.proactivedevs.lessoner.domain.tag.TagName
 import io.mockk.Called
@@ -52,8 +51,8 @@ class EditEntryHandlerTest {
             Clock.fixed(this.now, ZoneOffset.UTC),
         )
     private val owner = OwnerId(UUID.randomUUID())
-    private val grammar = Tag.create(this.owner, TagName.of("Gramática"), TagColor.INDIGO, this.registeredAt)
-    private val vocabulary = Tag.create(this.owner, TagName.of("Vocabulario"), TagColor.PINK, this.registeredAt)
+    private val grammar = Tag.create(this.owner, TagName.of("Gramática"), this.registeredAt)
+    private val vocabulary = Tag.create(this.owner, TagName.of("Vocabulario"), this.registeredAt)
     private val entry =
         Entry.register(
             this.owner,

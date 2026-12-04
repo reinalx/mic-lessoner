@@ -77,7 +77,7 @@ class EntriesIT {
     private fun insertTagOfOtherOwner(): String {
         val id = UUID.randomUUID()
         this.jdbcTemplate.update(
-            "insert into lessoner.tag (id, owner_id, name, color, created_at) values (?, ?, ?, 'RED', now())",
+            "insert into lessoner.tag (id, owner_id, name, created_at) values (?, ?, ?, now())",
             id,
             UUID.randomUUID(),
             "Ajena ${UUID.randomUUID()}".take(40),
@@ -627,7 +627,7 @@ class EntriesIT {
         assertThat(result.response.status).isEqualTo(201)
         val entry = json(result)
         assertThat(tagNames(entry)).containsExactly("Artículos", "Gramática", "Vocabulario")
-        assertThat(entry["tags"][0]["color"].asText()).isEqualTo("LIME")
+        assertThat(entry["tags"][0].has("color")).isFalse()
         assertThat(entry["tags"][0]["id"].asText()).isEqualTo(tagId("Artículos"))
         assertThat(entry["pending"].asBoolean()).isTrue()
         val stored =

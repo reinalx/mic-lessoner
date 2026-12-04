@@ -12,7 +12,6 @@ import com.proactivedevs.lessoner.domain.exceptions.ErrorCode
 import com.proactivedevs.lessoner.domain.exceptions.FunctionalException
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import com.proactivedevs.lessoner.domain.tag.Tag
-import com.proactivedevs.lessoner.domain.tag.TagColor
 import com.proactivedevs.lessoner.domain.tag.TagName
 import io.mockk.every
 import io.mockk.just
@@ -41,7 +40,7 @@ class RestoreEntryHandlerTest {
         )
     private val owner = Instancio.create(OwnerId::class.java)
     private val registeredAt = Instant.parse("2026-11-21T10:00:00Z")
-    private val grammar = Tag.create(this.owner, TagName.of("Gramática"), TagColor.INDIGO, this.registeredAt)
+    private val grammar = Tag.create(this.owner, TagName.of("Gramática"), this.registeredAt)
     private val entry =
         Entry.register(
             this.owner,
