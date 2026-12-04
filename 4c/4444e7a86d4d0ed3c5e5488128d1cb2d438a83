@@ -1,0 +1,29 @@
+openspec/changes/128-quitar-color-tags/design.md
+  s_b03f9a52a21839::t_1705fa364ee15f 1-47
+openspec/changes/128-quitar-color-tags/proposal.md
+  s_b03f9a52a21839::t_094721b078fb13 1-40
+openspec/changes/128-quitar-color-tags/specs/class-sessions/spec.md
+  s_b03f9a52a21839::t_65e57c0fd470d4 1-33
+openspec/changes/128-quitar-color-tags/specs/entries/spec.md
+  s_b03f9a52a21839::t_c44ddd415c92ec 1-18
+openspec/changes/128-quitar-color-tags/specs/tags/spec.md
+  s_b03f9a52a21839::t_4d1fbaf60dfcfb 1-132
+openspec/changes/128-quitar-color-tags/tasks.md
+  s_b03f9a52a21839::t_f30cb3bdfb63ba 1-34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "4c4444e7a86d4d0ed3c5e5488128d1cb2d438a83",
+  "prompts": {},
+  "sessions": {
+    "s_b03f9a52a21839": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_b03f9a52a21839",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
