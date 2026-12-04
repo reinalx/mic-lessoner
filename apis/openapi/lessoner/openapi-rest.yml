@@ -100,8 +100,6 @@ components:
       $ref: 'v1/components/entries/components.yml#/components/schemas/TextRange'
     PendingEntryCount:
       $ref: 'v1/components/entries/components.yml#/components/schemas/PendingEntryCount'
-    TagColor:
-      $ref: 'v1/components/tags/components.yml#/components/schemas/TagColor'
     Tag:
       $ref: 'v1/components/tags/components.yml#/components/schemas/Tag'
     TagOverview:
