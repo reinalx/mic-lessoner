@@ -1,0 +1,121 @@
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/tags/TagRestMapper.kt
+  s_cdec479b537d71::t_c35a0ab56f2122 4,8,10,17-22
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/tags/TagsController.kt
+  s_cdec479b537d71::t_e70cdd107e2a36 4-13,16,19,24-27,30-53
+api-rest/src/test/kotlin/com/proactivedevs/lessoner/apirest/tags/TagsControllerTest.kt
+  s_cdec479b537d71::t_f63860ab5b80a6 3-11,18,20,22,29,31,33-34,57,68,72-155,158-169
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/createtag/CreateTagCommand.kt
+  s_cdec479b537d71::t_40d5fbe66b42e6 1-5
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/createtag/CreateTagHandler.kt
+  s_cdec479b537d71::t_c3231bafd892f3 1-34
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/createtag/CreateTagUseCase.kt
+  s_cdec479b537d71::t_050fa280134f19 1-5
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/createtag/TagCreation.kt
+  s_cdec479b537d71::t_a92e3a39de8aea 1-8
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/deletetag/DeleteTagCommand.kt
+  s_cdec479b537d71::t_faa4ec85762395 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/deletetag/DeleteTagHandler.kt
+  s_cdec479b537d71::t_f42e7877077451 1-25
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/deletetag/DeleteTagUseCase.kt
+  s_cdec479b537d71::t_16e33b53d10e93 1-5
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/editentry/EditEntryHandler.kt
+  s_cdec479b537d71::t_30e752b02c8284 43
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/registerentry/RegisterEntryHandler.kt
+  s_cdec479b537d71::t_4d117c9c77fb5d 52
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/renametag/RenameTagCommand.kt
+  s_cdec479b537d71::t_418d7ed5ef2031 1-8
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/renametag/RenameTagHandler.kt
+  s_cdec479b537d71::t_f97865dfa65a94 1-33
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/renametag/RenameTagUseCase.kt
+  s_cdec479b537d71::t_077217101990b8 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listdeletedtags/ListDeletedTagsHandler.kt
+  s_cdec479b537d71::t_b59565874153e8 1-20
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listdeletedtags/ListDeletedTagsQuery.kt
+  s_cdec479b537d71::t_3ff81debe12419 1-3
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listdeletedtags/ListDeletedTagsUseCase.kt
+  s_cdec479b537d71::t_20491a2a756491 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listtags/ListTagsHandler.kt
+  s_cdec479b537d71::t_55f433d74d87a9 6,16-17
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listtags/ListTagsUseCase.kt
+  s_cdec479b537d71::t_32870caffb59a2 3,6
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/output/tag/TagRepository.kt
+  s_cdec479b537d71::t_ccf9022c384d5d 6,23-44
+application/src/main/kotlin/com/proactivedevs/lessoner/application/readmodels/entry/TaggedEntries.kt
+  s_cdec479b537d71::t_ad224f2e00c30d 9,20-25,29
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/createtag/CreateTagHandlerTest.kt
+  s_cdec479b537d71::t_743893b9a5c389 1-85
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/deletetag/DeleteTagHandlerTest.kt
+  s_cdec479b537d71::t_4ab63216f35b86 1-66
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/editentry/EditEntryHandlerTest.kt
+  s_cdec479b537d71::t_92ddbc03ee8f38 456-487
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/registerentry/RegisterEntryHandlerTest.kt
+  s_cdec479b537d71::t_d686e3a4e4cf3f 474-488
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/renametag/RenameTagHandlerTest.kt
+  s_cdec479b537d71::t_3116e8d415a32c 1-91
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listdeletedtags/ListDeletedTagsHandlerTest.kt
+  s_cdec479b537d71::t_e3c82e65621266 1-38
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listtags/ListTagsHandlerTest.kt
+  s_cdec479b537d71::t_3ae9cc66f1795d 37,44,57
+application/src/test/kotlin/com/proactivedevs/lessoner/application/readmodels/entry/TaggedEntriesTest.kt
+  s_cdec479b537d71::t_57ff4fdd82da04 89-99
+boot/src/test/kotlin/com/proactivedevs/lessoner/persistence/EntryRepositoryIT.kt
+  s_cdec479b537d71::t_b07f1200d47b24 74-79
+boot/src/test/kotlin/com/proactivedevs/lessoner/persistence/TagRepositoryIT.kt
+  s_cdec479b537d71::t_9e1f557060b29d 138,159,175-206
+boot/src/test/kotlin/com/proactivedevs/lessoner/tags/TagsIT.kt
+  s_cdec479b537d71::t_6c3bf7e9aa733c 12,18,39-40,45-77,90,100,142,218-388
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/classsession/ClassSessionSummary.kt
+  s_cdec479b537d71::t_84afc5e2cb4973 50
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/exceptions/ErrorCode.kt
+  s_cdec479b537d71::t_b403b755145683 19-20
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/tag/Tag.kt
+  s_cdec479b537d71::t_7f297aeeb391c6 3-4,17,19-32,50-56,64-65
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/tag/TagAssignment.kt
+  s_cdec479b537d71::t_a7a9a9ee573d37 1-9
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/tag/TagName.kt
+  s_cdec479b537d71::t_02e0a0da51a098 7-9,13-15
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/tag/TagRanking.kt
+  s_cdec479b537d71::t_4f0d01a09b45d4 4-5
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/classsession/ClassSessionSummaryTest.kt
+  s_cdec479b537d71::t_d377ed4362ae8a 124-134
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/exceptions/ErrorCodeTest.kt
+  s_cdec479b537d71::t_4e42f5a0974287 63-68
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/tag/TagAssignmentTest.kt
+  s_cdec479b537d71::t_18b17b36c94861 1-31
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/tag/TagNameTest.kt
+  s_cdec479b537d71::t_18894b6504c7fe 28-37
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/tag/TagRankingTest.kt
+  s_cdec479b537d71::t_3be56ebf161974 19,46
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/tag/TagTest.kt
+  s_cdec479b537d71::t_df1180affe52f1 1-48
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/adapters/EntryPostgresqlAdapter.kt
+  s_cdec479b537d71::t_c16578b23bf0ec 200,204-211
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/adapters/TagPostgresqlAdapter.kt
+  s_cdec479b537d71::t_7e42a445aba124 7,37-60
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/entities/TagDb.kt
+  s_cdec479b537d71::t_dce792ba7d4406 25
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/mappers/TagMapper.kt
+  s_cdec479b537d71::t_886a6a5f86c3d3 20
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/repositories/TagJpaRepository.kt
+  s_cdec479b537d71::t_908088fe42f25f 29-50,53,57
+infrastructure/lessoner-postgresql/src/main/resources/db/migration/V202612031000__manage_tags.sql
+  s_cdec479b537d71::t_dc4e88ac86867f 1-5
+openspec/changes/50-gestionar-etiquetas/tasks.md
+  s_cdec479b537d71::t_8a27567a7e37cd 3,12,14,17,19,21,25,30,33,36,38,44,47,50,55,60,64
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "7b7e86d1137f9b34ba5bdec21283258554cffdff",
+  "prompts": {},
+  "sessions": {
+    "s_cdec479b537d71": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_cdec479b537d71",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
