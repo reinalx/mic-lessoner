@@ -8,7 +8,6 @@ import com.proactivedevs.lessoner.domain.entry.EntryType
 import com.proactivedevs.lessoner.domain.entry.Explanation
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import com.proactivedevs.lessoner.domain.tag.Tag
-import com.proactivedevs.lessoner.domain.tag.TagColor
 import com.proactivedevs.lessoner.domain.tag.TagId
 import com.proactivedevs.lessoner.domain.tag.TagName
 import org.assertj.core.api.Assertions.assertThat
@@ -75,7 +74,7 @@ class ClassSessionOverviewTest {
 
     @Test
     fun givenTheSameEntries_whenOfOverviewAndSummary_thenTheyAgree() {
-        val tag = Tag.create(owner, TagName.of("Gramática"), TagColor.INDIGO, startedAt)
+        val tag = Tag.create(owner, TagName.of("Gramática"), startedAt)
         val entries = List(3) { entry(tagId = tag.id) } + entry(pending = true)
 
         val overview = ClassSessionOverview.of(session, entries)

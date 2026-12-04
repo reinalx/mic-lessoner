@@ -16,7 +16,6 @@ abstract class TagRestMapper {
 
     @Mapping(target = "id", source = "tag.id")
     @Mapping(target = "name", source = "tag.name")
-    @Mapping(target = "color", source = "tag.color")
     @Mapping(target = "entryCount", source = "entries")
     abstract fun toOverview(usage: TagUsage): TagOverviewDTO
 

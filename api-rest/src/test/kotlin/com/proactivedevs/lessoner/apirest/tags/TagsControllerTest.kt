@@ -13,7 +13,6 @@ import com.proactivedevs.lessoner.application.ports.input.queries.listtags.ListT
 import com.proactivedevs.lessoner.application.ports.input.queries.listtags.ListTagsUseCase
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import com.proactivedevs.lessoner.domain.tag.Tag
-import com.proactivedevs.lessoner.domain.tag.TagColor
 import com.proactivedevs.lessoner.domain.tag.TagName
 import com.proactivedevs.lessoner.domain.tag.TagUsage
 import io.mockk.every
@@ -44,16 +43,14 @@ class TagsControllerTest {
     @Autowired
     private lateinit var listTagsUseCase: ListTagsUseCase
 
-    private fun tag(
-        name: String,
-        color: TagColor,
-    ) = Tag.create(OwnerId(UUID.randomUUID()), TagName.of(name), color, Instant.parse("2026-10-14T10:00:00Z"))
+    private fun tag(name: String) =
+        Tag.create(OwnerId(UUID.randomUUID()), TagName.of(name), Instant.parse("2026-10-14T10:00:00Z"))
 
     @Test
-    fun listTags_respondsOkWithTheTagsInTheOrderOfTheUseCaseAndTheColorKey() {
+    fun listTags_respondsOkWithTheTagsInTheOrderOfTheUseCaseWithoutColor() {
         // Given
-        val vocabulary = tag("Vocabulario", TagColor.PINK)
-        val spelling = tag("Ortografía", TagColor.SLATE)
+        val vocabulary = tag("Vocabulario")
+        val spelling = tag("Ortografía")
         every { listTagsUseCase.execute(ListTagsQuery) } returns listOf(TagUsage(vocabulary, 4), TagUsage(spelling, 0))
 
         // When / Then
@@ -62,9 +59,9 @@ class TagsControllerTest {
             jsonPath("$.length()") { value(2) }
             jsonPath("$[0].id") { value(vocabulary.id.value.toString()) }
             jsonPath("$[0].name") { value("Vocabulario") }
-            jsonPath("$[0].color") { value("PINK") }
+            jsonPath("$[0].color") { doesNotExist() }
             jsonPath("$[1].name") { value("Ortografía") }
-            jsonPath("$[1].color") { value("SLATE") }
+            jsonPath("$[1].color") { doesNotExist() }
             jsonPath("$[0].entryCount") { value(4) }
         }
     }
@@ -84,7 +81,7 @@ class TagsControllerTest {
     @Test
     fun listDeletedTags_respondsOkWithTheirCount() {
         every { listDeletedTagsUseCase.execute(ListDeletedTagsQuery) } returns
-            listOf(TagUsage(tag("Modismos", TagColor.SLATE), 5))
+            listOf(TagUsage(tag("Modismos"), 5))
 
         mockMvc.get("/api/tags/deleted").andExpect {
             status { isOk() }
@@ -95,7 +92,7 @@ class TagsControllerTest {
 
     @Test
     fun createTag_respondsCreatedForANewTagAndOkForARecoveredOne() {
-        val idioms = tag("Modismos", TagColor.SLATE)
+        val idioms = tag("Modismos")
         every { createTagUseCase.execute(CreateTagCommand("Modismos")) } returnsMany
             listOf(TagCreation(TagUsage(idioms, 0), false), TagCreation(TagUsage(idioms, 5), true))
         val post = {
@@ -129,7 +126,7 @@ class TagsControllerTest {
 
     @Test
     fun renameTag_respondsOkWithTheRenamedTag() {
-        val renamed = tag("Articles", TagColor.LIME)
+        val renamed = tag("Articles")
         every { renameTagUseCase.execute(RenameTagCommand(renamed.id.value, "Articles")) } returns
             TagUsage(renamed, 9)
 
@@ -140,7 +137,6 @@ class TagsControllerTest {
             }.andExpect {
                 status { isOk() }
                 jsonPath("$.name") { value("Articles") }
-                jsonPath("$.color") { value("LIME") }
                 jsonPath("$.entryCount") { value(9) }
             }
     }

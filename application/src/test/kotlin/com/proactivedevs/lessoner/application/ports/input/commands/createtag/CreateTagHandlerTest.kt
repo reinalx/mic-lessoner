@@ -5,7 +5,6 @@ import com.proactivedevs.lessoner.application.ports.output.tag.TagRepository
 import com.proactivedevs.lessoner.domain.exceptions.FunctionalException
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import com.proactivedevs.lessoner.domain.tag.Tag
-import com.proactivedevs.lessoner.domain.tag.TagColor
 import com.proactivedevs.lessoner.domain.tag.TagName
 import com.proactivedevs.lessoner.domain.tag.TagUsage
 import io.mockk.every
@@ -38,7 +37,7 @@ class CreateTagHandlerTest {
     }
 
     @Test
-    fun givenNewName_whenExecute_thenSavesASlateTag() {
+    fun givenNewName_whenExecute_thenSavesTheTag() {
         // Given
         every { tagRepository.findByName(owner, TagName.of("Inglés de oficina")) } returns null
         val saved = slot<Tag>()
@@ -49,7 +48,6 @@ class CreateTagHandlerTest {
 
         // Then
         assertThat(saved.captured.name.value).isEqualTo("Inglés de oficina")
-        assertThat(saved.captured.color).isEqualTo(TagColor.SLATE)
         assertThat(result).isEqualTo(TagCreation(TagUsage(saved.captured, 0), recovered = false))
     }
 

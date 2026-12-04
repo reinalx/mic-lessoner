@@ -6,7 +6,6 @@ import com.proactivedevs.lessoner.domain.entry.EntryText
 import com.proactivedevs.lessoner.domain.entry.Explanation
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import com.proactivedevs.lessoner.domain.tag.Tag
-import com.proactivedevs.lessoner.domain.tag.TagColor
 import com.proactivedevs.lessoner.domain.tag.TagName
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
@@ -20,7 +19,7 @@ class ClassSessionSummaryTest {
     private val session =
         ClassSession(ClassSessionId.new(), owner, null, null, Instant.parse("2026-10-14T18:00:00Z"), now)
 
-    private fun tag(name: String) = Tag.create(owner, TagName.of(name), TagColor.INDIGO, now)
+    private fun tag(name: String) = Tag.create(owner, TagName.of(name), now)
 
     private fun entry(
         explanation: String? = "Because",

@@ -14,7 +14,7 @@ class TagRankingTest {
         name: String,
         entries: Long,
         id: TagId = TagId.new(),
-    ) = TagUsage(Tag.restore(id, owner, TagName.of(name), TagColor.INDIGO, now), entries)
+    ) = TagUsage(Tag.restore(id, owner, TagName.of(name), now), entries)
 
     private fun names(usages: List<TagUsage>) = TagRanking.byUsage(usages).map { it.tag.name.value }
 

@@ -6,7 +6,6 @@ import com.proactivedevs.lessoner.domain.exceptions.ErrorCode
 import com.proactivedevs.lessoner.domain.exceptions.FunctionalException
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import com.proactivedevs.lessoner.domain.tag.Tag
-import com.proactivedevs.lessoner.domain.tag.TagColor
 import com.proactivedevs.lessoner.domain.tag.TagName
 import com.proactivedevs.lessoner.domain.tag.TagUsage
 import io.mockk.every
@@ -24,8 +23,7 @@ class ListTagsHandlerTest {
     private val handler = ListTagsHandler(this.tagRepository, this.currentOwner)
     private val owner = OwnerId(UUID.randomUUID())
 
-    private fun tag(name: String) =
-        Tag.create(this.owner, TagName.of(name), TagColor.INDIGO, Instant.parse("2026-10-14T10:00:00Z"))
+    private fun tag(name: String) = Tag.create(this.owner, TagName.of(name), Instant.parse("2026-10-14T10:00:00Z"))
 
     @Test
     fun givenUsages_whenExecute_thenReturnsTagsMostUsedFirst() {

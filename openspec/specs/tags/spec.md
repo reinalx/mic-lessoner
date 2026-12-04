@@ -2,7 +2,7 @@
 
 ## Purpose
 Clasificar las entradas de Lessoner por tipo de error con etiquetas: el catálogo inicial que tiene cada propietario
-desde el primer uso, el color que distingue a cada etiqueta y el listado de etiquetas, con las más usadas primero.
+desde el primer uso y el listado de etiquetas, con las más usadas primero.
 
 ## Requirements
 

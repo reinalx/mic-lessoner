@@ -23,7 +23,6 @@ import com.proactivedevs.lessoner.domain.entry.search.EntrySearch
 import com.proactivedevs.lessoner.domain.idempotency.IdempotencyKey
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import com.proactivedevs.lessoner.domain.tag.Tag
-import com.proactivedevs.lessoner.domain.tag.TagColor
 import com.proactivedevs.lessoner.domain.tag.TagId
 import com.proactivedevs.lessoner.domain.tag.TagName
 import jakarta.persistence.EntityManagerFactory
@@ -74,7 +73,6 @@ class EntryRepositoryIT {
             .create(
                 this.ownerId,
                 TagName.of("$name ${UUID.randomUUID()}".take(TagName.MAX_LENGTH)),
-                TagColor.INDIGO,
                 Instant.now(),
             ).also { this.transactionTemplate.executeWithoutResult { _ -> this.tagRepository.saveAll(listOf(it)) } }
 
@@ -1203,7 +1201,7 @@ class EntryRepositoryIT {
         name: String,
         owner: OwnerId = this.ownerId,
     ) = Tag
-        .create(owner, TagName.of(name), TagColor.INDIGO, Instant.now())
+        .create(owner, TagName.of(name), Instant.now())
         .also { this.transactionTemplate.executeWithoutResult { _ -> this.tagRepository.saveAll(listOf(it)) } }
 
     private fun titledSession(

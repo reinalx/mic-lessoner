@@ -12,7 +12,6 @@ data class Tag private constructor(
     val id: TagId,
     val ownerId: OwnerId,
     val name: TagName,
-    val color: TagColor,
     val createdAt: Instant,
     val deletedAt: Instant?,
 ) {
@@ -45,23 +44,15 @@ data class Tag private constructor(
         fun create(
             ownerId: OwnerId,
             name: TagName,
-            color: TagColor,
             now: Instant,
-        ): Tag = Tag(TagId.new(), ownerId, name, color, now.truncatedTo(ChronoUnit.MICROS), deletedAt = null)
-
-        fun create(
-            ownerId: OwnerId,
-            name: TagName,
-            now: Instant,
-        ): Tag = create(ownerId, name, TagColor.SLATE, now)
+        ): Tag = Tag(TagId.new(), ownerId, name, now.truncatedTo(ChronoUnit.MICROS), deletedAt = null)
 
         fun restore(
             id: TagId,
             ownerId: OwnerId,
             name: TagName,
-            color: TagColor,
             createdAt: Instant,
             deletedAt: Instant? = null,
-        ): Tag = Tag(id, ownerId, name, color, createdAt, deletedAt)
+        ): Tag = Tag(id, ownerId, name, createdAt, deletedAt)
     }
 }
