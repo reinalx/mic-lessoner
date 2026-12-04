@@ -453,4 +453,36 @@ class EditEntryHandlerTest {
         // Then
         assertThat(result.entry.type).isEqualTo(EntryType.ERROR)
     }
+
+    @Test
+    fun givenDeletedTagTheEntryAlreadyHas_whenExecuteKeepingIt_thenSaves() {
+        // Given
+        val deleted = grammar.delete(now)
+        givenStoredEntry()
+        every { tagRepository.findAllByIds(owner, setOf(grammar.id, vocabulary.id)) } returns
+            listOf(deleted, vocabulary)
+        every { entryRepository.update(any()) } just runs
+
+        // When
+        val result = this.handler.execute(command(tagIds = setOf(grammar.id.value, vocabulary.id.value)))
+
+        // Then
+        assertThat(result.tags).containsExactly(deleted, vocabulary)
+        verify { entryRepository.update(any()) }
+    }
+
+    @Test
+    fun givenDeletedTagTheEntryDoesNotHave_whenExecuteAddingIt_thenFailsWithoutUpdate() {
+        // Given
+        val deleted = vocabulary.delete(now)
+        givenStoredEntry()
+        every { tagRepository.findAllByIds(owner, setOf(vocabulary.id)) } returns listOf(deleted)
+
+        // When / Then
+        assertThatThrownBy { this.handler.execute(command(tagIds = setOf(vocabulary.id.value))) }
+            .isInstanceOfSatisfying(FunctionalException::class.java) {
+                assertThat(it.code).isEqualTo(ErrorCode.TAG_NOT_FOUND.code)
+            }
+        verify(exactly = 0) { entryRepository.update(any()) }
+    }
 }

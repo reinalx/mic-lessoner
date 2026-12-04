@@ -1,4 +1,13 @@
 components:
+  parameters:
+    TagId:
+      name: tagId
+      in: path
+      required: true
+      description: Identifier of the tag
+      schema:
+        type: string
+        format: uuid
   schemas:
     TagColor:
       type: string
@@ -21,8 +30,53 @@ components:
         - id
         - name
         - color
+    TagOverview:
+      description: A tag with the number of entries that have it
+      allOf:
+        - $ref: '#/components/schemas/Tag'
+        - type: object
+          properties:
+            entryCount:
+              type: integer
+              format: int64
+              minimum: 0
+              description: Entries of the owner that have the tag, deleted entries not counted
+              example: 4
+          required:
+            - entryCount
+    TagNameRequest:
+      type: object
+      description: Name of a tag, unique per owner ignoring case and accents
+      properties:
+        name:
+          type: string
+          minLength: 1
+          maxLength: 30
+          pattern: '[\s\S]*\S[\s\S]*'
+          example: Inglés de oficina
+      required:
+        - name
+    TagNameConflictProblem:
+      description: Another tag of the owner already has that name
+      allOf:
+        - $ref: '../errors/components.yml#/components/schemas/Problem'
+        - type: object
+          properties:
+            details:
+              type: object
+              properties:
+                tagId:
+                  type: string
+                  format: uuid
+                name:
+                  type: string
+              required:
+                - tagId
+                - name
+          required:
+            - details
     TagNotFoundProblem:
-      description: Some of the tags sent do not exist or belong to another user
+      description: Some of the tags sent do not exist, belong to another user or are deleted
       allOf:
         - $ref: '../errors/components.yml#/components/schemas/Problem'
         - type: object

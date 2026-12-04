@@ -34,14 +34,14 @@ class ListTagsHandlerTest {
         val vocabulary = tag("Vocabulario")
         val spelling = tag("Ortografía")
         every { currentOwner.get() } returns owner
-        every { tagRepository.findUsages(owner) } returns
+        every { tagRepository.findUsages(owner, false) } returns
             listOf(TagUsage(grammar, 1), TagUsage(vocabulary, 4), TagUsage(spelling, 1))
 
         // When
         val result = this.handler.execute(ListTagsQuery)
 
         // Then
-        assertThat(result).containsExactly(vocabulary, grammar, spelling)
+        assertThat(result).containsExactly(TagUsage(vocabulary, 4), TagUsage(grammar, 1), TagUsage(spelling, 1))
     }
 
     @Test
@@ -54,6 +54,6 @@ class ListTagsHandlerTest {
             .isInstanceOfSatisfying(FunctionalException::class.java) {
                 assertThat(it.code).isEqualTo(ErrorCode.UNAUTHENTICATED.code)
             }
-        verify(exactly = 0) { tagRepository.findUsages(any()) }
+        verify(exactly = 0) { tagRepository.findUsages(any(), any()) }
     }
 }

@@ -86,4 +86,15 @@ class TaggedEntriesTest {
                 assertThat(it.details).containsEntry("tagIds", listOf(missing.value.toString()))
             }
     }
+
+    @Test
+    fun givenDeletedTag_whenAssignable_thenOnlyAcceptedIfKept() {
+        val deleted = spelling.delete(now)
+        every { tagRepository.findAllByIds(owner, setOf(deleted.id)) } returns listOf(deleted)
+
+        assertThatThrownBy { this.taggedEntries.assignable(owner, setOf(deleted.id)) }
+            .isInstanceOf(FunctionalException::class.java)
+        assertThat(this.taggedEntries.assignable(owner, setOf(deleted.id), setOf(deleted.id))).containsExactly(deleted)
+        assertThat(this.taggedEntries.tagsOf(owner, setOf(deleted.id))).containsExactly(deleted)
+    }
 }

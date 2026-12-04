@@ -49,7 +49,7 @@ class RegisterEntryHandler(
             .findByIdempotencyKey(ownerId, command.idempotencyKey)
             ?.let { return this.replay(ownerId, it, fingerprint) }
 
-        val tags = this.taggedEntries.tagsOf(ownerId, tagIds)
+        val tags = this.taggedEntries.assignable(ownerId, tagIds)
         this.classSessionRepository.lockOwner(ownerId)
         val active = this.classSessionRepository.findActive(ownerId)
         command.classSession.ensureAllowedWith(active)

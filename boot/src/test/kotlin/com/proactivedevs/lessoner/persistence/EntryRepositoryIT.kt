@@ -71,8 +71,12 @@ class EntryRepositoryIT {
 
     private fun newTag(name: String) =
         Tag
-            .create(this.ownerId, TagName.of("$name ${UUID.randomUUID()}".take(40)), TagColor.INDIGO, Instant.now())
-            .also { this.transactionTemplate.executeWithoutResult { _ -> this.tagRepository.saveAll(listOf(it)) } }
+            .create(
+                this.ownerId,
+                TagName.of("$name ${UUID.randomUUID()}".take(TagName.MAX_LENGTH)),
+                TagColor.INDIGO,
+                Instant.now(),
+            ).also { this.transactionTemplate.executeWithoutResult { _ -> this.tagRepository.saveAll(listOf(it)) } }
 
     private fun newEntry(
         owner: OwnerId = this.ownerId,

@@ -25,4 +25,14 @@ class TagNameTest {
         assertThatThrownBy { TagName.of("a".repeat(TagName.MAX_LENGTH + 1)) }
             .isInstanceOf(IllegalArgumentException::class.java)
     }
+
+    @Test
+    fun givenRepeatedInnerSpaces_whenOf_thenReducesThemToOne() {
+        assertThat(TagName.of("  Inglés   de\t\u00a0oficina ").value).isEqualTo("Inglés de oficina")
+    }
+
+    @Test
+    fun maxLength_isThirty() {
+        assertThat(TagName.MAX_LENGTH).isEqualTo(30)
+    }
 }

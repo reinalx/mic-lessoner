@@ -16,6 +16,8 @@ enum class ErrorCode(
     IDEMPOTENCY_KEY_REUSED(409, "The idempotency key was already used with other content"),
     CLASS_SESSION_ALREADY_ACTIVE(409, "There is already a class session in progress"),
     CLASS_SESSION_ALREADY_FINISHED(409, "The class session is already finished"),
+    TAG_NAME_IN_USE(409, "There is already a tag with that name"),
+    TAG_NAME_DELETED(409, "A deleted tag has that name"),
     ;
 
     val code: String get() = name

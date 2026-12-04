@@ -4,6 +4,7 @@ import com.proactivedevs.lessoner.application.ports.output.tag.TagRepository
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import com.proactivedevs.lessoner.domain.tag.Tag
 import com.proactivedevs.lessoner.domain.tag.TagId
+import com.proactivedevs.lessoner.domain.tag.TagName
 import com.proactivedevs.lessoner.domain.tag.TagUsage
 import com.proactivedevs.lessoner.infrastructure.postgresql.entities.TagDb
 import com.proactivedevs.lessoner.infrastructure.postgresql.mappers.TagMapper
@@ -33,8 +34,30 @@ class TagPostgresqlAdapter(
             .findAllByOwnerIdAndIdIn(ownerId.value, ids.map { it.value })
             .map(this.mapper::toDomain)
 
-    override fun findUsages(ownerId: OwnerId): List<TagUsage> =
-        this.jpaRepository.findUsages(ownerId.value).map { (tag, entries) ->
+    override fun findById(
+        ownerId: OwnerId,
+        id: TagId,
+    ): Tag? = this.jpaRepository.findByOwnerIdAndId(ownerId.value, id.value)?.let(this.mapper::toDomain)
+
+    override fun findByName(
+        ownerId: OwnerId,
+        name: TagName,
+    ): Tag? = this.jpaRepository.findByName(ownerId.value, name.value)?.let(this.mapper::toDomain)
+
+    override fun save(tag: Tag) {
+        this.jpaRepository.save(this.mapper.toDb(tag))
+    }
+
+    override fun countEntries(
+        ownerId: OwnerId,
+        tagId: TagId,
+    ): Long = this.jpaRepository.countEntries(ownerId.value, tagId.value)
+
+    override fun findUsages(
+        ownerId: OwnerId,
+        deleted: Boolean,
+    ): List<TagUsage> =
+        this.jpaRepository.findUsages(ownerId.value, deleted).map { (tag, entries) ->
             TagUsage(this.mapper.toDomain(tag as TagDb), entries as Long)
         }
 }

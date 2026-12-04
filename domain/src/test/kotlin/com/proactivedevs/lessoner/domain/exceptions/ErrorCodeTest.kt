@@ -60,4 +60,10 @@ class ErrorCodeTest {
         assertThat(ErrorCode.CLASS_SESSION_NOT_FOUND.status).isEqualTo(404)
         assertThat(ErrorCode.CLASS_SESSION_NOT_FOUND.message).isEqualTo("Class session not found")
     }
+
+    @Test
+    fun tagNameErrors_haveConflictStatus() {
+        assertThat(ErrorCode.TAG_NAME_IN_USE.status).isEqualTo(409)
+        assertThat(ErrorCode.TAG_NAME_DELETED.status).isEqualTo(409)
+    }
 }

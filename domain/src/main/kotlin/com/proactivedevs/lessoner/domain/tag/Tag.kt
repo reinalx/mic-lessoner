@@ -1,5 +1,7 @@
 package com.proactivedevs.lessoner.domain.tag
 
+import com.proactivedevs.lessoner.domain.exceptions.ErrorCode
+import com.proactivedevs.lessoner.domain.exceptions.FunctionalException
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import java.text.Collator
 import java.time.Instant
@@ -12,7 +14,22 @@ data class Tag private constructor(
     val name: TagName,
     val color: TagColor,
     val createdAt: Instant,
+    val deletedAt: Instant?,
 ) {
+    val isDeleted: Boolean get() = deletedAt != null
+
+    fun rename(name: TagName): Tag = copy(name = name)
+
+    fun delete(now: Instant): Tag = if (isDeleted) this else copy(deletedAt = now.truncatedTo(ChronoUnit.MICROS))
+
+    fun recover(): Tag = copy(deletedAt = null)
+
+    fun nameConflict(): FunctionalException =
+        FunctionalException(
+            if (isDeleted) ErrorCode.TAG_NAME_DELETED else ErrorCode.TAG_NAME_IN_USE,
+            mapOf("tagId" to id.value.toString(), "name" to name.value),
+        )
+
     companion object {
         private val collator: Collator =
             Collator.getInstance(Locale.forLanguageTag("es")).apply { strength = Collator.PRIMARY }
@@ -30,7 +47,13 @@ data class Tag private constructor(
             name: TagName,
             color: TagColor,
             now: Instant,
-        ): Tag = Tag(TagId.new(), ownerId, name, color, now.truncatedTo(ChronoUnit.MICROS))
+        ): Tag = Tag(TagId.new(), ownerId, name, color, now.truncatedTo(ChronoUnit.MICROS), deletedAt = null)
+
+        fun create(
+            ownerId: OwnerId,
+            name: TagName,
+            now: Instant,
+        ): Tag = create(ownerId, name, TagColor.SLATE, now)
 
         fun restore(
             id: TagId,
@@ -38,6 +61,7 @@ data class Tag private constructor(
             name: TagName,
             color: TagColor,
             createdAt: Instant,
-        ): Tag = Tag(id, ownerId, name, color, createdAt)
+            deletedAt: Instant? = null,
+        ): Tag = Tag(id, ownerId, name, color, createdAt, deletedAt)
     }
 }

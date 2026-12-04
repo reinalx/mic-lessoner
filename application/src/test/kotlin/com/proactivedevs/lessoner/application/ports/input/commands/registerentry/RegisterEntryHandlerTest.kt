@@ -471,4 +471,19 @@ class RegisterEntryHandlerTest {
             }
         verify(exactly = 0) { entryRepository.insertIfAbsent(any(), any(), any()) }
     }
+
+    @Test
+    fun givenDeletedTag_whenExecute_thenFailsWithTagNotFoundWithoutInserting() {
+        // Given
+        val deleted = tag("Artículos").delete(now)
+        every { currentOwner.get() } returns owner
+        every { tagRepository.findAllByIds(owner, setOf(deleted.id)) } returns listOf(deleted)
+
+        // When / Then
+        assertThatThrownBy { this.handler.execute(command.copy(tagIds = setOf(deleted.id.value))) }
+            .isInstanceOfSatisfying(FunctionalException::class.java) {
+                assertThat(it.code).isEqualTo(ErrorCode.TAG_NOT_FOUND.code)
+            }
+        verify(exactly = 0) { entryRepository.insertIfAbsent(any(), any(), any()) }
+    }
 }

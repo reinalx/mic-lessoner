@@ -6,6 +6,7 @@ import com.proactivedevs.lessoner.domain.exceptions.ErrorCode
 import com.proactivedevs.lessoner.domain.exceptions.FunctionalException
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import com.proactivedevs.lessoner.domain.tag.Tag
+import com.proactivedevs.lessoner.domain.tag.TagAssignment
 import com.proactivedevs.lessoner.domain.tag.TagId
 import org.springframework.stereotype.Component
 
@@ -16,10 +17,16 @@ class TaggedEntries(
     fun tagsOf(
         ownerId: OwnerId,
         ids: Set<TagId>,
+    ): List<Tag> = assignable(ownerId, ids, kept = ids)
+
+    fun assignable(
+        ownerId: OwnerId,
+        ids: Set<TagId>,
+        kept: Set<TagId> = emptySet(),
     ): List<Tag> {
         if (ids.isEmpty()) return emptyList()
         val found = this.tagRepository.findAllByIds(ownerId, ids)
-        val missing = ids - found.map { it.id }.toSet()
+        val missing = TagAssignment.missing(ids, found, kept)
         if (missing.isNotEmpty()) {
             throw FunctionalException(
                 ErrorCode.TAG_NOT_FOUND,

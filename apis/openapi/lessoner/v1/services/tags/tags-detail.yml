@@ -1,0 +1,76 @@
+patch:
+  tags: [tags]
+  operationId: renameTag
+  summary: Rename a tag
+  description: >
+    Renames a tag of the authenticated owner; every entry that has it shows the new name. The name follows the same
+    rules as when creating it, and changing only its case or accents is allowed.
+  security:
+    - sessionCookie: []
+      csrfHeader: []
+  parameters:
+    - $ref: '../../components/tags/components.yml#/components/parameters/TagId'
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '../../components/tags/components.yml#/components/schemas/TagNameRequest'
+  responses:
+    '200':
+      description: The renamed tag
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/tags/components.yml#/components/schemas/TagOverview'
+    '400':
+      $ref: '../../components/errors/components.yml#/components/responses/BadRequest'
+    '401':
+      $ref: '../../components/errors/components.yml#/components/responses/Unauthorized'
+    '403':
+      $ref: '../../components/errors/components.yml#/components/responses/Forbidden'
+    '404':
+      description: The tag does not exist, belongs to another user or is deleted (TAG_NOT_FOUND)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/errors/components.yml#/components/schemas/Problem'
+    '409':
+      description: >
+        Another tag has that name (TAG_NAME_IN_USE), or a deleted one had it (TAG_NAME_DELETED). That other tag comes
+        in details.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/tags/components.yml#/components/schemas/TagNameConflictProblem'
+    '500':
+      $ref: '../../components/errors/components.yml#/components/responses/InternalServerError'
+delete:
+  tags: [tags]
+  operationId: deleteTag
+  summary: Delete a tag
+  description: >
+    Deletes a tag of the authenticated owner: it is no longer listed, assignable or used to filter, but the entries
+    that had it keep it. Deleting a tag that is already deleted answers 204 again.
+  security:
+    - sessionCookie: []
+      csrfHeader: []
+  parameters:
+    - $ref: '../../components/tags/components.yml#/components/parameters/TagId'
+  responses:
+    '204':
+      description: The tag is deleted
+    '400':
+      $ref: '../../components/errors/components.yml#/components/responses/BadRequest'
+    '401':
+      $ref: '../../components/errors/components.yml#/components/responses/Unauthorized'
+    '403':
+      $ref: '../../components/errors/components.yml#/components/responses/Forbidden'
+    '404':
+      description: The tag does not exist or belongs to another user (TAG_NOT_FOUND)
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/errors/components.yml#/components/schemas/Problem'
+    '500':
+      $ref: '../../components/errors/components.yml#/components/responses/InternalServerError'
