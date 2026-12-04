@@ -1,0 +1,71 @@
+api-rest/src/test/kotlin/com/proactivedevs/lessoner/apirest/classsessions/ClassSessionsControllerTest.kt
+  s_bb30f07d742960::t_4ef457c6db1aab 408,437
+api-rest/src/test/kotlin/com/proactivedevs/lessoner/apirest/entries/EntriesControllerTest.kt
+  s_bb30f07d742960::t_f9a3620ab5c8ea 119,199
+api-rest/src/test/kotlin/com/proactivedevs/lessoner/apirest/tags/TagsControllerTest.kt
+  s_bb30f07d742960::t_bcbbfa249b88f6 46-47,50,52-53,62,64,84,95,129
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/createtag/CreateTagHandlerTest.kt
+  s_bb30f07d742960::t_91242af29010b1 40
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/editentry/EditEntryHandlerTest.kt
+  s_bb30f07d742960::t_e2d7fad37cf33e 54-55
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/registerentry/RegisterEntryHandlerTest.kt
+  s_bb30f07d742960::t_5993179ed8fdb5 81
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/restoreentry/RestoreEntryHandlerTest.kt
+  s_bb30f07d742960::t_84483dd4853d26 43
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/getclasssessionsummary/GetClassSessionSummaryHandlerTest.kt
+  s_bb30f07d742960::t_eccef3e86ae618 42-43
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/getentry/GetEntryHandlerTest.kt
+  s_bb30f07d742960::t_e293a745f9e30e 40
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listclasssessionentries/ListClassSessionEntriesHandlerTest.kt
+  s_bb30f07d742960::t_dba6a81d3e8567 42
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listentries/ListEntriesHandlerTest.kt
+  s_bb30f07d742960::t_1b174c15aa6d34 40,134
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listtags/ListTagsHandlerTest.kt
+  s_bb30f07d742960::t_f3af81c12f4ceb 26
+application/src/test/kotlin/com/proactivedevs/lessoner/application/readmodels/entry/TaggedEntriesTest.kt
+  s_bb30f07d742960::t_562d0ae4ae7c11 30
+boot/src/test/kotlin/com/proactivedevs/lessoner/classsessions/ClassSessionSummaryIT.kt
+  s_bb30f07d742960::t_0ce04e9e766fea 133
+boot/src/test/kotlin/com/proactivedevs/lessoner/entries/EntriesIT.kt
+  s_bb30f07d742960::t_4b399169059a25 80,630
+boot/src/test/kotlin/com/proactivedevs/lessoner/persistence/EntryRepositoryIT.kt
+  s_bb30f07d742960::t_a31d56ede3ab07 1204
+boot/src/test/kotlin/com/proactivedevs/lessoner/persistence/TagRepositoryIT.kt
+  s_bb30f07d742960::t_2eb6af5c4cd641 42
+boot/src/test/kotlin/com/proactivedevs/lessoner/tags/TagsIT.kt
+  s_bb30f07d742960::t_a1b3ddfa9795c8 127,129,132-134,180,195,324
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/tag/InitialTagCatalog.kt
+  s_bb30f07d742960::t_971fa84f824b08 7,9-21,26
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/tag/Tag.kt
+  s_bb30f07d742960::t_8573f526c1ae17 48,56
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/classsession/ClassSessionOverviewTest.kt
+  s_bb30f07d742960::t_4b0d400296dbc7 77
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/classsession/ClassSessionSummaryTest.kt
+  s_bb30f07d742960::t_d433d84193d803 22
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/tag/TagRankingTest.kt
+  s_bb30f07d742960::t_b10ef834693f41 17
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/tag/TagTest.kt
+  s_bb30f07d742960::t_f9231bcd3cd748 14,31
+infrastructure/lessoner-postgresql/src/main/resources/db/migration/V202612041000__drop_tag_color.sql
+  s_bb30f07d742960::t_eaaf3b378b7eb9 1
+openspec/changes/128-quitar-color-tags/tasks.md
+  s_bb30f07d742960::t_9d711dd5a9eba6 3,10,13,18,23,25,29,31,33-34
+openspec/specs/tags/spec.md
+  s_bb30f07d742960::t_9a19153c520f93 5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "5e54fcfdc1316343d46b73b28bc72608d3d84922",
+  "prompts": {},
+  "sessions": {
+    "s_bb30f07d742960": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_bb30f07d742960",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
