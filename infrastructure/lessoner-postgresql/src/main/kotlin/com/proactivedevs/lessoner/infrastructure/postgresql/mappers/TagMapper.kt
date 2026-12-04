@@ -17,5 +17,6 @@ abstract class TagMapper {
             name = this.valueObjectMapper.toTagName(db.name),
             color = db.color,
             createdAt = db.createdAt,
+            deletedAt = db.deletedAt,
         )
 }

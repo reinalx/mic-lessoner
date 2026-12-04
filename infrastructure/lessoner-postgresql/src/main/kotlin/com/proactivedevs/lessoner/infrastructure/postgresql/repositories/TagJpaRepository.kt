@@ -26,11 +26,34 @@ interface TagJpaRepository : JpaRepository<TagDb, UUID> {
         ids: Collection<UUID>,
     ): List<TagDb>
 
+    fun findByOwnerIdAndId(
+        ownerId: UUID,
+        id: UUID,
+    ): TagDb?
+
+    @Query(
+        value =
+            "SELECT * FROM lessoner.tag WHERE owner_id = :ownerId " +
+                "AND lessoner.lessoner_fold(name) = lessoner.lessoner_fold(:name)",
+        nativeQuery = true,
+    )
+    fun findByName(
+        @Param("ownerId") ownerId: UUID,
+        @Param("name") name: String,
+    ): TagDb?
+
+    @Query("select count(e) from EntryDb e join e.tagIds ti where ti = :tagId and e.ownerId = :ownerId")
+    fun countEntries(
+        @Param("ownerId") ownerId: UUID,
+        @Param("tagId") tagId: UUID,
+    ): Long
+
     @Query(
         "select t, (select count(e) from EntryDb e join e.tagIds ti where ti = t.id and e.ownerId = :ownerId) " +
-            "from TagDb t where t.ownerId = :ownerId",
+            "from TagDb t where t.ownerId = :ownerId and case when t.deletedAt is null then false else true end = :deleted",
     )
     fun findUsages(
         @Param("ownerId") ownerId: UUID,
+        @Param("deleted") deleted: Boolean,
     ): List<Array<Any>>
 }

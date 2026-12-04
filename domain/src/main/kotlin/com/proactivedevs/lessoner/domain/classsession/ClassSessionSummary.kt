@@ -47,8 +47,7 @@ data class ClassSessionSummary(
                         val tag = requireNotNull(tagsById[tagId]) { "The tag $tagId is missing" }
                         TagUsage(tag, count.toLong())
                     }
-            val usageByTag = usages.associateBy { it.tag.id }
-            return TagRanking.byUsage(usages).take(TOP_TAGS).map { usageByTag.getValue(it.id) }
+            return TagRanking.byUsage(usages.filterNot { it.tag.isDeleted }).take(TOP_TAGS)
         }
     }
 }

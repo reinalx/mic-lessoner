@@ -16,7 +16,7 @@ class TagRankingTest {
         id: TagId = TagId.new(),
     ) = TagUsage(Tag.restore(id, owner, TagName.of(name), TagColor.INDIGO, now), entries)
 
-    private fun names(usages: List<TagUsage>) = TagRanking.byUsage(usages).map { it.name.value }
+    private fun names(usages: List<TagUsage>) = TagRanking.byUsage(usages).map { it.tag.name.value }
 
     @Test
     fun givenDifferentUsage_whenByUsage_thenMostUsedFirst() {
@@ -43,6 +43,6 @@ class TagRankingTest {
 
         val ranked = TagRanking.byUsage(listOf(usage("Arbol", 1, high), usage("Árbol", 1, low)))
 
-        assertThat(ranked.map { it.id }).containsExactly(low, high)
+        assertThat(ranked.map { it.tag.id }).containsExactly(low, high)
     }
 }

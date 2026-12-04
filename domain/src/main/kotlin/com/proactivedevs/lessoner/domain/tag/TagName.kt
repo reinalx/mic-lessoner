@@ -4,11 +4,15 @@ data class TagName private constructor(
     val value: String,
 ) {
     companion object {
-        const val MAX_LENGTH = 40
+        const val MAX_LENGTH = 30
+
+        private val SPACES = Regex("[\\s\\p{Z}]+")
 
         fun of(raw: String): TagName =
             raw
-                .trim()
+                .split(SPACES)
+                .filter(String::isNotEmpty)
+                .joinToString(" ")
                 .also {
                     require(
                         it.isNotEmpty() && it.length <= MAX_LENGTH,

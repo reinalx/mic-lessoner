@@ -40,7 +40,7 @@ class EditEntryHandler(
         move?.let { this.ensureCanMove(ownerId, entry, it) }
 
         val tagIds = command.tagIds?.mapTo(mutableSetOf(), ::TagId)
-        val tags = tagIds?.let { this.taggedEntries.tagsOf(ownerId, it) }
+        val tags = tagIds?.let { this.taggedEntries.assignable(ownerId, it, kept = entry.tagIds) }
 
         val edited = entry.edit(toEdit(command, tagIds, classSession), this.clock.instant())
         if (edited != entry) this.entryRepository.update(edited)

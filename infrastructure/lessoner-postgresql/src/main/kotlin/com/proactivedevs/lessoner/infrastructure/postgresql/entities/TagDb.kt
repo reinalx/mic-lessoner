@@ -22,4 +22,5 @@ class TagDb(
     @Column(length = 20)
     var color: TagColor = TagColor.INDIGO,
     var createdAt: Instant = Instant.EPOCH,
+    var deletedAt: Instant? = null,
 )

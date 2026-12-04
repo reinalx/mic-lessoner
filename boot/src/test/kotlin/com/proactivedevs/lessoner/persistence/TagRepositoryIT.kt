@@ -135,7 +135,7 @@ class TagRepositoryIT {
         registerEntryWith(strangerTag, ownerId = strangerOwner)
 
         // When
-        val usages = this.tagRepository.findUsages(owner).associate { it.tag.id to it.entries }
+        val usages = this.tagRepository.findUsages(owner, false).associate { it.tag.id to it.entries }
 
         // Then
         assertThat(usages).containsOnly(
@@ -156,7 +156,7 @@ class TagRepositoryIT {
         }
 
         // When
-        val usages = this.tagRepository.findUsages(owner).associate { it.tag.id to it.entries }
+        val usages = this.tagRepository.findUsages(owner, false).associate { it.tag.id to it.entries }
 
         // Then
         assertThat(usages).containsOnly(entry(phrasalVerbs.id, 0L))
@@ -170,6 +170,38 @@ class TagRepositoryIT {
         // When / Then
         assertThatThrownBy { save(tag("gramática")) }.isInstanceOf(DataIntegrityViolationException::class.java)
         save(tag("gramática", OwnerId(UUID.randomUUID())))
+    }
+
+    @Test
+    fun givenAccentedName_whenFindByName_thenIgnoresCaseAndAccentsAndIncludesDeletedOnes() {
+        val grammar = tag("Gramática").delete(now)
+        save(grammar)
+
+        assertThat(this.tagRepository.findByName(owner, TagName.of("GRAMATICA"))).isEqualTo(grammar)
+        assertThat(this.tagRepository.findByName(OwnerId(UUID.randomUUID()), grammar.name)).isNull()
+    }
+
+    @Test
+    fun givenExistingName_whenSaveSameNameWithoutAccents_thenRejected() {
+        save(tag("Gramática"))
+
+        assertThatThrownBy { save(tag("Gramatica")) }.isInstanceOf(DataIntegrityViolationException::class.java)
+    }
+
+    @Test
+    fun givenDeletedTag_whenFindUsages_thenSeparatedFromTheActiveOnes() {
+        val active = tag("Gramática")
+        val deleted = tag("Modismos").delete(now)
+        save(active, deleted)
+        registerEntryWith(deleted)
+
+        assertThat(this.tagRepository.findUsages(owner, false).map { it.tag }).containsExactly(active)
+        assertThat(this.tagRepository.findUsages(owner, true).map { it.tag to it.entries })
+            .containsExactly(deleted to 1L)
+        assertThat(this.tagRepository.countEntries(owner, deleted.id)).isEqualTo(1)
+        assertThat(this.tagRepository.countEntries(OwnerId(UUID.randomUUID()), deleted.id)).isZero()
+        assertThat(this.tagRepository.findById(owner, deleted.id)).isEqualTo(deleted)
+        assertThat(this.tagRepository.findById(OwnerId(UUID.randomUUID()), deleted.id)).isNull()
     }
 
     private fun <K, V> entry(

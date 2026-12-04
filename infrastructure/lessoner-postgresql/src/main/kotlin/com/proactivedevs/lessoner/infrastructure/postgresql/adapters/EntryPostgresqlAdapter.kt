@@ -197,9 +197,17 @@ class EntryPostgresqlAdapter(
         return JPAExpressions
             .selectOne()
             .from(ENTRY.tagIds, tagId)
-            .where(tagId.`in`(tagIds.map { it.value }))
+            .where(tagId.`in`(activeTagIds(tagIds)))
             .exists()
     }
+
+    private fun activeTagIds(tagIds: Set<TagId>) =
+        QTagDb.tagDb.let { tag ->
+            JPAExpressions
+                .select(tag.id)
+                .from(tag)
+                .where(tag.id.`in`(tagIds.map { it.value }), tag.deletedAt.isNull)
+        }
 
     private fun inClassSession(filter: ClassSessionFilter): BooleanExpression =
         when (filter) {

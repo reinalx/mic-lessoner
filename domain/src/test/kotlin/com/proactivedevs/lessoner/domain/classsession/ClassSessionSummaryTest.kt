@@ -121,4 +121,15 @@ class ClassSessionSummaryTest {
             ClassSessionSummary.of(session, listOf(entry("Because", missing)), emptyList())
         }
     }
+
+    @Test
+    fun givenDeletedTag_whenOf_thenItDoesNotCount() {
+        val articles = tag("Artículos").delete(now)
+        val grammar = tag("Gramática")
+        val entries = listOf(entry("Because", articles), entry("Because", articles, grammar))
+
+        val summary = ClassSessionSummary.of(session, entries, listOf(articles, grammar))
+
+        assertThat(summary.topTags.map { it.tag to it.entries }).containsExactly(grammar to 1L)
+    }
 }
