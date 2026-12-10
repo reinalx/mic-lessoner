@@ -1,0 +1,50 @@
+get:
+  tags: [metrics]
+  operationId: getErrorsByTag
+  summary: Count the errors of each tag in two periods
+  description: >
+    Errors of the authenticated owner by tag in a period and in the period it is compared with, with the verdict of
+    each tag. The client sends both ranges, the same as for the summary. Days are calendar days in timeZone, both ends
+    included, and may overlap or lie in the future. Improvements and deleted entries do not count.
+  parameters:
+    - name: from
+      in: query
+      required: true
+      description: First day of the period
+      schema: { type: string, format: date }
+    - name: to
+      in: query
+      required: true
+      description: Last day of the period, not earlier than from
+      schema: { type: string, format: date }
+    - name: compareFrom
+      in: query
+      required: true
+      description: First day of the comparison period
+      schema: { type: string, format: date }
+    - name: compareTo
+      in: query
+      required: true
+      description: Last day of the comparison period, not earlier than compareFrom
+      schema: { type: string, format: date }
+    - name: timeZone
+      in: query
+      required: true
+      description: IANA region time zone of the client. Days are computed with it.
+      schema:
+        type: string
+        maxLength: 64
+        example: Europe/Madrid
+  responses:
+    '200':
+      description: The errors of each tag in both periods
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/metrics/components.yml#/components/schemas/ErrorsByTag'
+    '400':
+      $ref: '../../components/errors/components.yml#/components/responses/BadRequest'
+    '401':
+      $ref: '../../components/errors/components.yml#/components/responses/Unauthorized'
+    '500':
+      $ref: '../../components/errors/components.yml#/components/responses/InternalServerError'

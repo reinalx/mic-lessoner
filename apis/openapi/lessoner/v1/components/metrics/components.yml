@@ -1,5 +1,84 @@
 components:
   schemas:
+    ErrorsByTag:
+      type: object
+      required: [period, comparisonPeriod, errors, previousErrors, tags, mostErrors, mostImproved]
+      properties:
+        period:
+          $ref: '#/components/schemas/DateRange'
+        comparisonPeriod:
+          $ref: '#/components/schemas/DateRange'
+        errors:
+          type: integer
+          format: int32
+          minimum: 0
+          description: >
+            Errors of the period, each entry counted once, however many tags it has. Same value as current.errors of
+            the summary.
+        previousErrors:
+          type: integer
+          format: int32
+          minimum: 0
+          nullable: true
+          description: >
+            Errors of the comparison period, counted like errors, or null when it has neither entries nor finished
+            classes
+        tags:
+          type: array
+          description: >
+            Ranking of the tags with errors in the period or in the comparison period, and only in the period when
+            there is nothing to compare with. Most errors first; then the one that rose the most; then by name, with
+            the untagged row last among the tied ones. Deleted tags are left out.
+          items:
+            $ref: '#/components/schemas/TagErrors'
+        mostErrors:
+          type: array
+          maxItems: 3
+          description: First rows of tags with a tag and errors in the period
+          items:
+            $ref: '#/components/schemas/TagErrors'
+        mostImproved:
+          type: array
+          maxItems: 3
+          description: >
+            Rows with a tag, at least 3 errors before and a fall of more than 10 %, the largest fall first. Empty when
+            there is nothing to compare with.
+          items:
+            $ref: '#/components/schemas/TagErrors'
+    TagErrors:
+      type: object
+      required: [tag, errors, previousErrors, trend]
+      properties:
+        tag:
+          description: The tag, or null for the entries without any tag
+          type: object
+          nullable: true
+          allOf:
+            - $ref: '../tags/components.yml#/components/schemas/Tag'
+        errors:
+          type: integer
+          format: int32
+          minimum: 0
+          description: >
+            Errors of the period with the tag, or without any tag when tag is null. An entry counts in each of its
+            tags.
+        previousErrors:
+          type: integer
+          format: int32
+          minimum: 0
+          nullable: true
+          description: The same in the comparison period, or null when there is nothing to compare with
+        trend:
+          description: >
+            SAME when the difference is less than 10 % of previousErrors, NEW when previousErrors is 0, otherwise UP
+            or DOWN. Null when there is nothing to compare with.
+          type: string
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/TagTrend'
+    TagTrend:
+      type: string
+      enum: [UP, DOWN, SAME, NEW]
     MetricsSummary:
       type: object
       required: [period, comparisonPeriod, sameLength, current, previous, changes]
