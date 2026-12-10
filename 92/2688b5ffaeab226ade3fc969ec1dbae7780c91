@@ -1,0 +1,29 @@
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/getmetricssummary/GetMetricsSummaryHandler.kt
+  s_b1e67324e7147e::t_ac49a4ea518550 1-34
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/getmetricssummary/GetMetricsSummaryQuery.kt
+  s_b1e67324e7147e::t_a6461423cee015 1-10
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/getmetricssummary/GetMetricsSummaryUseCase.kt
+  s_b1e67324e7147e::t_252816beef2e6d 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/output/metrics/MetricsRepository.kt
+  s_b1e67324e7147e::t_d4ad324ff032e4 1-13
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/getmetricssummary/GetMetricsSummaryHandlerTest.kt
+  s_b1e67324e7147e::t_3f58ee06fae522 1-75
+openspec/changes/67-resumen-periodo/tasks.md
+  s_b1e67324e7147e::t_cbe68ca4737a0f 30-31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "922688b5ffaeab226ade3fc969ec1dbae7780c91",
+  "prompts": {},
+  "sessions": {
+    "s_b1e67324e7147e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_b1e67324e7147e",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
