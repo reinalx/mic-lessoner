@@ -265,8 +265,8 @@ finalizada o en curso, con `200` y:
   entrada cuenta como error);
 - `pendingCount`: cuántas de sus entradas están pendientes de completar, con la misma regla que el campo `pending` de
   cada entrada;
-- `topTags`: las etiquetas más repetidas en las entradas de la clase, hasta 3, cada una con `tag` (`id`, `name` y
-  `color`) y `count`, el número de entradas de la clase que la tienen.
+- `topTags`: las etiquetas más repetidas en las entradas de la clase, hasta 3, cada una con `tag` (`id` y
+  `name`) y `count`, el número de entradas de la clase que la tienen.
 
 #### Scenario: Resumen de una clase finalizada
 - **WHEN** una clase de 18:00 a 19:05 tiene 6 entradas, 2 de ellas pendientes, y el propietario pide su resumen
@@ -289,7 +289,8 @@ finalizada o en curso, con `200` y:
 ### Requirement: Etiquetas más repetidas de una clase
 `topTags` SHALL ordenar las etiquetas por el número de entradas de la clase que las tienen, de más a menos, y a igual
 número, por nombre en orden alfabético en español sin distinguir mayúsculas ni tildes, como el listado de etiquetas.
-SHALL incluir solo etiquetas que aparezcan en alguna entrada de la clase y como mucho 3.
+SHALL incluir solo etiquetas no eliminadas que aparezcan en alguna entrada de la clase y como mucho 3. Una etiqueta
+eliminada MUST NOT aparecer ni ocupar puesto, aunque la tengan entradas de la clase.
 
 #### Scenario: Tres etiquetas con empate
 - **WHEN** en una clase Gramática aparece en 2 entradas y Traducción literal, Preposiciones y Vocabulario en 1 cada una
@@ -302,6 +303,10 @@ SHALL incluir solo etiquetas que aparezcan en alguna entrada de la clase y como 
 #### Scenario: Entradas sin etiquetas
 - **WHEN** ninguna entrada de la clase tiene etiquetas
 - **THEN** `topTags` es una lista vacía
+
+#### Scenario: Etiqueta eliminada
+- **WHEN** en una clase Artículos aparece en 3 entradas y Gramática en 1, y el propietario elimina Artículos
+- **THEN** `topTags` trae solo Gramática con `count` `1`
 
 ### Requirement: Clase sin entradas
 Una clase sin entradas SHALL ser válida: su resumen SHALL tener `entryCount`, `errorCount`, `improvementCount` y
