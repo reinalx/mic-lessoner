@@ -1,0 +1,23 @@
+boot/src/test/kotlin/com/proactivedevs/lessoner/persistence/MetricsRepositoryIT.kt
+  s_05d2f4fb4a7d26::t_25859dfce37191 1-172
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/adapters/MetricsPostgresqlAdapter.kt
+  s_05d2f4fb4a7d26::t_fecca43af8ae71 1-90
+openspec/changes/67-resumen-periodo/tasks.md
+  s_05d2f4fb4a7d26::t_150ffc45036c5b 37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "ae82781f68031cf5d4284929cd2ed58a92f58757",
+  "prompts": {},
+  "sessions": {
+    "s_05d2f4fb4a7d26": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_05d2f4fb4a7d26",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
