@@ -126,3 +126,107 @@ components:
     MetricTrend:
       type: string
       enum: [BETTER, WORSE, SAME]
+    MetricsEvolution:
+      type: object
+      required: [granularity, periods, trend]
+      properties:
+        granularity:
+          $ref: '#/components/schemas/EvolutionGranularity'
+        periods:
+          type: array
+          maxItems: 12
+          description: >
+            Oldest first. The last one contains the day to. Nothing before the first entry or class of the owner is
+            included, so it is empty when there is no activity.
+          items:
+            $ref: '#/components/schemas/EvolutionPeriod'
+        trend:
+          $ref: '#/components/schemas/EvolutionTrend'
+    EvolutionGranularity:
+      type: string
+      enum: [WEEK, MONTH]
+      description: Monday to Sunday weeks or calendar months
+    EvolutionPeriod:
+      type: object
+      required: [period, metrics, inProgress, inSelection, block, comparison]
+      properties:
+        period:
+          $ref: '#/components/schemas/DateRange'
+        metrics:
+          $ref: '#/components/schemas/PeriodMetrics'
+        inProgress:
+          type: boolean
+          description: Whether the period contains today in timeZone
+        inSelection:
+          type: boolean
+          description: Whether the period shares at least one day with the range from from to to
+        block:
+          description: Block of the trend the period belongs to, or null when it belongs to neither
+          type: string
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/TrendBlock'
+        comparison:
+          description: >
+            Comparison with the closest earlier period of the series that had finished classes, or null when the period
+            has none or no earlier one had them
+          type: object
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/PeriodComparison'
+    TrendBlock:
+      type: string
+      enum: [RECENT, PREVIOUS]
+    PeriodComparison:
+      type: object
+      required: [period, errorsPerClass, difference, trend]
+      properties:
+        period:
+          $ref: '#/components/schemas/DateRange'
+        errorsPerClass:
+          type: number
+          description: errorsPerClass of the period compared with
+          example: 6.0
+        difference:
+          type: number
+          description: errorsPerClass of the period minus errorsPerClass of the period compared with, both rounded
+          example: -0.5
+        trend:
+          $ref: '#/components/schemas/MetricTrend'
+    EvolutionTrend:
+      type: object
+      required: [recent, previous, difference, trend]
+      properties:
+        recent:
+          $ref: '#/components/schemas/TrendBlockAverage'
+        previous:
+          $ref: '#/components/schemas/TrendBlockAverage'
+        difference:
+          type: number
+          nullable: true
+          description: Recent average minus previous average, both rounded. Null when there is no verdict.
+          example: -1.5
+        trend:
+          description: >
+            Whether the recent block went better or worse, or null when either block has no finished classes
+          type: string
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/MetricTrend'
+    TrendBlockAverage:
+      type: object
+      required: [period, classes, errorsPerClass]
+      properties:
+        period:
+          $ref: '#/components/schemas/DateRange'
+        classes:
+          type: integer
+          format: int32
+          minimum: 0
+          description: Finished classes that started in the block
+        errorsPerClass:
+          type: number
+          nullable: true
+          description: >
+            Errors of those classes divided by classes, rounded half up to one decimal. Null when classes is 0.
+          example: 4.3

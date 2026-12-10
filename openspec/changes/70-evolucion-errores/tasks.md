@@ -1,10 +1,10 @@
 ## 1. Contrato de API (primer commit tras el change; desbloquea reinalx/spa-lessoner#22)
 
-- [ ] 1.1 Añadir a `v1/components/metrics/components.yml` `EvolutionGranularity`, `TrendBlock`, `MetricsEvolution`,
+- [x] 1.1 Añadir a `v1/components/metrics/components.yml` `EvolutionGranularity`, `TrendBlock`, `MetricsEvolution`,
   `EvolutionPeriod`, `PeriodComparison`, `EvolutionTrend` y `TrendBlockAverage` (design.md §2), reutilizando
   `DateRange`, `PeriodMetrics` y `MetricTrend`, con descripciones en inglés, `maxItems: 12` en `periods`, `minimum: 0`
   en los contadores y los anulables con `allOf` + `nullable: true`.
-- [ ] 1.2 Crear `v1/services/metrics/metrics-evolution.yml` con `GET` (`tags: [metrics]`, `operationId:
+- [x] 1.2 Crear `v1/services/metrics/metrics-evolution.yml` con `GET` (`tags: [metrics]`, `operationId:
   getMetricsEvolution`), los cuatro parámetros obligatorios (`from` y `to` como `format: date`, `granularity` como `$ref`
   a `EvolutionGranularity`, `timeZone` con `maxLength: 64` y ejemplo `Europe/Madrid`) y las respuestas `200`, `400`,
   `401` y `500` de `errors/components.yml`. Registrar en `openapi-rest.yml` el path `/metrics/evolution` y los esquemas
