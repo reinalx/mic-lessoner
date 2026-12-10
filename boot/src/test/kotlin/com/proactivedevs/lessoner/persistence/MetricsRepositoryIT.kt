@@ -1,0 +1,172 @@
+package com.proactivedevs.lessoner.persistence
+
+import com.proactivedevs.lessoner.application.ports.output.classsession.ClassSessionRepository
+import com.proactivedevs.lessoner.application.ports.output.entry.EntryRepository
+import com.proactivedevs.lessoner.application.ports.output.metrics.MetricsRepository
+import com.proactivedevs.lessoner.config.IntegrationTest
+import com.proactivedevs.lessoner.domain.classsession.ClassSession
+import com.proactivedevs.lessoner.domain.classsession.ClassSessionId
+import com.proactivedevs.lessoner.domain.entry.Entry
+import com.proactivedevs.lessoner.domain.entry.EntryText
+import com.proactivedevs.lessoner.domain.entry.EntryType
+import com.proactivedevs.lessoner.domain.idempotency.IdempotencyKey
+import com.proactivedevs.lessoner.domain.idempotency.RequestFingerprint
+import com.proactivedevs.lessoner.domain.metrics.PeriodCounts
+import com.proactivedevs.lessoner.domain.owner.OwnerId
+import org.assertj.core.api.Assertions.assertThat
+import org.junit.jupiter.api.Test
+import org.springframework.beans.factory.annotation.Autowired
+import org.springframework.transaction.support.TransactionTemplate
+import java.time.Instant
+import java.util.UUID
+
+@IntegrationTest
+class MetricsRepositoryIT {
+    @Autowired
+    private lateinit var repository: MetricsRepository
+
+    @Autowired
+    private lateinit var entryRepository: EntryRepository
+
+    @Autowired
+    private lateinit var classSessionRepository: ClassSessionRepository
+
+    @Autowired
+    private lateinit var transactionTemplate: TransactionTemplate
+
+    private val owner = OwnerId(UUID.randomUUID())
+    private val start = Instant.parse("2026-11-30T23:00:00Z")
+    private val end = Instant.parse("2026-12-10T23:00:00Z")
+    private val inside = Instant.parse("2026-12-05T10:00:00Z")
+    private val before = start.minusSeconds(1)
+
+    private fun entry(
+        occurredAt: Instant = this.inside,
+        type: EntryType = EntryType.ERROR,
+        classSession: ClassSession? = null,
+        ownerId: OwnerId = this.owner,
+    ): Entry =
+        Entry
+            .register(
+                ownerId,
+                EntryText.of("I have 30 years"),
+                EntryText.of("I am 30 years old"),
+                null,
+                emptySet(),
+                classSession,
+                occurredAt,
+                type = type,
+            ).also {
+                this.transactionTemplate.executeWithoutResult { _ ->
+                    this.entryRepository.insertIfAbsent(
+                        it,
+                        IdempotencyKey(UUID.randomUUID()),
+                        RequestFingerprint.of(it.id.value.toString()),
+                    )
+                }
+            }
+
+    private fun classSession(
+        startedAt: Instant = this.inside,
+        finished: Boolean = true,
+        ownerId: OwnerId = this.owner,
+    ): ClassSession =
+        ClassSession(
+            ClassSessionId.new(),
+            ownerId,
+            null,
+            null,
+            startedAt,
+            if (finished) startedAt.plusSeconds(3600) else null,
+        ).also(this.classSessionRepository::save)
+
+    private fun count() = this.repository.countBetween(this.owner, this.start, this.end)
+
+    @Test
+    fun givenNothingRegistered_whenCountBetween_thenEverythingIsZero() {
+        // When
+        val counts = count()
+
+        // Then
+        assertThat(counts).isEqualTo(PeriodCounts(0, 0, 0, 0))
+    }
+
+    @Test
+    fun givenEntriesAroundTheBounds_whenCountBetween_thenCountsThoseFromStartAndBeforeEnd() {
+        // Given
+        entry(occurredAt = before)
+        entry(occurredAt = start)
+        entry(occurredAt = end.minusSeconds(1))
+        entry(occurredAt = end)
+        entry(type = EntryType.IMPROVEMENT)
+
+        // When
+        val counts = count()
+
+        // Then
+        assertThat(counts).isEqualTo(PeriodCounts(2, 1, 0, 0))
+    }
+
+    @Test
+    fun givenClassesInEveryState_whenCountBetween_thenAveragesOnlyTheFinishedOnesThatStartInTheRange() {
+        // Given
+        val finished = classSession()
+        classSession()
+        val inProgress = classSession(finished = false)
+        val earlier = classSession(startedAt = before)
+        classSession(startedAt = end)
+        entry(classSession = finished)
+        entry(classSession = finished, type = EntryType.IMPROVEMENT)
+        entry(classSession = inProgress)
+        entry(classSession = earlier)
+        entry()
+
+        // When
+        val counts = count()
+
+        // Then
+        assertThat(counts).isEqualTo(PeriodCounts(4, 1, 2, 1))
+    }
+
+    @Test
+    fun givenErrorsOfACountedClassOutsideTheRange_whenCountBetween_thenTheyBelongToTheClass() {
+        // Given
+        val lastNight = classSession(startedAt = end.minusSeconds(60))
+        entry(occurredAt = end.plusSeconds(60), classSession = lastNight)
+
+        // When
+        val counts = count()
+
+        // Then
+        assertThat(counts).isEqualTo(PeriodCounts(0, 0, 1, 1))
+    }
+
+    @Test
+    fun givenADeletedError_whenCountBetween_thenItDoesNotCount() {
+        // Given
+        val finished = classSession()
+        val deleted = entry(classSession = finished)
+        this.transactionTemplate.executeWithoutResult { this.entryRepository.markDeleted(owner, deleted.id, inside) }
+
+        // When
+        val counts = count()
+
+        // Then
+        assertThat(counts).isEqualTo(PeriodCounts(0, 0, 1, 0))
+    }
+
+    @Test
+    fun givenAnotherOwnersData_whenCountBetween_thenIgnoresIt() {
+        // Given
+        val other = OwnerId(UUID.randomUUID())
+        val theirs = classSession(ownerId = other)
+        entry(classSession = theirs, ownerId = other)
+        entry(type = EntryType.IMPROVEMENT, ownerId = other)
+
+        // When
+        val counts = count()
+
+        // Then
+        assertThat(counts).isEqualTo(PeriodCounts(0, 0, 0, 0))
+    }
+}

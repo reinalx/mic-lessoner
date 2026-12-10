@@ -14,6 +14,7 @@ class DomainInstancioServiceProvider : InstancioServiceProvider {
             TagNameGenerator(),
             ClassSessionTitleGenerator(),
             ClassSessionNoteGenerator(),
+            DateRangeGenerator(),
         ).associateBy { it.targetClass() }
 
     override fun getGeneratorProvider(): InstancioServiceProvider.GeneratorProvider =
