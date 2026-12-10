@@ -1,0 +1,31 @@
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/metrics/TagErrorCounts.kt
+  s_d08ada87fb6a0a::t_ca49305d5df07f 1-8
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/metrics/TagErrors.kt
+  s_d08ada87fb6a0a::t_ad189b8b13ebf0 1-30
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/metrics/TagTrend.kt
+  s_d08ada87fb6a0a::t_80fe3128cebb3e 1-26
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/metrics/ErrorsByTagTest.kt
+  s_d08ada87fb6a0a::t_b92a73d14c8fa6 1-203
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/metrics/TagTrendTest.kt
+  s_d08ada87fb6a0a::t_8a433b4aac5298 1-30
+openspec/changes/73-errores-por-etiqueta/tasks.md
+  s_d08ada87fb6a0a::t_7d7ce857b90cb1 3-4,7,10,12,18,20
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/metrics/ErrorsByTag.kt
+  s_d08ada87fb6a0a::t_86fde5b35bcfe5 1-50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "2d33de85c108a21978267b1535b8d7b26fd9b27c",
+  "prompts": {},
+  "sessions": {
+    "s_d08ada87fb6a0a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a10ca766461275083",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
