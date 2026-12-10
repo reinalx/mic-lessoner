@@ -17,7 +17,8 @@ permissions:
 
 concurrency:
   group: project-status-${{ github.event.pull_request.number || github.event.issue.number || inputs.issue }}
-  cancel-in-progress: true
+  # A run cancelled halfway leaves upper parents stale: the next one stops at the first parent already up to date.
+  cancel-in-progress: false
 
 jobs:
   sync:
