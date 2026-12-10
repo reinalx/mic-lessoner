@@ -1,0 +1,25 @@
+openspec/changes/67-resumen-periodo/design.md
+  s_80220716563fef::t_584c17e2770a30 1-142
+openspec/changes/67-resumen-periodo/proposal.md
+  s_80220716563fef::t_df31152abefe9a 1-61
+openspec/changes/67-resumen-periodo/specs/metrics/spec.md
+  s_80220716563fef::t_653bc191e392a2 1-139
+openspec/changes/67-resumen-periodo/tasks.md
+  s_80220716563fef::t_d801c0ee051219 1-59
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "a64ac268e068b6bde34d6556bb57ec3799a87ef1",
+  "prompts": {},
+  "sessions": {
+    "s_80220716563fef": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_80220716563fef",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
