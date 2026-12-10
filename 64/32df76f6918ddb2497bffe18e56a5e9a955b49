@@ -1,0 +1,25 @@
+apis/openapi/lessoner/openapi-rest.yml
+  s_eb7a06b01cb8dd::t_86811a5891406a 64-65,141-154
+apis/openapi/lessoner/v1/components/metrics/components.yml
+  s_eb7a06b01cb8dd::t_6f657e27f70c72 129-232
+apis/openapi/lessoner/v1/services/metrics/metrics-evolution.yml
+  s_eb7a06b01cb8dd::t_04e9b70406a681 1-45
+openspec/changes/70-evolucion-errores/tasks.md
+  s_eb7a06b01cb8dd::t_61cc4d4fc51206 3,7
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "6432df76f6918ddb2497bffe18e56a5e9a955b49",
+  "prompts": {},
+  "sessions": {
+    "s_eb7a06b01cb8dd": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_eb7a06b01cb8dd",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
