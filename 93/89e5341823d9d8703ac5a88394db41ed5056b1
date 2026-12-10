@@ -1,0 +1,45 @@
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/metrics/DateRange.kt
+  s_268f2e2af068ba::t_ed607fabdf8eac 1-26
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/metrics/IndicatorChange.kt
+  s_268f2e2af068ba::t_482348fe35a55a 1-23
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/metrics/MetricsChanges.kt
+  s_268f2e2af068ba::t_c1b9600e59fa89 1-41
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/metrics/MetricsSummary.kt
+  s_268f2e2af068ba::t_6fec87ac7cf158 1-27
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/metrics/PeriodCounts.kt
+  s_268f2e2af068ba::t_e32d8d21351453 1-8
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/metrics/PeriodMetrics.kt
+  s_268f2e2af068ba::t_219cdf26c70e33 1-38
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/metrics/Trend.kt
+  s_268f2e2af068ba::t_39022b1ad2bf7a 1-19
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/metrics/DateRangeTest.kt
+  s_268f2e2af068ba::t_1bc47fc8616c60 1-88
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/metrics/MetricsChangesTest.kt
+  s_268f2e2af068ba::t_4c88ad00f605d6 1-108
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/metrics/MetricsSummaryTest.kt
+  s_268f2e2af068ba::t_9e0ea855cede81 1-50
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/metrics/PeriodMetricsTest.kt
+  s_268f2e2af068ba::t_457c2f0da1cc3c 1-83
+domain/src/test/kotlin/com/proactivedevs/lessoner/generator/DateRangeGenerator.kt
+  s_268f2e2af068ba::t_27bace35cadbbd 1-14
+domain/src/test/kotlin/com/proactivedevs/lessoner/generator/DomainInstancioServiceProvider.kt
+  s_268f2e2af068ba::t_2fe0e85777eb17 17
+openspec/changes/67-resumen-periodo/tasks.md
+  s_268f2e2af068ba::t_de5e92ebf4771b 15,18,21,25
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "9389e5341823d9d8703ac5a88394db41ed5056b1",
+  "prompts": {},
+  "sessions": {
+    "s_268f2e2af068ba": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_268f2e2af068ba",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
