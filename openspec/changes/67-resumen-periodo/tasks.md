@@ -27,8 +27,8 @@
 
 ## 3. Caso de uso (`application`)
 
-- [ ] 3.1 Puerto `ports/output/metrics/MetricsRepository.countBetween(ownerId, start, end)`.
-- [ ] 3.2 `GetMetricsSummaryQuery`, `GetMetricsSummaryUseCase` y `GetMetricsSummaryHandler` (design.md §5). Verificar con
+- [x] 3.1 Puerto `ports/output/metrics/MetricsRepository.countBetween(ownerId, start, end)`.
+- [x] 3.2 `GetMetricsSummaryQuery`, `GetMetricsSummaryUseCase` y `GetMetricsSummaryHandler` (design.md §5). Verificar con
   tests MockK + Instancio: pide los dos tramos con el propietario de `CurrentOwner` y los instantes de `start`/`end` en
   la zona de la query; compone el resumen con los contadores devueltos; comparación vacía → `previous` `null`.
 
