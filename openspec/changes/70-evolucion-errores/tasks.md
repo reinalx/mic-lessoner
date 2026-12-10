@@ -32,15 +32,15 @@
 
 ## 3. Caso de uso (`application`)
 
-- [ ] 3.1 `MetricsRepository.firstActivityAt(ownerId): Instant?`.
-- [ ] 3.2 `GetMetricsEvolutionQuery`, `GetMetricsEvolutionUseCase` y `GetMetricsEvolutionHandler` (design.md §5).
+- [x] 3.1 `MetricsRepository.firstActivityAt(ownerId): Instant?`.
+- [x] 3.2 `GetMetricsEvolutionQuery`, `GetMetricsEvolutionUseCase` y `GetMetricsEvolutionHandler` (design.md §5).
   Verificar con tests MockK + Instancio (con `Clock` fijo): pide los 12 periodos con el propietario de `CurrentOwner` y
   los instantes de `start`/`end` en la zona de la query; pasa la primera actividad a día en esa zona; compone la
   evolución con los contadores devueltos; sin actividad → `periods` vacío.
 
 ## 4. Persistencia (`infrastructure/lessoner-postgresql`)
 
-- [ ] 4.1 `firstActivityAt` en `MetricsPostgresqlAdapter` (design.md §6). Verificar en
+- [x] 4.1 `firstActivityAt` en `MetricsPostgresqlAdapter` (design.md §6). Verificar en
   `boot/.../persistence/MetricsRepositoryIT`: la menor entre la primera entrada y la primera clase (también si la clase
   no tiene entradas o está en curso); ignora las eliminadas y los datos de otro propietario; `null` sin actividad. Sin
   migraciones.
