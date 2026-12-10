@@ -1,0 +1,23 @@
+boot/src/test/kotlin/com/proactivedevs/lessoner/entries/EntryFiltersIT.kt
+  s_d08ada87fb6a0a::t_97432f6a50f65d 182-238
+boot/src/test/kotlin/com/proactivedevs/lessoner/metrics/ErrorsByTagIT.kt
+  s_d08ada87fb6a0a::t_1a48a54b24b981 1-326
+openspec/changes/73-errores-por-etiqueta/tasks.md
+  s_d08ada87fb6a0a::t_96de16c0c4a595 57,61
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "91d588757bd978eef3672c8dbdea3149a7d88236",
+  "prompts": {},
+  "sessions": {
+    "s_d08ada87fb6a0a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a10ca766461275083",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
