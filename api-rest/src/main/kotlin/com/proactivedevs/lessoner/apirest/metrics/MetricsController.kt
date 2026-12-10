@@ -1,11 +1,14 @@
 package com.proactivedevs.lessoner.apirest.metrics
 
 import com.proactivedevs.lessoner.apigenerator.openapi.api.MetricsApi
+import com.proactivedevs.lessoner.apigenerator.openapi.api.model.ErrorsByTagDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EvolutionGranularityDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.MetricsEvolutionDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.MetricsSummaryDTO
 import com.proactivedevs.lessoner.apirest.errors.InvalidRequestParameterException
 import com.proactivedevs.lessoner.apirest.parameters.regionZone
+import com.proactivedevs.lessoner.application.ports.input.queries.geterrorsbytag.GetErrorsByTagQuery
+import com.proactivedevs.lessoner.application.ports.input.queries.geterrorsbytag.GetErrorsByTagUseCase
 import com.proactivedevs.lessoner.application.ports.input.queries.getmetricsevolution.GetMetricsEvolutionQuery
 import com.proactivedevs.lessoner.application.ports.input.queries.getmetricsevolution.GetMetricsEvolutionUseCase
 import com.proactivedevs.lessoner.application.ports.input.queries.getmetricssummary.GetMetricsSummaryQuery
@@ -19,6 +22,7 @@ import java.time.LocalDate
 class MetricsController(
     private val getMetricsSummaryUseCase: GetMetricsSummaryUseCase,
     private val getMetricsEvolutionUseCase: GetMetricsEvolutionUseCase,
+    private val getErrorsByTagUseCase: GetErrorsByTagUseCase,
     private val mapper: MetricsRestMapper,
 ) : MetricsApi {
     override fun getMetricsSummary(
@@ -50,6 +54,22 @@ class MetricsController(
                 zone = regionZone(timeZone),
             )
         return ResponseEntity.ok(this.mapper.toDto(this.getMetricsEvolutionUseCase.execute(query)))
+    }
+
+    override fun getErrorsByTag(
+        from: LocalDate,
+        to: LocalDate,
+        compareFrom: LocalDate,
+        compareTo: LocalDate,
+        timeZone: String,
+    ): ResponseEntity<ErrorsByTagDTO> {
+        val query =
+            GetErrorsByTagQuery(
+                period = dateRange(from, to, "to"),
+                comparisonPeriod = dateRange(compareFrom, compareTo, "compareTo"),
+                zone = regionZone(timeZone),
+            )
+        return ResponseEntity.ok(this.mapper.toDto(this.getErrorsByTagUseCase.execute(query)))
     }
 
     private fun dateRange(

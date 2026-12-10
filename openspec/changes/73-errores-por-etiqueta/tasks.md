@@ -46,10 +46,10 @@
 
 ## 5. API REST (`api-rest`)
 
-- [ ] 5.1 `MetricsController.getErrorsByTag` y `MetricsRestMapper` (design.md §7). Verificar con `MetricsControllerTest`:
+- [x] 5.1 `MetricsController.getErrorsByTag` y `MetricsRestMapper` (design.md §7). Verificar con `MetricsControllerTest`:
   `200` con el JSON (`tag` `null` para «Sin etiqueta», `previousErrors` y `trend` `null` sin comparación, enums
   `UP`/`DOWN`/`SAME`/`NEW`); `400` con el campo `to`, `compareTo` o `timeZone` sin llamar al caso de uso.
-- [ ] 5.2 `EntriesController.listEntries` con `untagged` hasta `EntryFilters`. Verificar con el test del controlador:
+- [x] 5.2 `EntriesController.listEntries` con `untagged` hasta `EntryFilters`. Verificar con el test del controlador:
   `untagged=true` llega como `true` y la ausencia como `false`.
 
 ## 6. Integración (`boot`)

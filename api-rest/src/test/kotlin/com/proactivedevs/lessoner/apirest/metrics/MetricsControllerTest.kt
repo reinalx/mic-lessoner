@@ -1,15 +1,22 @@
 package com.proactivedevs.lessoner.apirest.metrics
 
+import com.proactivedevs.lessoner.application.ports.input.queries.geterrorsbytag.GetErrorsByTagQuery
+import com.proactivedevs.lessoner.application.ports.input.queries.geterrorsbytag.GetErrorsByTagUseCase
 import com.proactivedevs.lessoner.application.ports.input.queries.getmetricsevolution.GetMetricsEvolutionQuery
 import com.proactivedevs.lessoner.application.ports.input.queries.getmetricsevolution.GetMetricsEvolutionUseCase
 import com.proactivedevs.lessoner.application.ports.input.queries.getmetricssummary.GetMetricsSummaryQuery
 import com.proactivedevs.lessoner.application.ports.input.queries.getmetricssummary.GetMetricsSummaryUseCase
 import com.proactivedevs.lessoner.domain.metrics.DateRange
+import com.proactivedevs.lessoner.domain.metrics.ErrorsByTag
 import com.proactivedevs.lessoner.domain.metrics.EvolutionGranularity
 import com.proactivedevs.lessoner.domain.metrics.EvolutionPeriods
 import com.proactivedevs.lessoner.domain.metrics.MetricsEvolution
 import com.proactivedevs.lessoner.domain.metrics.MetricsSummary
 import com.proactivedevs.lessoner.domain.metrics.PeriodCounts
+import com.proactivedevs.lessoner.domain.metrics.TagErrorCounts
+import com.proactivedevs.lessoner.domain.owner.OwnerId
+import com.proactivedevs.lessoner.domain.tag.Tag
+import com.proactivedevs.lessoner.domain.tag.TagName
 import io.mockk.clearMocks
 import io.mockk.every
 import io.mockk.mockk
@@ -26,8 +33,10 @@ import org.springframework.context.annotation.Bean
 import org.springframework.context.annotation.Import
 import org.springframework.test.web.servlet.MockMvc
 import org.springframework.test.web.servlet.get
+import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
+import java.util.UUID
 
 @WebMvcTest(controllers = [MetricsController::class])
 @Import(MetricsRestMapperImpl::class, MetricsControllerTest.UseCases::class)
@@ -41,6 +50,9 @@ class MetricsControllerTest {
     @Autowired
     private lateinit var getMetricsEvolutionUseCase: GetMetricsEvolutionUseCase
 
+    @Autowired
+    private lateinit var getErrorsByTagUseCase: GetErrorsByTagUseCase
+
     private val period = DateRange(LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 10))
     private val comparisonPeriod = DateRange(LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30))
     private val query = GetMetricsSummaryQuery(period, comparisonPeriod, ZoneId.of("Europe/Madrid"))
@@ -52,7 +64,7 @@ class MetricsControllerTest {
 
     @BeforeEach
     fun resetMocks() {
-        clearMocks(getMetricsSummaryUseCase, getMetricsEvolutionUseCase)
+        clearMocks(getMetricsSummaryUseCase, getMetricsEvolutionUseCase, getErrorsByTagUseCase)
     }
 
     private fun givenSummary(
@@ -129,6 +141,84 @@ class MetricsControllerTest {
             jsonPath("$.errors[0].field") { value(field) }
         }
         verify(exactly = 0) { getMetricsSummaryUseCase.execute(any()) }
+    }
+
+    private val grammar =
+        Tag.create(OwnerId(UUID.randomUUID()), TagName.of("Gramática"), Instant.parse("2026-10-01T10:00:00Z"))
+
+    private fun givenErrorsByTag(previous: TagErrorCounts?) {
+        every {
+            getErrorsByTagUseCase.execute(GetErrorsByTagQuery(period, comparisonPeriod, ZoneId.of("Europe/Madrid")))
+        } returns
+            ErrorsByTag.of(
+                period = period,
+                comparisonPeriod = comparisonPeriod,
+                errors = 5,
+                previousErrors = previous?.let { it.byTag.values.sum() + it.untagged },
+                current = TagErrorCounts(mapOf(grammar.id to 3), 2),
+                previous = previous,
+                tags = listOf(grammar),
+            )
+    }
+
+    @Test
+    fun getErrorsByTag_respondsOkWithTheRankingAndTheHighlights() {
+        // Given
+        givenErrorsByTag(TagErrorCounts(mapOf(grammar.id to 8), 0))
+
+        // When / Then
+        mockMvc.get("/api/metrics/errors-by-tag?$parameters").andExpect {
+            status { isOk() }
+            jsonPath("$.period.days") { value(10) }
+            jsonPath("$.comparisonPeriod.days") { value(30) }
+            jsonPath("$.errors") { value(5) }
+            jsonPath("$.previousErrors") { value(8) }
+            jsonPath("$.tags[0].tag.id") { value(grammar.id.value.toString()) }
+            jsonPath("$.tags[0].tag.name") { value("Gramática") }
+            jsonPath("$.tags[0].errors") { value(3) }
+            jsonPath("$.tags[0].previousErrors") { value(8) }
+            jsonPath("$.tags[0].trend") { value("DOWN") }
+            content { string(containsString("\"tag\":null")) }
+            jsonPath("$.tags[1].trend") { value("NEW") }
+            jsonPath("$.mostErrors.length()") { value(1) }
+            jsonPath("$.mostImproved[0].tag.name") { value("Gramática") }
+        }
+    }
+
+    @Test
+    fun getErrorsByTag_withNothingToCompareWith_respondsNullPreviousAndTrends() {
+        // Given
+        givenErrorsByTag(previous = null)
+
+        // When / Then
+        mockMvc.get("/api/metrics/errors-by-tag?$parameters").andExpect {
+            status { isOk() }
+            content { string(containsString("\"previousErrors\":null")) }
+            content { string(containsString("\"trend\":null")) }
+            jsonPath("$.mostImproved") { isEmpty() }
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = [
+            "from=2026-12-12&to=2026-12-10&compareFrom=2026-11-01&compareTo=2026-11-30&timeZone=Europe/Madrid|to",
+            "from=2026-12-01&to=2026-12-10&compareFrom=2026-11-30&compareTo=2026-11-21&timeZone=Europe/Madrid|compareTo",
+            "from=2026-12-01&to=2026-12-10&compareFrom=2026-11-01&compareTo=2026-11-30&timeZone=%2B01:00|timeZone",
+        ],
+    )
+    fun getErrorsByTag_withAnInvalidParameter_respondsBadRequestOnIt(
+        invalidParameters: String,
+        field: String,
+    ) {
+        // When / Then
+        mockMvc.get("/api/metrics/errors-by-tag?$invalidParameters").andExpect {
+            status { isBadRequest() }
+            jsonPath("$.code") { value("VALIDATION_ERROR") }
+            jsonPath("$.errors[0].field") { value(field) }
+        }
+        verify(exactly = 0) { getErrorsByTagUseCase.execute(any()) }
     }
 
     private fun givenEvolution(countsByIndex: Map<Int, PeriodCounts>) {
@@ -230,5 +320,8 @@ class MetricsControllerTest {
 
         @Bean
         fun getMetricsSummaryUseCase(): GetMetricsSummaryUseCase = mockk()
+
+        @Bean
+        fun getErrorsByTagUseCase(): GetErrorsByTagUseCase = mockk()
     }
 }
