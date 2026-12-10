@@ -12,17 +12,17 @@
 
 ## 2. Dominio (`domain/metrics`)
 
-- [ ] 2.1 `DateRange` con invariante `from <= to`, `days`, `start(zone)` y `end(zone)`. Verificar con tests: 1–10 dic
+- [x] 2.1 `DateRange` con invariante `from <= to`, `days`, `start(zone)` y `end(zone)`. Verificar con tests: 1–10 dic
   son 10 días; un solo día es 1; `to < from` lanza; `end` es las 00:00 del día siguiente en la zona; día de cambio de
   hora en `Europe/Madrid`.
-- [ ] 2.2 `PeriodCounts` y `PeriodMetrics.of(counts)`. Verificar con tests: 4 y 0 errores en 2 clases → 2.0; 10 errores
+- [x] 2.2 `PeriodCounts` y `PeriodMetrics.of(counts)`. Verificar con tests: 4 y 0 errores en 2 clases → 2.0; 10 errores
   en 3 clases → 3.3 (y 0,05 se redondea hacia arriba); 0 clases → media `null`; 14 errores y 6 mejoras → 2.3;
   0 mejoras → proporción `null`; `hasData` falso solo con todo a 0.
-- [ ] 2.3 `Trend`, `IndicatorChange` y `MetricsChanges.between(current, previous, sameLength)`. Verificar con tests los
+- [x] 2.3 `Trend`, `IndicatorChange` y `MetricsChanges.between(current, previous, sameLength)`. Verificar con tests los
   escenarios de «Variación de cada indicador» de la spec: media 3.5 frente a 5.0 → `-1.5 BETTER`; igual → `0.0 SAME`;
   errores 20 frente a 14 → `6 WORSE`; con `sameLength` falso → `trend` `null` en errores y no en media ni proporción;
   mejoras y clases siempre sin `trend`; media `null` en uno de los dos → variación `null`.
-- [ ] 2.4 `MetricsSummary.of(...)`. Verificar con tests: comparación sin datos → `previous` y `changes` `null`;
+- [x] 2.4 `MetricsSummary.of(...)`. Verificar con tests: comparación sin datos → `previous` y `changes` `null`;
   `sameLength` según los días de los dos tramos; los tramos se devuelven tal cual.
 
 ## 3. Caso de uso (`application`)
