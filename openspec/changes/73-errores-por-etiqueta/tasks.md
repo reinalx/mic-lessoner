@@ -54,11 +54,11 @@
 
 ## 6. Integración (`boot`)
 
-- [ ] 6.1 `boot/.../metrics/ErrorsByTagIT` (`@IntegrationTest`) con los escenarios de la spec de `metrics`: ranking,
+- [x] 6.1 `boot/.../metrics/ErrorsByTagIT` (`@IntegrationTest`) con los escenarios de la spec de `metrics`: ranking,
   veredictos y destacados con los datos del diseño (1–10 dic frente a 1–10 nov); «Sin etiqueta»; varias etiquetas;
   `errors` igual que `current.errors` del resumen; comparación vacía; periodo sin errores; límites del día en
   `Europe/Madrid`; parámetros no válidos → `400 VALIDATION_ERROR`; sin sesión → `401`; otro propietario fuera.
-- [ ] 6.2 En `boot/.../entries/EntryFiltersIT`, los escenarios nuevos de «Filtrar el listado por etiquetas»
+- [x] 6.2 En `boot/.../entries/EntryFiltersIT`, los escenarios nuevos de «Filtrar el listado por etiquetas»
   (`untagged` solo, con `tagId`, con periodo y tipo, con etiquetas eliminadas, valor no booleano → `400`).
 
 ## 7. Cierre
