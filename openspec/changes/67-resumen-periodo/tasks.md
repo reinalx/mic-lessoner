@@ -42,7 +42,7 @@
 
 ## 5. API REST (`api-rest`)
 
-- [ ] 5.1 `MetricsRestMapper` (MapStruct) y `MetricsController` implementando `MetricsApi` (design.md §7). Verificar con
+- [x] 5.1 `MetricsRestMapper` (MapStruct) y `MetricsController` implementando `MetricsApi` (design.md §7). Verificar con
   `MetricsControllerTest`: `200` con el JSON del resumen (decimales como `3.5`, `null` en `previous`, `changes` y
   `trend` cuando toca); `400` con el campo `to`, `compareTo` o `timeZone` según el caso, sin llamar al caso de uso.
 
