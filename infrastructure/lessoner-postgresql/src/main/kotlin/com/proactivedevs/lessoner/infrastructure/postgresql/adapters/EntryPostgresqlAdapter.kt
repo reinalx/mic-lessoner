@@ -177,7 +177,7 @@ class EntryPostgresqlAdapter(
                 filters.pending?.let(::pendingCondition),
                 filters.period?.let(::occurredIn),
                 filters.type?.let { ENTRY.type.eq(it) },
-                filters.tagIds.takeIf { it.isNotEmpty() }?.let(::taggedWithAny),
+                taggedAs(filters.tagIds, filters.untagged),
                 filters.classSession?.let(::inClassSession),
                 filters.search?.let { searchedBy(ownerId, it) },
             ),
@@ -190,6 +190,15 @@ class EntryPostgresqlAdapter(
         ExpressionUtils.allOf(
             period.start?.let { ENTRY.occurredAt.goe(it) },
             period.end?.let { ENTRY.occurredAt.lt(it) },
+        )
+
+    private fun taggedAs(
+        tagIds: Set<TagId>,
+        untagged: Boolean,
+    ): Predicate? =
+        ExpressionUtils.anyOf(
+            tagIds.takeIf { it.isNotEmpty() }?.let(::taggedWithAny),
+            ENTRY.tagIds.isEmpty.takeIf { untagged },
         )
 
     private fun taggedWithAny(tagIds: Set<TagId>): BooleanExpression {

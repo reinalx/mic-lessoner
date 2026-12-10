@@ -35,12 +35,12 @@
 
 ## 4. Persistencia (`infrastructure/lessoner-postgresql`)
 
-- [ ] 4.1 `MetricsPostgresqlAdapter.countErrorsByTag` con las dos consultas de design.md §5. Verificar en
+- [x] 4.1 `MetricsPostgresqlAdapter.countErrorsByTag` con las dos consultas de design.md §5. Verificar en
   `boot/.../persistence/MetricsRepositoryIT`: cuenta por etiqueta los errores en `[start, end)` (bordes incluidos y
   excluidos); una entrada con dos etiquetas cuenta en las dos; ignora mejoras, entradas eliminadas, etiquetas
   eliminadas y datos de otro propietario; `untagged` cuenta solo los errores sin ninguna etiqueta (no los que solo
   tienen etiquetas eliminadas).
-- [ ] 4.2 Condición `untagged` en `EntryPostgresqlAdapter` (design.md §6). Verificar en `EntryRepositoryIT`: solo sin
+- [x] 4.2 Condición `untagged` en `EntryPostgresqlAdapter` (design.md §6). Verificar en `EntryRepositoryIT`: solo sin
   etiquetas; sin etiquetas o con una de las pedidas, cada entrada una vez; combinado con periodo y tipo; las que solo
   tienen etiquetas eliminadas no salen. Sin migraciones.
 

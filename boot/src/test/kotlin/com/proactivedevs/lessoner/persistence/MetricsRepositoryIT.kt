@@ -3,6 +3,7 @@ package com.proactivedevs.lessoner.persistence
 import com.proactivedevs.lessoner.application.ports.output.classsession.ClassSessionRepository
 import com.proactivedevs.lessoner.application.ports.output.entry.EntryRepository
 import com.proactivedevs.lessoner.application.ports.output.metrics.MetricsRepository
+import com.proactivedevs.lessoner.application.ports.output.tag.TagRepository
 import com.proactivedevs.lessoner.config.IntegrationTest
 import com.proactivedevs.lessoner.domain.classsession.ClassSession
 import com.proactivedevs.lessoner.domain.classsession.ClassSessionId
@@ -12,7 +13,10 @@ import com.proactivedevs.lessoner.domain.entry.EntryType
 import com.proactivedevs.lessoner.domain.idempotency.IdempotencyKey
 import com.proactivedevs.lessoner.domain.idempotency.RequestFingerprint
 import com.proactivedevs.lessoner.domain.metrics.PeriodCounts
+import com.proactivedevs.lessoner.domain.metrics.TagErrorCounts
 import com.proactivedevs.lessoner.domain.owner.OwnerId
+import com.proactivedevs.lessoner.domain.tag.Tag
+import com.proactivedevs.lessoner.domain.tag.TagName
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
@@ -32,6 +36,9 @@ class MetricsRepositoryIT {
     private lateinit var classSessionRepository: ClassSessionRepository
 
     @Autowired
+    private lateinit var tagRepository: TagRepository
+
+    @Autowired
     private lateinit var transactionTemplate: TransactionTemplate
 
     private val owner = OwnerId(UUID.randomUUID())
@@ -45,6 +52,7 @@ class MetricsRepositoryIT {
         type: EntryType = EntryType.ERROR,
         classSession: ClassSession? = null,
         ownerId: OwnerId = this.owner,
+        tags: Set<Tag> = emptySet(),
     ): Entry =
         Entry
             .register(
@@ -52,7 +60,7 @@ class MetricsRepositoryIT {
                 EntryText.of("I have 30 years"),
                 EntryText.of("I am 30 years old"),
                 null,
-                emptySet(),
+                tags.map { it.id }.toSet(),
                 classSession,
                 occurredAt,
                 type = type,
@@ -79,6 +87,16 @@ class MetricsRepositoryIT {
             startedAt,
             if (finished) startedAt.plusSeconds(3600) else null,
         ).also(this.classSessionRepository::save)
+
+    private fun tag(
+        name: String,
+        ownerId: OwnerId = this.owner,
+    ): Tag =
+        Tag
+            .create(ownerId, TagName.of(name), this.inside)
+            .also { this.transactionTemplate.executeWithoutResult { _ -> this.tagRepository.saveAll(listOf(it)) } }
+
+    private fun countByTag() = this.repository.countErrorsByTag(this.owner, this.start, this.end)
 
     private fun count() = this.repository.countBetween(this.owner, this.start, this.end)
 
@@ -220,5 +238,51 @@ class MetricsRepositoryIT {
 
         // Then
         assertThat(firstActivity).isEqualTo(inside)
+    }
+
+    @Test
+    fun givenTaggedAndUntaggedErrors_whenCountErrorsByTag_thenCountsEachOneInEveryTagInTheRange() {
+        // Given
+        val grammar = tag("Gramática")
+        val tenses = tag("Tiempos verbales")
+        entry(occurredAt = start, tags = setOf(grammar, tenses))
+        entry(occurredAt = end.minusSeconds(1), tags = setOf(grammar))
+        entry(occurredAt = before, tags = setOf(grammar))
+        entry(occurredAt = end, tags = setOf(grammar))
+        entry(occurredAt = start)
+        entry()
+        entry(occurredAt = end)
+
+        // When
+        val counts = countByTag()
+
+        // Then
+        assertThat(counts).isEqualTo(TagErrorCounts(mapOf(grammar.id to 2, tenses.id to 1), 2))
+    }
+
+    @Test
+    fun givenWhatDoesNotCount_whenCountErrorsByTag_thenIgnoresIt() {
+        // Given
+        val prepositions = tag("Preposiciones")
+        val articles = tag("Artículos")
+        val other = OwnerId(UUID.randomUUID())
+        entry(type = EntryType.IMPROVEMENT, tags = setOf(prepositions))
+        entry(type = EntryType.IMPROVEMENT)
+        entry(tags = setOf(articles))
+        val deletedTagged = entry(tags = setOf(prepositions))
+        val deletedUntagged = entry()
+        entry(ownerId = other, tags = setOf(tag("Gramática", other)))
+        entry(ownerId = other)
+        this.transactionTemplate.executeWithoutResult {
+            this.tagRepository.saveAll(listOf(articles.delete(inside)))
+            this.entryRepository.markDeleted(owner, deletedTagged.id, inside)
+            this.entryRepository.markDeleted(owner, deletedUntagged.id, inside)
+        }
+
+        // When
+        val counts = countByTag()
+
+        // Then
+        assertThat(counts).isEqualTo(TagErrorCounts(emptyMap(), 0))
     }
 }

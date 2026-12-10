@@ -3,16 +3,21 @@ package com.proactivedevs.lessoner.infrastructure.postgresql.adapters
 import com.proactivedevs.lessoner.application.ports.output.metrics.MetricsRepository
 import com.proactivedevs.lessoner.domain.entry.EntryType
 import com.proactivedevs.lessoner.domain.metrics.PeriodCounts
+import com.proactivedevs.lessoner.domain.metrics.TagErrorCounts
 import com.proactivedevs.lessoner.domain.owner.OwnerId
+import com.proactivedevs.lessoner.domain.tag.TagId
 import com.proactivedevs.lessoner.infrastructure.postgresql.entities.QClassSessionDb
 import com.proactivedevs.lessoner.infrastructure.postgresql.entities.QEntryDb
+import com.proactivedevs.lessoner.infrastructure.postgresql.entities.QTagDb
 import com.querydsl.core.types.dsl.BooleanExpression
 import com.querydsl.core.types.dsl.CaseBuilder
+import com.querydsl.core.types.dsl.Expressions
 import com.querydsl.core.types.dsl.NumberExpression
 import com.querydsl.jpa.JPAExpressions
 import com.querydsl.jpa.impl.JPAQueryFactory
 import org.springframework.stereotype.Repository
 import java.time.Instant
+import java.util.UUID
 
 @Repository
 class MetricsPostgresqlAdapter(
@@ -43,6 +48,20 @@ class MetricsPostgresqlAdapter(
         )
     }
 
+    override fun countErrorsByTag(
+        ownerId: OwnerId,
+        start: Instant,
+        end: Instant,
+    ): TagErrorCounts {
+        val errors =
+            ENTRY.ownerId
+                .eq(ownerId.value)
+                .and(ENTRY.type.eq(EntryType.ERROR))
+                .and(ENTRY.occurredAt.goe(start))
+                .and(ENTRY.occurredAt.lt(end))
+        return TagErrorCounts(countByTag(ownerId, errors), countUntagged(errors))
+    }
+
     override fun firstActivityAt(ownerId: OwnerId): Instant? {
         val firstEntry =
             this.queryFactory
@@ -58,6 +77,35 @@ class MetricsPostgresqlAdapter(
                 .fetchOne()
         return listOfNotNull(firstEntry, firstClass).minOrNull()
     }
+
+    private fun countByTag(
+        ownerId: OwnerId,
+        errors: BooleanExpression,
+    ): Map<TagId, Int> {
+        val tagId = Expressions.comparablePath(UUID::class.java, "tagId")
+        val entries = ENTRY.count()
+        val activeTagIds =
+            JPAExpressions
+                .select(TAG.id)
+                .from(TAG)
+                .where(TAG.ownerId.eq(ownerId.value), TAG.deletedAt.isNull)
+        return this.queryFactory
+            .select(tagId, entries)
+            .from(ENTRY)
+            .join(ENTRY.tagIds, tagId)
+            .where(errors, tagId.`in`(activeTagIds))
+            .groupBy(tagId)
+            .fetch()
+            .associate { TagId(checkNotNull(it.get(tagId))) to checkNotNull(it.get(entries)).toInt() }
+    }
+
+    private fun countUntagged(errors: BooleanExpression): Int =
+        this.queryFactory
+            .select(ENTRY.count())
+            .from(ENTRY)
+            .where(errors, ENTRY.tagIds.isEmpty)
+            .fetchOne()
+            ?.toInt() ?: 0
 
     private fun countOf(type: EntryType): NumberExpression<Long> =
         CaseBuilder()
@@ -102,5 +150,6 @@ class MetricsPostgresqlAdapter(
     private companion object {
         val ENTRY: QEntryDb = QEntryDb.entryDb
         val CLASS_SESSION: QClassSessionDb = QClassSessionDb.classSessionDb
+        val TAG: QTagDb = QTagDb.tagDb
     }
 }
