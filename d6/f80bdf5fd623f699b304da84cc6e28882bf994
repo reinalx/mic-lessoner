@@ -1,0 +1,25 @@
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/metrics/MetricsController.kt
+  s_4f9dea32c7bb83::t_f797e4bd5f0c27 4-5,9-10,21,40-54
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/metrics/MetricsRestMapper.kt
+  s_4f9dea32c7bb83::t_96f7543d7211ba 3-4,6-7,14-17
+api-rest/src/test/kotlin/com/proactivedevs/lessoner/apirest/metrics/MetricsControllerTest.kt
+  s_4f9dea32c7bb83::t_a05552f6b06e28 3-4,8-10,41-43,51-52,55,134-225,228-230
+openspec/changes/70-evolucion-errores/tasks.md
+  s_4f9dea32c7bb83::t_736adc62122065 50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "d6f80bdf5fd623f699b304da84cc6e28882bf994",
+  "prompts": {},
+  "sessions": {
+    "s_4f9dea32c7bb83": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_4f9dea32c7bb83",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
