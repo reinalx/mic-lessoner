@@ -53,7 +53,7 @@
 
 ## 6. Integración (`boot`)
 
-- [ ] 6.1 `boot/.../metrics/MetricsEvolutionIT` (`@IntegrationTest`; el contexto compartido usa el reloj
+- [x] 6.1 `boot/.../metrics/MetricsEvolutionIT` (`@IntegrationTest`; el contexto compartido usa el reloj
   real, así que los datos se crean con fechas relativas a hoy) con los escenarios de la
   spec: 12 semanas con un hueco sin clases, clase terminada sin errores, periodo con registros y sin clases y clase en
   curso; meses desde la primera actividad; tendencia `BETTER` por meses y sin veredicto con un bloque sin clases;
