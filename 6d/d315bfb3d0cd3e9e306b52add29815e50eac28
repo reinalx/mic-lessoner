@@ -1,0 +1,21 @@
+boot/src/test/kotlin/com/proactivedevs/lessoner/metrics/MetricsEvolutionIT.kt
+  s_b17af7ba093d2e::t_d98ed7c0f8db86 1-317
+openspec/changes/70-evolucion-errores/tasks.md
+  s_b17af7ba093d2e::t_b1f85385868c88 56
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "6dd315bfb3d0cd3e9e306b52add29815e50eac28",
+  "prompts": {},
+  "sessions": {
+    "s_b17af7ba093d2e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_b17af7ba093d2e",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
