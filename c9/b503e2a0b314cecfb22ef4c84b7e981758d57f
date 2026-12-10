@@ -1,0 +1,33 @@
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/getmetricsevolution/GetMetricsEvolutionHandler.kt
+  s_95e6021c7d724e::t_3226da216094a6 1-34
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/getmetricsevolution/GetMetricsEvolutionQuery.kt
+  s_95e6021c7d724e::t_f0c3e3803122d5 1-11
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/getmetricsevolution/GetMetricsEvolutionUseCase.kt
+  s_95e6021c7d724e::t_996d8d767035d0 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/output/metrics/MetricsRepository.kt
+  s_95e6021c7d724e::t_96dd20d8dbc1ef 13-14
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/getmetricsevolution/GetMetricsEvolutionHandlerTest.kt
+  s_95e6021c7d724e::t_bbd85cc6362c56 1-81
+boot/src/test/kotlin/com/proactivedevs/lessoner/persistence/MetricsRepositoryIT.kt
+  s_95e6021c7d724e::t_7479552bd9e4a4 172-223
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/adapters/MetricsPostgresqlAdapter.kt
+  s_95e6021c7d724e::t_8fa7ba0c717d08 46-61
+openspec/changes/70-evolucion-errores/tasks.md
+  s_95e6021c7d724e::t_4398a2d3db0015 35-36,43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "c9b503e2a0b314cecfb22ef4c84b7e981758d57f",
+  "prompts": {},
+  "sessions": {
+    "s_95e6021c7d724e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_95e6021c7d724e",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
