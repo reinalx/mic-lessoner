@@ -1,0 +1,19 @@
+openspec/specs/metrics/spec.md
+  s_bbd48ee6fdb28d::t_c635d3c0bc29a5 1-140
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "dd329e5703a641245e2169006df269a3b045e84d",
+  "prompts": {},
+  "sessions": {
+    "s_bbd48ee6fdb28d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_bbd48ee6fdb28d",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
