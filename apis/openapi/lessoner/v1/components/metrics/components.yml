@@ -1,0 +1,128 @@
+components:
+  schemas:
+    MetricsSummary:
+      type: object
+      required: [period, comparisonPeriod, sameLength, current, previous, changes]
+      properties:
+        period:
+          $ref: '#/components/schemas/DateRange'
+        comparisonPeriod:
+          $ref: '#/components/schemas/DateRange'
+        sameLength:
+          type: boolean
+          description: Whether both ranges last the same number of days
+        current:
+          $ref: '#/components/schemas/PeriodMetrics'
+        previous:
+          description: >
+            Indicators of the comparison period, or null when it has neither entries nor finished classes
+          type: object
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/PeriodMetrics'
+        changes:
+          description: Variation of every indicator, or null when previous is null
+          type: object
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/MetricsChanges'
+    DateRange:
+      type: object
+      required: [from, to, days]
+      properties:
+        from:
+          type: string
+          format: date
+          description: First day of the range
+        to:
+          type: string
+          format: date
+          description: Last day of the range, included
+        days:
+          type: integer
+          format: int32
+          minimum: 1
+          description: Calendar days of the range, both ends included
+    PeriodMetrics:
+      type: object
+      required: [errors, improvements, classes, errorsPerClass, errorsPerImprovement]
+      properties:
+        errors:
+          type: integer
+          format: int32
+          minimum: 0
+          description: >
+            Entries of type ERROR that happened in the range, in a finished class, in the class in progress or in
+            none. Deleted entries do not count.
+        improvements:
+          type: integer
+          format: int32
+          minimum: 0
+          description: Entries of type IMPROVEMENT that happened in the range, counted like errors
+        classes:
+          type: integer
+          format: int32
+          minimum: 0
+          description: Finished classes that started in the range. The class in progress does not count.
+        errorsPerClass:
+          type: number
+          nullable: true
+          description: >
+            Errors of those finished classes divided by classes, rounded half up to one decimal. Null when classes
+            is 0.
+          example: 3.5
+        errorsPerImprovement:
+          type: number
+          nullable: true
+          description: errors divided by improvements, rounded half up to one decimal. Null when improvements is 0.
+          example: 2.3
+    MetricsChanges:
+      type: object
+      required: [errorsPerClass, errorsPerImprovement, errors, improvements, classes]
+      properties:
+        errorsPerClass:
+          description: Null when errorsPerClass is null in either period. Fewer is better.
+          type: object
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/IndicatorChange'
+        errorsPerImprovement:
+          description: Null when errorsPerImprovement is null in either period. Fewer is better.
+          type: object
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/IndicatorChange'
+        errors:
+          description: Fewer is better. Its trend is null when the ranges do not last the same.
+          type: object
+          allOf:
+            - $ref: '#/components/schemas/IndicatorChange'
+        improvements:
+          description: Not judged, so its trend is always null
+          type: object
+          allOf:
+            - $ref: '#/components/schemas/IndicatorChange'
+        classes:
+          description: Not judged, so its trend is always null
+          type: object
+          allOf:
+            - $ref: '#/components/schemas/IndicatorChange'
+    IndicatorChange:
+      type: object
+      required: [difference, trend]
+      properties:
+        difference:
+          type: number
+          description: >
+            Value of the period minus value of the comparison period. Averages and ratios are subtracted after
+            rounding.
+          example: -1.5
+        trend:
+          description: Whether the indicator went better or worse, or null when it is not judged
+          type: string
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/MetricTrend'
+    MetricTrend:
+      type: string
+      enum: [BETTER, WORSE, SAME]

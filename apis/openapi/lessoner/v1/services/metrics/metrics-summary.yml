@@ -1,0 +1,49 @@
+get:
+  tags: [metrics]
+  operationId: getMetricsSummary
+  summary: Compare the indicators of two periods
+  description: >
+    Indicators of the authenticated owner in a period and in the period it is compared with. The client sends both
+    ranges. Days are calendar days in timeZone, both ends included, and may overlap or lie in the future.
+  parameters:
+    - name: from
+      in: query
+      required: true
+      description: First day of the period
+      schema: { type: string, format: date }
+    - name: to
+      in: query
+      required: true
+      description: Last day of the period, not earlier than from
+      schema: { type: string, format: date }
+    - name: compareFrom
+      in: query
+      required: true
+      description: First day of the comparison period
+      schema: { type: string, format: date }
+    - name: compareTo
+      in: query
+      required: true
+      description: Last day of the comparison period, not earlier than compareFrom
+      schema: { type: string, format: date }
+    - name: timeZone
+      in: query
+      required: true
+      description: IANA region time zone of the client. Days are computed with it.
+      schema:
+        type: string
+        maxLength: 64
+        example: Europe/Madrid
+  responses:
+    '200':
+      description: The indicators of both periods and how they changed
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/metrics/components.yml#/components/schemas/MetricsSummary'
+    '400':
+      $ref: '../../components/errors/components.yml#/components/responses/BadRequest'
+    '401':
+      $ref: '../../components/errors/components.yml#/components/responses/Unauthorized'
+    '500':
+      $ref: '../../components/errors/components.yml#/components/responses/InternalServerError'

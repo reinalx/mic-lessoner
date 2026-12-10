@@ -1,9 +1,9 @@
 ## 1. Contrato de API (primer commit tras el change; desbloquea reinalx/spa-lessoner#21)
 
-- [ ] 1.1 Crear `v1/components/metrics/components.yml` con `DateRange`, `PeriodMetrics`, `MetricsChanges`,
+- [x] 1.1 Crear `v1/components/metrics/components.yml` con `DateRange`, `PeriodMetrics`, `MetricsChanges`,
   `IndicatorChange` y `MetricTrend`, y `MetricsSummary` (design.md §2), con descripciones en inglés de qué cuenta cada
   campo, `minimum: 0` en los contadores y los anulables con `allOf` + `nullable: true`.
-- [ ] 1.2 Crear `v1/services/metrics/metrics-summary.yml` con `GET` (`tags: [metrics]`, `operationId:
+- [x] 1.2 Crear `v1/services/metrics/metrics-summary.yml` con `GET` (`tags: [metrics]`, `operationId:
   getMetricsSummary`), los cinco parámetros obligatorios (`from`, `to`, `compareFrom`, `compareTo` como `format: date`;
   `timeZone` con `maxLength: 64` y ejemplo `Europe/Madrid`) y las respuestas `200`, `400`, `401` y `500` de
   `errors/components.yml`. Registrar en `openapi-rest.yml` el tag `metrics`, el path `/metrics/summary` y los esquemas.

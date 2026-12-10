@@ -20,6 +20,8 @@ tags:
     description: Classify entries with tags
   - name: class-sessions
     description: Start a class and keep its title and note
+  - name: metrics
+    description: Follow your progress
 
 security:
   - sessionCookie: []
@@ -57,6 +59,8 @@ paths:
     $ref: 'v1/services/class-sessions/class-sessions-finish.yml'
   /class-sessions/{id}/summary:
     $ref: 'v1/services/class-sessions/class-sessions-summary.yml'
+  /metrics/summary:
+    $ref: 'v1/services/metrics/metrics-summary.yml'
 
 components:
   securitySchemes:
@@ -120,6 +124,18 @@ components:
       $ref: 'v1/components/class-sessions/components.yml#/components/schemas/ClassSessionOverview'
     ClassSessionMonth:
       $ref: 'v1/components/class-sessions/components.yml#/components/schemas/ClassSessionMonth'
+    MetricsSummary:
+      $ref: 'v1/components/metrics/components.yml#/components/schemas/MetricsSummary'
+    DateRange:
+      $ref: 'v1/components/metrics/components.yml#/components/schemas/DateRange'
+    PeriodMetrics:
+      $ref: 'v1/components/metrics/components.yml#/components/schemas/PeriodMetrics'
+    MetricsChanges:
+      $ref: 'v1/components/metrics/components.yml#/components/schemas/MetricsChanges'
+    IndicatorChange:
+      $ref: 'v1/components/metrics/components.yml#/components/schemas/IndicatorChange'
+    MetricTrend:
+      $ref: 'v1/components/metrics/components.yml#/components/schemas/MetricTrend'
   parameters:
     TagId:
       $ref: 'v1/components/tags/components.yml#/components/parameters/TagId'
