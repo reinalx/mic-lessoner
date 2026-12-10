@@ -17,7 +17,8 @@ permissions:
 
 concurrency:
   group: project-status-${{ github.event.pull_request.number || github.event.issue.number || inputs.issue }}
-  cancel-in-progress: true
+  # A run cancelled halfway leaves upper parents stale: the next one stops at the first parent already up to date.
+  cancel-in-progress: false
 
 jobs:
   sync:
@@ -132,7 +133,8 @@ jobs:
             }
 
             const moveFromPullRequest = async () => {
-              const pr = context.payload.pull_request
+              // The payload can be stale: an `edited` run queued before "ready" cancels the `ready_for_review` one.
+              const { data: pr } = await github.rest.pulls.get({ ...context.repo, pull_number: context.payload.pull_request.number })
               const status = pr.draft ? 'In progress' : 'In review'
               const closingKeywords = /\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+(?:([\w.-]+)\/([\w.-]+))?#(\d+)/gi
               const refs = [...(pr.body ?? '').matchAll(closingKeywords)].map(([, owner, repo, number]) => ({
