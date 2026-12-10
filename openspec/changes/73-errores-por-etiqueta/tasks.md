@@ -26,12 +26,12 @@
 
 ## 3. Caso de uso (`application`)
 
-- [ ] 3.1 Puerto `MetricsRepository.countErrorsByTag(ownerId, start, end): TagErrorCounts`.
-- [ ] 3.2 `GetErrorsByTagQuery`, `GetErrorsByTagUseCase` y `GetErrorsByTagHandler` (design.md §4). Verificar con tests
+- [x] 3.1 Puerto `MetricsRepository.countErrorsByTag(ownerId, start, end): TagErrorCounts`.
+- [x] 3.2 `GetErrorsByTagQuery`, `GetErrorsByTagUseCase` y `GetErrorsByTagHandler` (design.md §4). Verificar con tests
   MockK + Instancio: usa el propietario de `CurrentOwner` y los instantes de cada tramo en la zona de la query; con
   comparación sin datos (`countBetween` todo a 0) no pide `countErrorsByTag` del tramo de comparación y devuelve
   `previousErrors` `null`; pide a `TagRepository` los ids de los dos recuentos.
-- [ ] 3.3 `EntryFilters.untagged` (por defecto `false`). Verificar que los tests de `ListEntriesHandler` siguen en verde.
+- [x] 3.3 `EntryFilters.untagged` (por defecto `false`). Verificar que los tests de `ListEntriesHandler` siguen en verde.
 
 ## 4. Persistencia (`infrastructure/lessoner-postgresql`)
 

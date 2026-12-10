@@ -10,6 +10,7 @@ data class EntryFilters(
     val period: OccurrencePeriod? = null,
     val type: EntryType? = null,
     val tagIds: Set<TagId> = emptySet(),
+    val untagged: Boolean = false,
     val classSession: ClassSessionFilter? = null,
     val search: EntrySearch? = null,
 )
