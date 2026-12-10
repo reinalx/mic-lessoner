@@ -48,7 +48,7 @@
 
 ## 6. Integración (`boot`)
 
-- [ ] 6.1 `boot/.../metrics/MetricsSummaryIT` (`@IntegrationTest`) con los escenarios de la spec: mes a medias frente al
+- [x] 6.1 `boot/.../metrics/MetricsSummaryIT` (`@IntegrationTest`) con los escenarios de la spec: mes a medias frente al
   anterior con todos los indicadores y variaciones; clase en curso en totales y no en la media; límites del día en
   `Europe/Madrid`; comparación vacía; tramos de distinta duración; parámetro que falta, periodo al revés y zona no
   válida → `400 VALIDATION_ERROR`; sin sesión → `401`; datos de otro propietario fuera.
