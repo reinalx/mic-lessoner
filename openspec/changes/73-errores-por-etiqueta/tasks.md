@@ -63,5 +63,5 @@
 
 ## 7. Cierre
 
-- [ ] 7.1 `./mvnw verify` en verde (Spotless/ktlint y cobertura JaCoCo incluidos) y checklist de la definición de hecho
+- [x] 7.1 `./mvnw verify` en verde (Spotless/ktlint y cobertura JaCoCo incluidos) y checklist de la definición de hecho
   de #73 marcado («Migraciones Flyway» no aplica).
