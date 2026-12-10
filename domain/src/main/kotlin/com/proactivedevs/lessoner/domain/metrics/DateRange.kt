@@ -16,6 +16,10 @@ data class DateRange(
     val days: Int
         get() = ChronoUnit.DAYS.between(this.from, this.to).toInt() + 1
 
+    operator fun contains(day: LocalDate): Boolean = day >= this.from && day <= this.to
+
+    fun overlaps(other: DateRange): Boolean = this.from <= other.to && other.from <= this.to
+
     fun start(zone: ZoneId): Instant = this.from.atStartOfDay(zone).toInstant()
 
     fun end(zone: ZoneId): Instant =

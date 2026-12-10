@@ -14,17 +14,17 @@
 
 ## 2. Dominio (`domain/metrics`)
 
-- [ ] 2.1 `EvolutionGranularity` con `periodContaining`, `previous` y `blockSize`. Verificar con tests: el jueves 10 dic
+- [x] 2.1 `EvolutionGranularity` con `periodContaining`, `previous` y `blockSize`. Verificar con tests: el jueves 10 dic
   2026 está en la semana 7–13 dic; un lunes y un domingo caen en su propia semana; el 10 dic está en 1–31 dic; la semana
   anterior a 4–10 ene 2027 es 28 dic – 3 ene; el mes anterior a marzo es febrero (28 o 29 días).
-- [ ] 2.2 `EvolutionPeriods.endingAt(to, granularity)`. Verificar con tests: 12 semanas de 21 sep a 7–13 dic 2026;
+- [x] 2.2 `EvolutionPeriods.endingAt(to, granularity)`. Verificar con tests: 12 semanas de 21 sep a 7–13 dic 2026;
   12 meses de enero a diciembre; cruce de año.
-- [ ] 2.3 `Trend.betweenAverages(current, previous)`. Verificar con tests los escenarios de la spec: 4.3 frente a 5.8 →
+- [x] 2.3 `Trend.betweenAverages(current, previous)`. Verificar con tests los escenarios de la spec: 4.3 frente a 5.8 →
   `BETTER`; 4.6 frente a 5.0 → `SAME`; 4.5 frente a 5.0 → `BETTER` (10 % justo); 5.4 frente a 5.0 → `SAME`; 5.5 frente a
   5.0 → `WORSE`; anterior 0 y actual 0 → `SAME`; anterior 0 y actual 1.0 → `WORSE`.
-- [ ] 2.4 `TrendBlockAverage.of(period, counts)`. Verificar con tests: 13 errores en 4 clases repartidas en dos semanas →
+- [x] 2.4 `TrendBlockAverage.of(period, counts)`. Verificar con tests: 13 errores en 4 clases repartidas en dos semanas →
   3.3 (no la media de las medias); sin clases → `null`.
-- [ ] 2.5 `MetricsEvolution.of(...)` (design.md §4). Verificar con tests: `inProgress` solo en el periodo de hoy;
+- [x] 2.5 `MetricsEvolution.of(...)` (design.md §4). Verificar con tests: `inProgress` solo en el periodo de hoy;
   `inSelection` en los periodos que tocan la selección; `block` en las 4 últimas y las 4 anteriores semanas (3 y 3 meses);
   tendencia sin veredicto con un bloque sin clases; serie recortada desde la primera actividad, vacía si no hay o es
   posterior; `comparison` con el anterior con clases saltando huecos, `null` en el primero con media y en periodos sin
