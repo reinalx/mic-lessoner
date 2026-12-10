@@ -1,0 +1,25 @@
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/metrics/MetricsController.kt
+  s_30c5c7b146cb68::t_a8d1be3199910a 1-45
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/metrics/MetricsRestMapper.kt
+  s_30c5c7b146cb68::t_b2951547d73e69 1-10
+api-rest/src/test/kotlin/com/proactivedevs/lessoner/apirest/metrics/MetricsControllerTest.kt
+  s_30c5c7b146cb68::t_db34a71ded7798 1-129
+openspec/changes/67-resumen-periodo/tasks.md
+  s_30c5c7b146cb68::t_39c61074459522 45
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "15d53a5e46b2672cee2e14aef7aec14ffe4188cc",
+  "prompts": {},
+  "sessions": {
+    "s_30c5c7b146cb68": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_30c5c7b146cb68",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
