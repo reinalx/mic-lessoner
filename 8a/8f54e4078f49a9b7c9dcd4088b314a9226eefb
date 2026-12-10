@@ -1,0 +1,31 @@
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/geterrorsbytag/GetErrorsByTagHandler.kt
+  s_d08ada87fb6a0a::t_41e17062f9aa7b 1-52
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/geterrorsbytag/GetErrorsByTagQuery.kt
+  s_d08ada87fb6a0a::t_5ebd6d2cdcb322 1-10
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/geterrorsbytag/GetErrorsByTagUseCase.kt
+  s_d08ada87fb6a0a::t_8a9474c110a2c9 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/output/entry/EntryFilters.kt
+  s_d08ada87fb6a0a::t_0a2aafdb9ce57a 13
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/output/metrics/MetricsRepository.kt
+  s_d08ada87fb6a0a::t_8bb1937ffe9087 4,15-20
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/geterrorsbytag/GetErrorsByTagHandlerTest.kt
+  s_d08ada87fb6a0a::t_9a4af951fb4d7f 1-88
+openspec/changes/73-errores-por-etiqueta/tasks.md
+  s_d08ada87fb6a0a::t_2c0c82b33a8f91 29-30,34
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "8a8f54e4078f49a9b7c9dcd4088b314a9226eefb",
+  "prompts": {},
+  "sessions": {
+    "s_d08ada87fb6a0a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a10ca766461275083",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
