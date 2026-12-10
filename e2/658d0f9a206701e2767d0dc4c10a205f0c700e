@@ -1,0 +1,31 @@
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/entries/EntriesController.kt
+  s_d08ada87fb6a0a::t_e89b22e655f82b 65,71-72
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/entries/EntryRestMapper.kt
+  s_d08ada87fb6a0a::t_ee4643743db595 100,109
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/metrics/MetricsController.kt
+  s_d08ada87fb6a0a::t_35ad31c4126ddc 4,10-11,25,59-74
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/metrics/MetricsRestMapper.kt
+  s_d08ada87fb6a0a::t_1f7c7c5a7ea43d 3,7,11-12,14,17-18,20,22-28
+api-rest/src/test/kotlin/com/proactivedevs/lessoner/apirest/entries/EntriesControllerTest.kt
+  s_d08ada87fb6a0a::t_373b76a1134d28 919-932
+api-rest/src/test/kotlin/com/proactivedevs/lessoner/apirest/metrics/MetricsControllerTest.kt
+  s_d08ada87fb6a0a::t_e1db392c81064b 3-4,10,16-19,36,39,53-55,67,146-223,323-325
+openspec/changes/73-errores-por-etiqueta/tasks.md
+  s_d08ada87fb6a0a::t_6d6c992f97b30c 49,52
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "e2658d0f9a206701e2767d0dc4c10a205f0c700e",
+  "prompts": {},
+  "sessions": {
+    "s_d08ada87fb6a0a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a10ca766461275083",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
