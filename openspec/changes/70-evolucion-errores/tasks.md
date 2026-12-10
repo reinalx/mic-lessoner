@@ -47,7 +47,7 @@
 
 ## 5. API REST (`api-rest`)
 
-- [ ] 5.1 `MetricsController.getMetricsEvolution` y `MetricsRestMapper.toDto(evolution)` (design.md §7). Verificar en
+- [x] 5.1 `MetricsController.getMetricsEvolution` y `MetricsRestMapper.toDto(evolution)` (design.md §7). Verificar en
   `MetricsControllerTest`: `200` con el JSON de la evolución (decimales como `4.3`, `null` en `block`, `comparison`,
   `difference` y `trend` cuando toca); `400` con el campo `to` o `timeZone`, sin llamar al caso de uso.
 

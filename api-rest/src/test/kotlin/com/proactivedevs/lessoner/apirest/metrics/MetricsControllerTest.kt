@@ -1,8 +1,13 @@
 package com.proactivedevs.lessoner.apirest.metrics
 
+import com.proactivedevs.lessoner.application.ports.input.queries.getmetricsevolution.GetMetricsEvolutionQuery
+import com.proactivedevs.lessoner.application.ports.input.queries.getmetricsevolution.GetMetricsEvolutionUseCase
 import com.proactivedevs.lessoner.application.ports.input.queries.getmetricssummary.GetMetricsSummaryQuery
 import com.proactivedevs.lessoner.application.ports.input.queries.getmetricssummary.GetMetricsSummaryUseCase
 import com.proactivedevs.lessoner.domain.metrics.DateRange
+import com.proactivedevs.lessoner.domain.metrics.EvolutionGranularity
+import com.proactivedevs.lessoner.domain.metrics.EvolutionPeriods
+import com.proactivedevs.lessoner.domain.metrics.MetricsEvolution
 import com.proactivedevs.lessoner.domain.metrics.MetricsSummary
 import com.proactivedevs.lessoner.domain.metrics.PeriodCounts
 import io.mockk.clearMocks
@@ -33,6 +38,9 @@ class MetricsControllerTest {
     @Autowired
     private lateinit var getMetricsSummaryUseCase: GetMetricsSummaryUseCase
 
+    @Autowired
+    private lateinit var getMetricsEvolutionUseCase: GetMetricsEvolutionUseCase
+
     private val period = DateRange(LocalDate.of(2026, 12, 1), LocalDate.of(2026, 12, 10))
     private val comparisonPeriod = DateRange(LocalDate.of(2026, 11, 1), LocalDate.of(2026, 11, 30))
     private val query = GetMetricsSummaryQuery(period, comparisonPeriod, ZoneId.of("Europe/Madrid"))
@@ -40,9 +48,11 @@ class MetricsControllerTest {
     private val parameters =
         "from=2026-12-01&to=2026-12-10&compareFrom=2026-11-01&compareTo=2026-11-30&timeZone=Europe/Madrid"
 
+    private val evolutionParameters = "from=2026-12-01&to=2026-12-10&granularity=MONTH&timeZone=Europe/Madrid"
+
     @BeforeEach
     fun resetMocks() {
-        clearMocks(getMetricsSummaryUseCase)
+        clearMocks(getMetricsSummaryUseCase, getMetricsEvolutionUseCase)
     }
 
     private fun givenSummary(
@@ -121,8 +131,103 @@ class MetricsControllerTest {
         verify(exactly = 0) { getMetricsSummaryUseCase.execute(any()) }
     }
 
+    private fun givenEvolution(countsByIndex: Map<Int, PeriodCounts>) {
+        val today = LocalDate.of(2026, 12, 10)
+        val granularity = EvolutionGranularity.MONTH
+        every {
+            getMetricsEvolutionUseCase.execute(
+                GetMetricsEvolutionQuery(period, granularity, ZoneId.of("Europe/Madrid")),
+            )
+        } returns
+            MetricsEvolution.of(
+                granularity = granularity,
+                counted =
+                    EvolutionPeriods.endingAt(today, granularity).mapIndexed { index, month ->
+                        month to (countsByIndex[index] ?: PeriodCounts(0, 0, 0, 0))
+                    },
+                selection = period,
+                today = today,
+                firstActivity = LocalDate.of(2026, 9, 1),
+            )
+    }
+
+    @Test
+    fun getMetricsEvolution_respondsOkWithTheSeriesAndItsTrend() {
+        // Given
+        givenEvolution(mapOf(8 to PeriodCounts(58, 0, 10, 58), 10 to PeriodCounts(43, 4, 10, 43)))
+
+        // When / Then
+        mockMvc.get("/api/metrics/evolution?$evolutionParameters").andExpect {
+            status { isOk() }
+            jsonPath("$.granularity") { value("MONTH") }
+            jsonPath("$.periods.length()") { value(4) }
+            jsonPath("$.periods[0].period.from") { value("2026-09-01") }
+            jsonPath("$.periods[0].period.days") { value(30) }
+            jsonPath("$.periods[0].metrics.errorsPerClass") { value(5.8) }
+            jsonPath("$.periods[0].block") { value("PREVIOUS") }
+            jsonPath("$.periods[2].metrics.improvements") { value(4) }
+            jsonPath("$.periods[2].block") { value("RECENT") }
+            jsonPath("$.periods[2].comparison.period.from") { value("2026-09-01") }
+            jsonPath("$.periods[2].comparison.errorsPerClass") { value(5.8) }
+            jsonPath("$.periods[2].comparison.difference") { value(-1.5) }
+            jsonPath("$.periods[2].comparison.trend") { value("BETTER") }
+            jsonPath("$.periods[3].inProgress") { value(true) }
+            jsonPath("$.periods[3].inSelection") { value(true) }
+            content { string(containsString("\"comparison\":null")) }
+            jsonPath("$.trend.recent.period.from") { value("2026-10-01") }
+            jsonPath("$.trend.recent.classes") { value(10) }
+            jsonPath("$.trend.recent.errorsPerClass") { value(4.3) }
+            jsonPath("$.trend.previous.errorsPerClass") { value(5.8) }
+            jsonPath("$.trend.difference") { value(-1.5) }
+            jsonPath("$.trend.trend") { value("BETTER") }
+        }
+    }
+
+    @Test
+    fun getMetricsEvolution_withoutClasses_respondsNullBlocksAndVerdicts() {
+        // Given
+        givenEvolution(emptyMap())
+
+        // When / Then
+        mockMvc.get("/api/metrics/evolution?$evolutionParameters").andExpect {
+            status { isOk() }
+            content { string(containsString("\"errorsPerClass\":null")) }
+            content { string(containsString("\"comparison\":null")) }
+            content { string(containsString("\"difference\":null,\"trend\":null")) }
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource(
+        delimiter = '|',
+        value = [
+            "from=2026-12-12&to=2026-12-10&granularity=WEEK&timeZone=Europe/Madrid|to",
+            "from=2026-12-01&to=2026-12-10&granularity=DAY&timeZone=Europe/Madrid|granularity",
+            "from=2026-12-01&to=2026-12-10&timeZone=Europe/Madrid|granularity",
+            "from=2026-12-01&to=2026-12-10&granularity=WEEK&timeZone=%2B01:00|timeZone",
+            "from=2026-12-01&to=2026-12-10&granularity=WEEK|timeZone",
+            "to=2026-12-10&granularity=WEEK&timeZone=Europe/Madrid|from",
+            "from=2026-12-01&to=hoy&granularity=WEEK&timeZone=Europe/Madrid|to",
+        ],
+    )
+    fun getMetricsEvolution_withAnInvalidParameter_respondsBadRequestOnIt(
+        invalidParameters: String,
+        field: String,
+    ) {
+        // When / Then
+        mockMvc.get("/api/metrics/evolution?$invalidParameters").andExpect {
+            status { isBadRequest() }
+            jsonPath("$.code") { value("VALIDATION_ERROR") }
+            jsonPath("$.errors[0].field") { value(field) }
+        }
+        verify(exactly = 0) { getMetricsEvolutionUseCase.execute(any()) }
+    }
+
     @TestConfiguration
     class UseCases {
+        @Bean
+        fun getMetricsEvolutionUseCase(): GetMetricsEvolutionUseCase = mockk()
+
         @Bean
         fun getMetricsSummaryUseCase(): GetMetricsSummaryUseCase = mockk()
     }
