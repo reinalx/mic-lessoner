@@ -1,23 +1,23 @@
 ## 1. Contrato de API (primer commit tras el change; desbloquea reinalx/spa-lessoner#23)
 
-- [ ] 1.1 Rama desde `main` o, si la de #70 sigue abierta, apilada sobre ella (tocan los mismos ficheros de métricas).
-- [ ] 1.2 En `v1/components/metrics/components.yml`, `ErrorsByTag`, `TagErrors` y `TagTrend` (design.md §2), con
+- [x] 1.1 Rama desde `main` o, si la de #70 sigue abierta, apilada sobre ella (tocan los mismos ficheros de métricas).
+- [x] 1.2 En `v1/components/metrics/components.yml`, `ErrorsByTag`, `TagErrors` y `TagTrend` (design.md §2), con
   descripciones en inglés de qué cuenta cada campo, `minimum: 0` en los contadores, `maxItems: 3` en los destacados y
   los anulables con `allOf` + `nullable: true`; `tag` reutiliza `Tag` de `tags/components.yml`.
-- [ ] 1.3 `v1/services/metrics/metrics-errors-by-tag.yml` con `GET` (`tags: [metrics]`, `operationId: getErrorsByTag`),
+- [x] 1.3 `v1/services/metrics/metrics-errors-by-tag.yml` con `GET` (`tags: [metrics]`, `operationId: getErrorsByTag`),
   los cinco parámetros obligatorios como en `metrics-summary.yml` y las respuestas `200`, `400`, `401` y `500`.
   Registrar en `openapi-rest.yml` el path `/metrics/errors-by-tag` y los esquemas.
-- [ ] 1.4 Parámetro `untagged` (`boolean`, opcional) en `v1/services/entries/entries.yml`, con la descripción de que se
+- [x] 1.4 Parámetro `untagged` (`boolean`, opcional) en `v1/services/entries/entries.yml`, con la descripción de que se
   combina con `tagId` como «cualquiera de ellas».
-- [ ] 1.5 Verificar que `npx @redocly/cli lint apis/openapi/lessoner/openapi-rest.yml` no da errores y que
+- [x] 1.5 Verificar que `npx @redocly/cli lint apis/openapi/lessoner/openapi-rest.yml` no da errores y que
   `./mvnw -pl api-rest -am generate-sources` genera `getErrorsByTag` en `MetricsApi`, `ErrorsByTagDTO`, `TagTrendDTO` y
   `untagged: Boolean?` en `listEntries`.
 
 ## 2. Dominio (`domain/metrics`)
 
-- [ ] 2.1 `TagErrorCounts` y `TagTrend.between(errors, previous)`. Verificar con tests: 5 frente a 4 → `UP`; 20 frente
+- [x] 2.1 `TagErrorCounts` y `TagTrend.between(errors, previous)`. Verificar con tests: 5 frente a 4 → `UP`; 20 frente
   a 21 → `SAME`; 9 frente a 10 → `DOWN`; 11 frente a 10 → `UP`; 2 frente a 0 → `NEW`; 0 frente a 3 → `DOWN`.
-- [ ] 2.2 `TagErrors` y `ErrorsByTag.of(...)` (design.md §3). Verificar con tests (Instancio para las `Tag`) los
+- [x] 2.2 `TagErrors` y `ErrorsByTag.of(...)` (design.md §3). Verificar con tests (Instancio para las `Tag`) los
   escenarios de la spec: ranking con empates (más errores, después la que más sube, después nombre, «Sin etiqueta» al
   final del empate); etiquetas a 0 al final con `DOWN`; sin errores en ninguno de los dos tramos no aparecen; etiquetas
   eliminadas descartadas; `mostErrors` sin «Sin etiqueta» y con menos de 3; `mostImproved` con el mínimo de 3 antes, la
