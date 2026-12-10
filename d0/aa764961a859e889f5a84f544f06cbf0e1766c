@@ -1,0 +1,25 @@
+apis/openapi/lessoner/openapi-rest.yml
+  s_d08ada87fb6a0a::t_a04398228e4049 66-67,131-136
+apis/openapi/lessoner/v1/components/metrics/components.yml
+  s_d08ada87fb6a0a::t_e50904477c664e 3-81
+apis/openapi/lessoner/v1/services/entries/entries.yml
+  s_d08ada87fb6a0a::t_e28945eee6c28f 119-125
+apis/openapi/lessoner/v1/services/metrics/metrics-errors-by-tag.yml
+  s_d08ada87fb6a0a::t_bd40aa3f13c02a 1-50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "d0aa764961a859e889f5a84f544f06cbf0e1766c",
+  "prompts": {},
+  "sessions": {
+    "s_d08ada87fb6a0a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a10ca766461275083",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
