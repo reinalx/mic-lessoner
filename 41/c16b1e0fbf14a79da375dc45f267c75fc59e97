@@ -1,0 +1,27 @@
+boot/src/test/kotlin/com/proactivedevs/lessoner/persistence/EntryRepositoryIT.kt
+  s_d08ada87fb6a0a::t_ce08a4a65d89c2 1060-1093
+boot/src/test/kotlin/com/proactivedevs/lessoner/persistence/MetricsRepositoryIT.kt
+  s_d08ada87fb6a0a::t_caf00295e09227 6,16,18-19,38-40,55,63,91-100,242-287
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/adapters/EntryPostgresqlAdapter.kt
+  s_d08ada87fb6a0a::t_a541b7532d5b9d 180,195-203
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/adapters/MetricsPostgresqlAdapter.kt
+  s_d08ada87fb6a0a::t_9a844f5e290865 6,8,11,14,20,51-64,81-109,153
+openspec/changes/73-errores-por-etiqueta/tasks.md
+  s_d08ada87fb6a0a::t_f05547f402350b 38,43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "41c16b1e0fbf14a79da375dc45f267c75fc59e97",
+  "prompts": {},
+  "sessions": {
+    "s_d08ada87fb6a0a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "agent-a10ca766461275083",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
