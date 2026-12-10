@@ -34,7 +34,7 @@
 
 ## 4. Persistencia (`infrastructure/lessoner-postgresql`)
 
-- [ ] 4.1 `MetricsPostgresqlAdapter` con las tres consultas de design.md §6. Verificar con
+- [x] 4.1 `MetricsPostgresqlAdapter` con las tres consultas de design.md §6. Verificar con
   `boot/.../persistence/MetricsRepositoryIT`: cuenta errores y mejoras por `occurredAt` en `[start, end)` (bordes
   incluidos y excluidos); incluye la clase en curso y las entradas sin clase en los totales; solo cuenta clases
   terminadas que empiezan en el tramo; suma los errores de esas clases aunque se apuntaran fuera del tramo; ignora las
