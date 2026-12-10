@@ -1,0 +1,51 @@
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/metrics/DateRange.kt
+  s_3c076150a08478::t_682b05824e0c11 19-22
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/metrics/EvolutionGranularity.kt
+  s_3c076150a08478::t_8f8267ff7c1d7c 1-25
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/metrics/EvolutionPeriod.kt
+  s_3c076150a08478::t_f0a53fb1eafb88 1-25
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/metrics/EvolutionPeriods.kt
+  s_3c076150a08478::t_794008df564326 1-16
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/metrics/EvolutionTrend.kt
+  s_3c076150a08478::t_c27ccb3d4bc0fa 1-25
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/metrics/MetricsEvolution.kt
+  s_3c076150a08478::t_70b5b967843c26 1-52
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/metrics/PeriodComparison.kt
+  s_3c076150a08478::t_5009247437cf2e 1-10
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/metrics/PeriodCounts.kt
+  s_3c076150a08478::t_48b10f1e736072 8-16
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/metrics/Trend.kt
+  s_3c076150a08478::t_3a46347cff57f5 12-21
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/metrics/TrendBlock.kt
+  s_3c076150a08478::t_8fd40c1c35a93d 1-6
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/metrics/TrendBlockAverage.kt
+  s_3c076150a08478::t_ad22d023ec2139 1-19
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/metrics/EvolutionGranularityTest.kt
+  s_3c076150a08478::t_a5edc8973235cd 1-50
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/metrics/EvolutionPeriodsTest.kt
+  s_3c076150a08478::t_bc3bd75830d689 1-31
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/metrics/MetricsEvolutionTest.kt
+  s_3c076150a08478::t_14616d9b52f030 1-156
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/metrics/TrendBlockAverageTest.kt
+  s_3c076150a08478::t_866aa2f22a3caf 1-34
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/metrics/TrendTest.kt
+  s_3c076150a08478::t_b7ba152aa4bd5d 1-30
+openspec/changes/70-evolucion-errores/tasks.md
+  s_3c076150a08478::t_2e84bb15d857aa 17,20,22,25,27
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "86eeb8cf22c8ea6d3dd10780ce0fc1de4f735d48",
+  "prompts": {},
+  "sessions": {
+    "s_3c076150a08478": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_3c076150a08478",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
