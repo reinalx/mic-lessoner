@@ -132,7 +132,8 @@ jobs:
             }
 
             const moveFromPullRequest = async () => {
-              const pr = context.payload.pull_request
+              // The payload can be stale: an `edited` run queued before "ready" cancels the `ready_for_review` one.
+              const { data: pr } = await github.rest.pulls.get({ ...context.repo, pull_number: context.payload.pull_request.number })
               const status = pr.draft ? 'In progress' : 'In review'
               const closingKeywords = /\b(?:close[sd]?|fix(?:e[sd])?|resolve[sd]?)\s+(?:([\w.-]+)\/([\w.-]+))?#(\d+)/gi
               const refs = [...(pr.body ?? '').matchAll(closingKeywords)].map(([, owner, repo, number]) => ({
