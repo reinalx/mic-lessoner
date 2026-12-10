@@ -1,0 +1,21 @@
+boot/src/test/kotlin/com/proactivedevs/lessoner/metrics/MetricsSummaryIT.kt
+  s_6254948b602638::t_9a3da2d53b3d1d 1-272
+openspec/changes/67-resumen-periodo/tasks.md
+  s_6254948b602638::t_2caa9bb0f3224e 51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "a983b3147e26204e46d89c63f052b3a5c1096682",
+  "prompts": {},
+  "sessions": {
+    "s_6254948b602638": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_6254948b602638",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
