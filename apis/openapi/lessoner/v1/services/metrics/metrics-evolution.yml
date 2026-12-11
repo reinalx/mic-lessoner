@@ -1,0 +1,45 @@
+get:
+  tags: [metrics]
+  operationId: getMetricsEvolution
+  summary: See how errors evolve by weeks or months
+  description: >
+    Indicators of the authenticated owner in up to 12 weeks or months ending in the one that contains to, and the
+    trend between the last two blocks of 4 weeks or 3 months. from and to are the period selected in the client and
+    only to moves the series. Days are calendar days in timeZone and may lie in the future.
+  parameters:
+    - name: from
+      in: query
+      required: true
+      description: First day of the selected period
+      schema: { type: string, format: date }
+    - name: to
+      in: query
+      required: true
+      description: Last day of the selected period, not earlier than from
+      schema: { type: string, format: date }
+    - name: granularity
+      in: query
+      required: true
+      schema:
+        $ref: '../../components/metrics/components.yml#/components/schemas/EvolutionGranularity'
+    - name: timeZone
+      in: query
+      required: true
+      description: IANA region time zone of the client. Days are computed with it.
+      schema:
+        type: string
+        maxLength: 64
+        example: Europe/Madrid
+  responses:
+    '200':
+      description: The series of periods and its trend
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/metrics/components.yml#/components/schemas/MetricsEvolution'
+    '400':
+      $ref: '../../components/errors/components.yml#/components/responses/BadRequest'
+    '401':
+      $ref: '../../components/errors/components.yml#/components/responses/Unauthorized'
+    '500':
+      $ref: '../../components/errors/components.yml#/components/responses/InternalServerError'

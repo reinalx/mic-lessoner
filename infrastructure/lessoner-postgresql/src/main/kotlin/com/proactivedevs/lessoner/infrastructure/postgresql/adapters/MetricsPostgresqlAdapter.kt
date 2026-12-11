@@ -43,6 +43,22 @@ class MetricsPostgresqlAdapter(
         )
     }
 
+    override fun firstActivityAt(ownerId: OwnerId): Instant? {
+        val firstEntry =
+            this.queryFactory
+                .select(ENTRY.occurredAt.min())
+                .from(ENTRY)
+                .where(ENTRY.ownerId.eq(ownerId.value))
+                .fetchOne()
+        val firstClass =
+            this.queryFactory
+                .select(CLASS_SESSION.startedAt.min())
+                .from(CLASS_SESSION)
+                .where(CLASS_SESSION.ownerId.eq(ownerId.value))
+                .fetchOne()
+        return listOfNotNull(firstEntry, firstClass).minOrNull()
+    }
+
     private fun countOf(type: EntryType): NumberExpression<Long> =
         CaseBuilder()
             .`when`(ENTRY.type.eq(type))

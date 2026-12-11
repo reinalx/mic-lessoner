@@ -61,6 +61,8 @@ paths:
     $ref: 'v1/services/class-sessions/class-sessions-summary.yml'
   /metrics/summary:
     $ref: 'v1/services/metrics/metrics-summary.yml'
+  /metrics/evolution:
+    $ref: 'v1/services/metrics/metrics-evolution.yml'
 
 components:
   securitySchemes:
@@ -136,6 +138,20 @@ components:
       $ref: 'v1/components/metrics/components.yml#/components/schemas/IndicatorChange'
     MetricTrend:
       $ref: 'v1/components/metrics/components.yml#/components/schemas/MetricTrend'
+    MetricsEvolution:
+      $ref: 'v1/components/metrics/components.yml#/components/schemas/MetricsEvolution'
+    EvolutionGranularity:
+      $ref: 'v1/components/metrics/components.yml#/components/schemas/EvolutionGranularity'
+    EvolutionPeriod:
+      $ref: 'v1/components/metrics/components.yml#/components/schemas/EvolutionPeriod'
+    TrendBlock:
+      $ref: 'v1/components/metrics/components.yml#/components/schemas/TrendBlock'
+    PeriodComparison:
+      $ref: 'v1/components/metrics/components.yml#/components/schemas/PeriodComparison'
+    EvolutionTrend:
+      $ref: 'v1/components/metrics/components.yml#/components/schemas/EvolutionTrend'
+    TrendBlockAverage:
+      $ref: 'v1/components/metrics/components.yml#/components/schemas/TrendBlockAverage'
   parameters:
     TagId:
       $ref: 'v1/components/tags/components.yml#/components/parameters/TagId'

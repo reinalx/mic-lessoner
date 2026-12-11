@@ -1,9 +1,13 @@
 package com.proactivedevs.lessoner.apirest.metrics
 
 import com.proactivedevs.lessoner.apigenerator.openapi.api.MetricsApi
+import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EvolutionGranularityDTO
+import com.proactivedevs.lessoner.apigenerator.openapi.api.model.MetricsEvolutionDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.MetricsSummaryDTO
 import com.proactivedevs.lessoner.apirest.errors.InvalidRequestParameterException
 import com.proactivedevs.lessoner.apirest.parameters.regionZone
+import com.proactivedevs.lessoner.application.ports.input.queries.getmetricsevolution.GetMetricsEvolutionQuery
+import com.proactivedevs.lessoner.application.ports.input.queries.getmetricsevolution.GetMetricsEvolutionUseCase
 import com.proactivedevs.lessoner.application.ports.input.queries.getmetricssummary.GetMetricsSummaryQuery
 import com.proactivedevs.lessoner.application.ports.input.queries.getmetricssummary.GetMetricsSummaryUseCase
 import com.proactivedevs.lessoner.domain.metrics.DateRange
@@ -14,6 +18,7 @@ import java.time.LocalDate
 @RestController
 class MetricsController(
     private val getMetricsSummaryUseCase: GetMetricsSummaryUseCase,
+    private val getMetricsEvolutionUseCase: GetMetricsEvolutionUseCase,
     private val mapper: MetricsRestMapper,
 ) : MetricsApi {
     override fun getMetricsSummary(
@@ -30,6 +35,21 @@ class MetricsController(
                 zone = regionZone(timeZone),
             )
         return ResponseEntity.ok(this.mapper.toDto(this.getMetricsSummaryUseCase.execute(query)))
+    }
+
+    override fun getMetricsEvolution(
+        from: LocalDate,
+        to: LocalDate,
+        granularity: EvolutionGranularityDTO,
+        timeZone: String,
+    ): ResponseEntity<MetricsEvolutionDTO> {
+        val query =
+            GetMetricsEvolutionQuery(
+                selection = dateRange(from, to, "to"),
+                granularity = this.mapper.toDomain(granularity),
+                zone = regionZone(timeZone),
+            )
+        return ResponseEntity.ok(this.mapper.toDto(this.getMetricsEvolutionUseCase.execute(query)))
     }
 
     private fun dateRange(

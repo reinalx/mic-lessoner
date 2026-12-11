@@ -169,4 +169,56 @@ class MetricsRepositoryIT {
         // Then
         assertThat(counts).isEqualTo(PeriodCounts(0, 0, 0, 0))
     }
+
+    @Test
+    fun givenNothingRegistered_whenFirstActivityAt_thenThereIsNone() {
+        // When
+        val firstActivity = this.repository.firstActivityAt(this.owner)
+
+        // Then
+        assertThat(firstActivity).isNull()
+    }
+
+    @Test
+    fun givenAnEntryBeforeAnyClass_whenFirstActivityAt_thenReturnsWhenItHappened() {
+        // Given
+        entry(occurredAt = before)
+        classSession()
+
+        // When
+        val firstActivity = this.repository.firstActivityAt(this.owner)
+
+        // Then
+        assertThat(firstActivity).isEqualTo(before)
+    }
+
+    @Test
+    fun givenAClassWithoutEntriesBeforeAnyEntry_whenFirstActivityAt_thenReturnsWhenItStarted() {
+        // Given
+        classSession(startedAt = before, finished = false)
+        entry()
+
+        // When
+        val firstActivity = this.repository.firstActivityAt(this.owner)
+
+        // Then
+        assertThat(firstActivity).isEqualTo(before)
+    }
+
+    @Test
+    fun givenOlderDeletedOrForeignData_whenFirstActivityAt_thenIgnoresIt() {
+        // Given
+        val other = OwnerId(UUID.randomUUID())
+        classSession(startedAt = before, ownerId = other)
+        entry(occurredAt = before, ownerId = other)
+        val deleted = entry(occurredAt = before)
+        this.transactionTemplate.executeWithoutResult { this.entryRepository.markDeleted(owner, deleted.id, inside) }
+        entry()
+
+        // When
+        val firstActivity = this.repository.firstActivityAt(this.owner)
+
+        // Then
+        assertThat(firstActivity).isEqualTo(inside)
+    }
 }

@@ -10,4 +10,6 @@ interface MetricsRepository {
         start: Instant,
         end: Instant,
     ): PeriodCounts
+
+    fun firstActivityAt(ownerId: OwnerId): Instant?
 }
