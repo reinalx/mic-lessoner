@@ -180,6 +180,63 @@ class EntryFiltersIT {
     }
 
     @Test
+    fun untagged_listsTheEntriesWithoutTagsAloneOrAlongsideTheTagsAskedFor() {
+        // Given
+        val grammar = tagId("Gramática")
+        register("untagged one", "2026-10-10T10:00:00Z")
+        register("untagged two", "2026-10-11T10:00:00Z", type = "IMPROVEMENT")
+        register("grammar", "2026-10-12T10:00:00Z", listOf(grammar))
+        register("prepositions", "2026-10-13T10:00:00Z", listOf(tagId("Preposiciones")))
+
+        // When / Then
+        assertThat(texts("?untagged=true")).containsExactly("untagged two", "untagged one")
+        assertThat(total("?untagged=true")).isEqualTo(2)
+        assertThat(texts("?tagId=$grammar&untagged=true"))
+            .containsExactly("grammar", "untagged two", "untagged one")
+        assertThat(total("?tagId=$grammar&untagged=true")).isEqualTo(3)
+        assertThat(texts("?untagged=false")).hasSize(4)
+    }
+
+    @Test
+    fun untagged_combinesWithThePeriodAndTheType() {
+        // Given
+        register("september", "2026-09-30T21:59:59Z")
+        register("october", "2026-09-30T22:00:00Z")
+        register("improvement", "2026-10-05T10:00:00Z", type = "IMPROVEMENT")
+        register("tagged", "2026-10-06T10:00:00Z", listOf(tagId("Gramática")))
+        val query =
+            "?untagged=true&type=ERROR&occurredFrom=2026-10-01&occurredTo=2026-10-10&timeZone=Europe/Madrid"
+
+        // When / Then
+        assertThat(texts(query)).containsExactly("october")
+    }
+
+    @Test
+    fun untagged_leavesOutTheEntriesWhoseTagsAreAllDeleted() {
+        // Given
+        val name = "Temporal ${UUID.randomUUID()}".take(30)
+        val deleted = json(this.client.post("/api/tags", this.session, """{"name": "$name"}"""))["id"].asText()
+        register("only deleted tag", tags = listOf(deleted))
+        this.client.delete("/api/tags/$deleted", this.session)
+
+        // When / Then
+        assertThat(texts("?untagged=true")).isEmpty()
+        assertThat(texts("")).containsExactly("only deleted tag")
+    }
+
+    @Test
+    fun untaggedThatIsNotABoolean_respondsBadRequestOnIt() {
+        // When
+        val result = list("?untagged=quizas")
+
+        // Then
+        assertThat(result.response.status).isEqualTo(400)
+        val problem = json(result)
+        assertThat(problem["code"].asText()).isEqualTo("VALIDATION_ERROR")
+        assertThat(problem["errors"].map { it["field"].asText() }).contains("untagged")
+    }
+
+    @Test
     fun classSession_listsTheEntriesOfThatClassOrWithoutClass() {
         // Given
         val finished = insertSession(Instant.parse("2026-10-14T11:00:00Z"))

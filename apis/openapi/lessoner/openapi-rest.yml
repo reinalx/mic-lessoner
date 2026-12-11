@@ -63,6 +63,8 @@ paths:
     $ref: 'v1/services/metrics/metrics-summary.yml'
   /metrics/evolution:
     $ref: 'v1/services/metrics/metrics-evolution.yml'
+  /metrics/errors-by-tag:
+    $ref: 'v1/services/metrics/metrics-errors-by-tag.yml'
 
 components:
   securitySchemes:
@@ -126,6 +128,12 @@ components:
       $ref: 'v1/components/class-sessions/components.yml#/components/schemas/ClassSessionOverview'
     ClassSessionMonth:
       $ref: 'v1/components/class-sessions/components.yml#/components/schemas/ClassSessionMonth'
+    ErrorsByTag:
+      $ref: 'v1/components/metrics/components.yml#/components/schemas/ErrorsByTag'
+    TagErrors:
+      $ref: 'v1/components/metrics/components.yml#/components/schemas/TagErrors'
+    TagTrend:
+      $ref: 'v1/components/metrics/components.yml#/components/schemas/TagTrend'
     MetricsSummary:
       $ref: 'v1/components/metrics/components.yml#/components/schemas/MetricsSummary'
     DateRange:

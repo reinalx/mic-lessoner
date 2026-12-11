@@ -917,6 +917,20 @@ class EntriesControllerTest {
     }
 
     @ParameterizedTest
+    @CsvSource("?untagged=true,true", "?untagged=false,false", "'',false")
+    fun listEntries_withUntagged_passesItToTheQuery(
+        queryString: String,
+        expected: Boolean,
+    ) {
+        // Given
+        every { listEntriesUseCase.execute(any()) } returns SearchResult(emptyList(), 0, 0, 0, 20)
+
+        // When / Then
+        this.mockMvc.get("/api/entries$queryString").andExpect { status { isOk() } }
+        verify { listEntriesUseCase.execute(ListEntriesQuery(EntryFilters(untagged = expected), page = 0, size = 20)) }
+    }
+
+    @ParameterizedTest
     @CsvSource("true,true", "false,false")
     fun listEntries_withPending_passesItToTheQuery(
         value: String,

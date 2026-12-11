@@ -116,6 +116,13 @@ get:
         type: array
         maxItems: 50
         items: { type: string, format: uuid }
+    - name: untagged
+      in: query
+      description: >
+        true also lists the entries without any tag: on its own, only them; with tagId, the entries that match either
+        condition. false is the same as not sending it.
+      schema:
+        type: boolean
     - name: classSession
       in: query
       description: >

@@ -97,6 +97,7 @@ abstract class EntryRestMapper {
         period: OccurrencePeriod?,
         type: EntryTypeDTO?,
         tagIds: List<UUID>,
+        untagged: Boolean,
         classSession: String?,
         search: EntrySearch?,
     ): EntryFilters =
@@ -105,6 +106,7 @@ abstract class EntryRestMapper {
             period = period,
             type = type?.let { EntryType.valueOf(it.value) },
             tagIds = tagIds.map(::TagId).toSet(),
+            untagged = untagged,
             classSession = classSession?.let(::toClassSessionFilter),
             search = search,
         )

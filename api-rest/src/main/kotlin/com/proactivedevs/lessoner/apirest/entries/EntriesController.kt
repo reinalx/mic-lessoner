@@ -62,12 +62,14 @@ class EntriesController(
         timeZone: String?,
         type: EntryTypeDTO?,
         tagId: List<UUID>?,
+        untagged: Boolean?,
         classSession: String?,
         q: String?,
     ): ResponseEntity<EntryPageDTO> {
         val period = occurrencePeriod(occurredFrom, occurredTo, timeZone)
         val search = q?.let { EntrySearch.ofOrNull(it) ?: throw InvalidRequestParameterException(SEARCH) }
-        val filters = this.mapper.toFilters(pending, period, type, tagId.orEmpty(), classSession, search)
+        val filters =
+            this.mapper.toFilters(pending, period, type, tagId.orEmpty(), untagged == true, classSession, search)
         val query = ListEntriesQuery(filters, page, size)
         val found = this.listEntriesUseCase.execute(query)
         return ResponseEntity.ok(this.mapper.toPageDto(found, withHighlights = search != null))

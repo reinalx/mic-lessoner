@@ -1058,6 +1058,40 @@ class EntryRepositoryIT {
     }
 
     @Test
+    fun givenUntaggedEntries_whenFindPageUntagged_thenAloneOrAlongsideTheTagsAskedFor() {
+        // Given
+        val grammar = newTag("Gramática")
+        val deletedTag = newTag("Artículos")
+        val withGrammar = newEntry(tags = setOf(grammar), occurredAt = "2026-10-10T10:00:00Z")
+        val onlyDeletedTag = newEntry(tags = setOf(deletedTag), occurredAt = "2026-10-11T10:00:00Z")
+        val untaggedError = newEntry(occurredAt = "2026-10-12T10:00:00Z")
+        val untaggedImprovement = newEntry(occurredAt = "2026-10-13T10:00:00Z", type = EntryType.IMPROVEMENT)
+        val earlier = newEntry(occurredAt = "2026-09-20T10:00:00Z")
+        insertAll(withGrammar, onlyDeletedTag, untaggedError, untaggedImprovement, earlier)
+        this.transactionTemplate.executeWithoutResult {
+            this.tagRepository.saveAll(listOf(deletedTag.delete(Instant.now())))
+        }
+
+        // When / Then
+        assertFound(EntryFilters(untagged = true), untaggedImprovement, untaggedError, earlier)
+        assertFound(
+            EntryFilters(tagIds = setOf(grammar.id), untagged = true),
+            untaggedImprovement,
+            untaggedError,
+            withGrammar,
+            earlier,
+        )
+        assertFound(
+            EntryFilters(
+                untagged = true,
+                type = EntryType.ERROR,
+                period = OccurrencePeriod(Instant.parse("2026-10-01T00:00:00Z"), null),
+            ),
+            untaggedError,
+        )
+    }
+
+    @Test
     fun givenEntriesInAndOutOfClasses_whenFindPageWithClassSession_thenOnlyThatClassOrNone() {
         // Given
         val finished = newFinishedSession()
