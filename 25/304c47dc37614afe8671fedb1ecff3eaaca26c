@@ -1,0 +1,19 @@
+openspec/changes/148-resumen-repaso/tasks.md
+  s_6365f5b5a74fce::t_9b8c67a2e68c0d 3-4,8,12,18,20,23,25,32,34,42,44,50,55,62,70
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "25304c47dc37614afe8671fedb1ecff3eaaca26c",
+  "prompts": {},
+  "sessions": {
+    "s_6365f5b5a74fce": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_6365f5b5a74fce",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
