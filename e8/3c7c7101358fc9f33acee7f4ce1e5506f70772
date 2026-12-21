@@ -1,0 +1,19 @@
+boot/src/test/kotlin/com/proactivedevs/lessoner/practice/PracticeSummaryIT.kt
+  s_ab527539ef0355::t_f6e59ace7f71d1 15,19-21,82,89-90,104-131,234-305
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "e83c7c7101358fc9f33acee7f4ce1e5506f70772",
+  "prompts": {},
+  "sessions": {
+    "s_ab527539ef0355": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_ab527539ef0355",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
