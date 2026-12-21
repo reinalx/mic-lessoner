@@ -69,6 +69,14 @@ paths:
     $ref: 'v1/services/metrics/metrics-errors-by-tag.yml'
   /practice/summary:
     $ref: 'v1/services/practice/practice-summary.yml'
+  /practice/tests:
+    $ref: 'v1/services/practice/practice-tests.yml'
+  /practice/tests/{id}:
+    $ref: 'v1/services/practice/practice-tests-detail.yml'
+  /practice/tests/{id}/questions/{questionId}/answers:
+    $ref: 'v1/services/practice/practice-tests-answers.yml'
+  /practice/tests/{id}/abandon:
+    $ref: 'v1/services/practice/practice-tests-abandon.yml'
 
 components:
   securitySchemes:
@@ -170,6 +178,22 @@ components:
       $ref: 'v1/components/practice/components.yml#/components/schemas/NextReview'
     PracticeTestProgress:
       $ref: 'v1/components/practice/components.yml#/components/schemas/PracticeTestProgress'
+    StartPracticeTestRequest:
+      $ref: 'v1/components/practice/components.yml#/components/schemas/StartPracticeTestRequest'
+    PracticeTest:
+      $ref: 'v1/components/practice/components.yml#/components/schemas/PracticeTest'
+    PracticeQuestion:
+      $ref: 'v1/components/practice/components.yml#/components/schemas/PracticeQuestion'
+    PracticeExercise:
+      $ref: 'v1/components/practice/components.yml#/components/schemas/PracticeExercise'
+    PracticeGap:
+      $ref: 'v1/components/practice/components.yml#/components/schemas/PracticeGap'
+    PracticeAnswerRequest:
+      $ref: 'v1/components/practice/components.yml#/components/schemas/PracticeAnswerRequest'
+    PracticeAnswerResult:
+      $ref: 'v1/components/practice/components.yml#/components/schemas/PracticeAnswerResult'
+    PracticeCorrection:
+      $ref: 'v1/components/practice/components.yml#/components/schemas/PracticeCorrection'
   parameters:
     TagId:
       $ref: 'v1/components/tags/components.yml#/components/parameters/TagId'

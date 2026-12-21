@@ -1,0 +1,60 @@
+post:
+  tags: [practice]
+  operationId: answerPracticeQuestion
+  summary: Answer the current question
+  description: >
+    Corrects and saves an answer to the current question of a review, asks for the hint or for the solution.
+    Sending again a step that was already saved returns the saved result without changing anything.
+  security:
+    - sessionCookie: []
+      csrfHeader: []
+  parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+    - name: questionId
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '../../components/practice/components.yml#/components/schemas/PracticeAnswerRequest'
+  responses:
+    '200':
+      description: What happened with the answer and the updated review
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/practice/components.yml#/components/schemas/PracticeAnswerResult'
+    '400':
+      description: The request is not valid (VALIDATION_ERROR) or the step or the response do not fit the question (INVALID_PRACTICE_ANSWER).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/errors/components.yml#/components/schemas/Problem'
+    '401':
+      $ref: '../../components/errors/components.yml#/components/responses/Unauthorized'
+    '403':
+      $ref: '../../components/errors/components.yml#/components/responses/Forbidden'
+    '404':
+      description: The review (PRACTICE_TEST_NOT_FOUND) or the question (PRACTICE_QUESTION_NOT_FOUND) does not exist.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/errors/components.yml#/components/schemas/Problem'
+    '409':
+      description: The review is over (PRACTICE_TEST_FINISHED) or the question is skipped or not the current one (PRACTICE_QUESTION_UNAVAILABLE).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/errors/components.yml#/components/schemas/Problem'
+    '500':
+      $ref: '../../components/errors/components.yml#/components/responses/InternalServerError'
