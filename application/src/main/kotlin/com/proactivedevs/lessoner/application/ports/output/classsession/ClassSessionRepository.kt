@@ -28,5 +28,10 @@ interface ClassSessionRepository {
         to: Instant,
     ): Long
 
+    fun countFinishedEndedAfter(
+        ownerId: OwnerId,
+        since: Instant,
+    ): Long
+
     fun save(session: ClassSession)
 }
