@@ -1,0 +1,67 @@
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/exceptions/ErrorCode.kt
+  s_eed34fcef2beab::t_470b1906e8e59b 21-26
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/practice/AnswerOutcome.kt
+  s_eed34fcef2beab::t_a679ab69bb64c0 1-13
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/practice/Grade.kt
+  s_eed34fcef2beab::t_910ee4ab82a5b1 1-3
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/practice/MemoryState.kt
+  s_eed34fcef2beab::t_b9092acc5ace8c 3,12-14,16-17,20-50,52-54,57-59
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/practice/PracticeQuestionId.kt
+  s_eed34fcef2beab::t_fa382b91fc5711 1-11
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/practice/PracticeSelection.kt
+  s_eed34fcef2beab::t_28bf9e742fa9a5 1-77
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/practice/PracticeTest.kt
+  s_eed34fcef2beab::t_da5f538efa2f55 1-246
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/practice/PracticeTestId.kt
+  s_eed34fcef2beab::t_3e2b1c1feb3992 7-11
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/practice/Question.kt
+  s_eed34fcef2beab::t_1378e84690dd34 1-72
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/practice/ReviewLevel.kt
+  s_eed34fcef2beab::t_7a010ece0d84ce 14-15
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/practice/Step.kt
+  s_eed34fcef2beab::t_5e2c9351a69b0c 1-3
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/practice/exercise/AnswerMatcher.kt
+  s_eed34fcef2beab::t_eb0493d858ffa3 1-45
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/practice/exercise/Exercise.kt
+  s_eed34fcef2beab::t_2df0dd3d6920dd 1-42
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/practice/exercise/ExerciseFactory.kt
+  s_eed34fcef2beab::t_124b24ef461188 1-80
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/practice/exercise/SentenceDiff.kt
+  s_eed34fcef2beab::t_571a7bb67820f3 1-110
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/practice/exercise/Words.kt
+  s_eed34fcef2beab::t_922f32fbcd66ff 1-20
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/practice/MemoryStateAnswerTest.kt
+  s_eed34fcef2beab::t_9cb8ccb65ed2f6 1-97
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/practice/PracticeFixtures.kt
+  s_eed34fcef2beab::t_4ee72620bfedd4 1-38
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/practice/PracticeSelectionTest.kt
+  s_eed34fcef2beab::t_a8ed1e032e5d93 1-103
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/practice/PracticeTestTest.kt
+  s_eed34fcef2beab::t_c1eeb5497f2718 1-323
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/practice/exercise/AnswerMatcherTest.kt
+  s_eed34fcef2beab::t_86fd8ac1e2e954 1-66
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/practice/exercise/ExerciseFactoryTest.kt
+  s_eed34fcef2beab::t_6b5ad5e33180c8 1-119
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/practice/exercise/GapModeTest.kt
+  s_eed34fcef2beab::t_9bf3dd08a59e15 1-48
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/practice/exercise/SentenceDiffTest.kt
+  s_eed34fcef2beab::t_f9070c80ccfdab 1-53
+openspec/changes/151-repasar-con-test/tasks.md
+  s_eed34fcef2beab::t_67eb85d8427581 3,6,10,13,18,21,25,28,32,35,38
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "ed467a298a87937afffe9c6323233f03fa01ea42",
+  "prompts": {},
+  "sessions": {
+    "s_eed34fcef2beab": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_eed34fcef2beab",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
