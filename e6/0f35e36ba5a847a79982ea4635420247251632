@@ -1,0 +1,21 @@
+boot/src/test/kotlin/com/proactivedevs/lessoner/persistence/PracticeMapperTest.kt
+  s_b3e73a34ba0498::t_a040274f6a77fe 1-40
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/mappers/PracticeMapper.kt
+  s_b3e73a34ba0498::t_a758fa655234f2 3,6-7,9,14,19-26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "e60f35e36ba5a847a79982ea4635420247251632",
+  "prompts": {},
+  "sessions": {
+    "s_b3e73a34ba0498": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_b3e73a34ba0498",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
