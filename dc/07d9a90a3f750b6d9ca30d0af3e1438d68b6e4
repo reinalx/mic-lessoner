@@ -1,0 +1,25 @@
+openspec/changes/148-resumen-repaso/design.md
+  s_a836987cc49c13::t_d92548e2e4816b 1-212
+openspec/changes/148-resumen-repaso/proposal.md
+  s_a836987cc49c13::t_6ee4a6f46de1bd 1-73
+openspec/changes/148-resumen-repaso/specs/practice/spec.md
+  s_a836987cc49c13::t_ee7b7444237610 1-188
+openspec/changes/148-resumen-repaso/tasks.md
+  s_a836987cc49c13::t_9228489ab57cee 1-71
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "dc07d9a90a3f750b6d9ca30d0af3e1438d68b6e4",
+  "prompts": {},
+  "sessions": {
+    "s_a836987cc49c13": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_a836987cc49c13",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
