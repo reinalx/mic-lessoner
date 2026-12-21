@@ -1,0 +1,31 @@
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/practice/PracticeController.kt
+  s_4ec84daadda5d1::t_bcd49ef6c90b78 4-5,7-8,12,15,26-42
+apis/openapi/lessoner/openapi-rest.yml
+  s_4ec84daadda5d1::t_f71adefdc00a44 72-79,181-196
+apis/openapi/lessoner/v1/components/practice/components.yml
+  s_4ec84daadda5d1::t_59f3e39a03cf1d 97-270
+apis/openapi/lessoner/v1/services/practice/practice-tests-abandon.yml
+  s_4ec84daadda5d1::t_945a990a0ce0fc 1-42
+apis/openapi/lessoner/v1/services/practice/practice-tests-answers.yml
+  s_4ec84daadda5d1::t_693c0cc4dafdba 1-60
+apis/openapi/lessoner/v1/services/practice/practice-tests-detail.yml
+  s_4ec84daadda5d1::t_725b67b871f4a6 1-30
+apis/openapi/lessoner/v1/services/practice/practice-tests.yml
+  s_4ec84daadda5d1::t_015001d24fa04d 1-43
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "3e33b99cb8fb128e5522dbcea13e197ab4a710a7",
+  "prompts": {},
+  "sessions": {
+    "s_4ec84daadda5d1": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_4ec84daadda5d1",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
