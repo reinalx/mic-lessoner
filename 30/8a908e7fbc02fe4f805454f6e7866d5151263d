@@ -1,0 +1,25 @@
+boot/src/test/kotlin/com/proactivedevs/lessoner/persistence/ClassSessionRepositoryIT.kt
+  s_63ad482240fd1e::t_894a649322a148 257-273
+boot/src/test/kotlin/com/proactivedevs/lessoner/persistence/PracticeRepositoryIT.kt
+  s_63ad482240fd1e::t_f639922ac8768f 1-249
+boot/src/test/kotlin/com/proactivedevs/lessoner/practice/PracticeSummaryIT.kt
+  s_63ad482240fd1e::t_c5a5c2229f7a54 1-385
+openspec/decisions/adr-0001-store-review-due-date-as-an-instant-and-compare-it.md
+  s_63ad482240fd1e::t_bcfafb653761b5 1-24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "308a908e7fbc02fe4f805454f6e7866d5151263d",
+  "prompts": {},
+  "sessions": {
+    "s_63ad482240fd1e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_63ad482240fd1e",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
