@@ -69,15 +69,15 @@ no admite el `` `in` `` escapado).
 
 ## Trabajo en paralelo
 
-Dos pasos, cada uno solo cuando el usuario lo pida explícitamente:
+La orquestación vive en [`ops-lessoner`](https://github.com/reinalx/ops-lessoner), la carpeta raíz donde se clona este
+repo: sus skills y agentes solo se cargan si la sesión se abre allí. Dos pasos, cada uno solo cuando el usuario lo
+pida explícitamente:
 
-1. `/especificar-epica <nº>`: agentes `lessoner-spec-writer`, uno por historia, proponen con OpenSpec las subtareas
-   y publican cada propuesta en su issue. El usuario aprueba pasándolas a `Ready`.
-2. `/arrancar-ready`: las issues en `Ready` se reparten entre agentes `lessoner-worker`, cada uno en su worktree,
-   que se orientan con OpenLore y parten de la propuesta aprobada.
+1. `/especificar-historias <nº> [<nº>…]`: acuerda y diseña cada historia con el usuario y publica en sus subtareas la
+   propuesta de OpenSpec.
+2. `/arrancar-ready`: reparte las subtareas en `Ready` entre agentes y revisa sus PRs.
 
-Skills en `.claude/skills/`, agentes en `.claude/agents/`. Que haya issues en `To refinement` o en `Ready` no es
-motivo para lanzarlas.
+Que haya issues en `To refinement` o en `Ready` no es motivo para lanzarlas.
 
 ## OpenSpec
 

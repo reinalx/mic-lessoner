@@ -70,16 +70,18 @@ subtarea → historia → épica.
 
 #### De `To refinement` a `Ready`: especificación con OpenSpec
 
-1. `/especificar-epica <nº>` especifica las historias de una épica: un agente por historia propone con OpenSpec sus
-   subtareas `[BE]` y `[FE]` (el change se llama `<nº>-<slug>`, como la rama), con el mismo contrato de API. Si la
-   historia tiene dudas que cambian el comportamiento, en vez de proponer deja las preguntas en la historia.
-   Todavía no hay rama ni PR.
+1. `/especificar-historias <nº> [<nº>…]`, desde una sesión abierta en
+   [`ops-lessoner`](https://github.com/reinalx/ops-lessoner), acuerda con el usuario qué hace cada historia y su
+   diseño. Después, un agente por historia propone con OpenSpec sus subtareas `[BE]` y `[FE]` (el change se llama
+   `<nº>-<slug>`, como la rama), con el mismo contrato de API. Si queda una duda que cambia el comportamiento, se
+   pregunta al usuario antes de proponer. Todavía no hay rama ni PR.
 2. Cada propuesta se publica como comentario en su subtarea (marcador `<!-- openspec-proposal: … -->`): resumen de
    *proposal*, *design* y *tasks*, y los ficheros completos del change.
 3. El usuario la revisa en la issue: pide cambios en comentarios (se vuelve a lanzar la skill para esa historia) o
-   la aprueba pasándola a `Ready`.
-4. Al empezarla, los ficheros del change aprobado (`openspec/changes/<nº>-<slug>/`) son el primer commit de la PR
-   tras `chore: start #<nº>`, copiados tal cual del comentario.
+   la aprueba, y solo entonces pasa a `Ready`.
+4. Al empezarla (`/arrancar-ready`, también de `ops-lessoner`), los ficheros del change aprobado
+   (`openspec/changes/<nº>-<slug>/`) son el primer commit de la PR tras `chore: start #<nº>`, copiados tal cual del
+   comentario.
 
 ## Flujo de trabajo: trunk-based development
 
