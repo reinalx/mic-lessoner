@@ -1,0 +1,29 @@
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/getpracticesummary/GetPracticeSummaryHandler.kt
+  s_0e76287e68b1ad::t_77cd5a8e85fcf1 1-53
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/getpracticesummary/GetPracticeSummaryQuery.kt
+  s_0e76287e68b1ad::t_1cfb51914c0c72 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/getpracticesummary/GetPracticeSummaryUseCase.kt
+  s_0e76287e68b1ad::t_c9207d5ef19fe9 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/output/classsession/ClassSessionRepository.kt
+  s_0e76287e68b1ad::t_fd54174a101578 31-35
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/output/practice/PracticeRepository.kt
+  s_0e76287e68b1ad::t_3e4fc547a557cd 1-27
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/getpracticesummary/GetPracticeSummaryHandlerTest.kt
+  s_0e76287e68b1ad::t_9f77d05fce6287 1-133
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "8ad9a8f6b97e1a2f539f68cdd6f777bd34e7911a",
+  "prompts": {},
+  "sessions": {
+    "s_0e76287e68b1ad": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_0e76287e68b1ad",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
