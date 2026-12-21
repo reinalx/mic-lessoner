@@ -1,0 +1,45 @@
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/practice/MemoryState.kt
+  s_16aaadf50af100::t_00b22dba208d43 1-23
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/practice/NextReview.kt
+  s_16aaadf50af100::t_63a2a429283b9a 1-8
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/practice/PracticeSummary.kt
+  s_16aaadf50af100::t_efb637fc37f96e 1-35
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/practice/PracticeTestId.kt
+  s_16aaadf50af100::t_d52238174582b1 1-7
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/practice/PracticeTestProgress.kt
+  s_16aaadf50af100::t_cd8393eb0f5db7 1-11
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/practice/ReviewCounts.kt
+  s_16aaadf50af100::t_6b8ca04b2b9f07 1-12
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/practice/ReviewItem.kt
+  s_16aaadf50af100::t_f9bba50819ba04 1-10
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/practice/ReviewLevel.kt
+  s_16aaadf50af100::t_5706febde37554 1-22
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/practice/MemoryStateTest.kt
+  s_16aaadf50af100::t_bf65492b86f993 1-46
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/practice/PracticeSummaryTest.kt
+  s_16aaadf50af100::t_970472a5a65560 1-83
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/practice/PracticeValuesTest.kt
+  s_16aaadf50af100::t_3a391a03b1ac92 1-50
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/practice/ReviewLevelTest.kt
+  s_16aaadf50af100::t_c30abd69e7e192 1-32
+domain/src/test/kotlin/com/proactivedevs/lessoner/generator/DomainInstancioServiceProvider.kt
+  s_16aaadf50af100::t_e2e4011d494a01 18
+domain/src/test/kotlin/com/proactivedevs/lessoner/generator/ReviewLevelGenerator.kt
+  s_16aaadf50af100::t_409a61be1df459 1-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "29dc4824e1b1d04d4bb533bf7ad5aeaa7718f60d",
+  "prompts": {},
+  "sessions": {
+    "s_16aaadf50af100": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_16aaadf50af100",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
