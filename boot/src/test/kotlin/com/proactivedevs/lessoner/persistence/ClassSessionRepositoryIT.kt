@@ -254,6 +254,23 @@ class ClassSessionRepositoryIT {
         assertThat(count).isEqualTo(3)
     }
 
+    @Test
+    fun givenFinishedAndActiveSessions_whenCountFinishedEndedAfter_thenCountsOnlyTheOwnersEndedAfterTheInstant() {
+        // Given
+        val since = this.startedAt.plusSeconds(3600)
+        this.repository.save(session(endedAt = since))
+        this.repository.save(session(endedAt = since.plusSeconds(1)))
+        this.repository.save(session(startedAt = since, endedAt = since.plusSeconds(7200)))
+        this.repository.save(session(startedAt = since))
+        this.repository.save(session(ownerId = this.otherOwner, endedAt = since.plusSeconds(60)))
+
+        // When
+        val count = this.repository.countFinishedEndedAfter(this.owner, since)
+
+        // Then
+        assertThat(count).isEqualTo(2)
+    }
+
     companion object {
         private const val LOCK_WAIT_MILLIS = 300L
     }
