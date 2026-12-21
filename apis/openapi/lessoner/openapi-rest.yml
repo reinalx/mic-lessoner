@@ -22,6 +22,8 @@ tags:
     description: Start a class and keep its title and note
   - name: metrics
     description: Follow your progress
+  - name: practice
+    description: Review your entries with tests
 
 security:
   - sessionCookie: []
@@ -65,6 +67,8 @@ paths:
     $ref: 'v1/services/metrics/metrics-evolution.yml'
   /metrics/errors-by-tag:
     $ref: 'v1/services/metrics/metrics-errors-by-tag.yml'
+  /practice/summary:
+    $ref: 'v1/services/practice/practice-summary.yml'
 
 components:
   securitySchemes:
@@ -160,6 +164,12 @@ components:
       $ref: 'v1/components/metrics/components.yml#/components/schemas/EvolutionTrend'
     TrendBlockAverage:
       $ref: 'v1/components/metrics/components.yml#/components/schemas/TrendBlockAverage'
+    PracticeSummary:
+      $ref: 'v1/components/practice/components.yml#/components/schemas/PracticeSummary'
+    NextReview:
+      $ref: 'v1/components/practice/components.yml#/components/schemas/NextReview'
+    PracticeTestProgress:
+      $ref: 'v1/components/practice/components.yml#/components/schemas/PracticeTestProgress'
   parameters:
     TagId:
       $ref: 'v1/components/tags/components.yml#/components/parameters/TagId'

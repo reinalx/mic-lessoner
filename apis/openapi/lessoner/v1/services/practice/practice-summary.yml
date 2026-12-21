@@ -1,0 +1,29 @@
+get:
+  tags: [practice]
+  operationId: getPracticeSummary
+  summary: See what there is to review
+  description: >
+    What the authenticated owner has to review today, whether it is time to review, the review in progress and, when
+    there is nothing to review, the next review day. Today is the calendar day in timeZone.
+  parameters:
+    - name: timeZone
+      in: query
+      required: true
+      description: IANA region time zone of the client. Today is computed with it.
+      schema:
+        type: string
+        maxLength: 64
+        example: Europe/Madrid
+  responses:
+    '200':
+      description: The review summary
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/practice/components.yml#/components/schemas/PracticeSummary'
+    '400':
+      $ref: '../../components/errors/components.yml#/components/responses/BadRequest'
+    '401':
+      $ref: '../../components/errors/components.yml#/components/responses/Unauthorized'
+    '500':
+      $ref: '../../components/errors/components.yml#/components/responses/InternalServerError'
