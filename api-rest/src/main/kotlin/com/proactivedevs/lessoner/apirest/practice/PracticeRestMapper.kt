@@ -1,14 +1,34 @@
 package com.proactivedevs.lessoner.apirest.practice
 
+import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryTypeDTO
+import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeAnswerRequestDTO
+import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeAnswerResultCorrectionDTO
+import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeAnswerResultDTO
+import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeExerciseDTO
+import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeGapDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeSummaryDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeSummaryInProgressTestDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeSummaryNextReviewDTO
+import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeTestCurrentQuestionDTO
+import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeTestDTO
+import com.proactivedevs.lessoner.apigenerator.openapi.api.model.TextRangeDTO
+import com.proactivedevs.lessoner.application.ports.input.commands.answerpracticequestion.AnswerPracticeQuestionCommand
+import com.proactivedevs.lessoner.domain.practice.AnswerOutcome
+import com.proactivedevs.lessoner.domain.practice.Correction
 import com.proactivedevs.lessoner.domain.practice.NextReview
 import com.proactivedevs.lessoner.domain.practice.PracticeSummary
+import com.proactivedevs.lessoner.domain.practice.PracticeTest
 import com.proactivedevs.lessoner.domain.practice.PracticeTestId
 import com.proactivedevs.lessoner.domain.practice.PracticeTestProgress
+import com.proactivedevs.lessoner.domain.practice.Question
+import com.proactivedevs.lessoner.domain.practice.QuestionState
+import com.proactivedevs.lessoner.domain.practice.Step
+import com.proactivedevs.lessoner.domain.practice.exercise.Exercise
+import com.proactivedevs.lessoner.domain.practice.exercise.GapMode
 import org.mapstruct.Mapper
 import org.mapstruct.Mapping
+import java.time.Duration
+import java.time.ZoneOffset
 import java.util.UUID
 
 @Mapper(componentModel = "spring")
@@ -26,4 +46,80 @@ abstract class PracticeRestMapper {
     abstract fun toDto(progress: PracticeTestProgress): PracticeSummaryInProgressTestDTO
 
     fun toValue(id: PracticeTestId): UUID = id.value
+
+    fun toCommand(
+        testId: UUID,
+        questionId: UUID,
+        request: PracticeAnswerRequestDTO,
+    ): AnswerPracticeQuestionCommand =
+        AnswerPracticeQuestionCommand(
+            testId = testId,
+            questionId = questionId,
+            step = Step.valueOf(request.step.value),
+            response = request.response,
+            elapsed = Duration.ofMillis(request.elapsedMs.toLong()),
+        )
+
+    fun toDto(test: PracticeTest): PracticeTestDTO =
+        PracticeTestDTO(
+            id = test.id.value,
+            status = PracticeTestDTO.Status.valueOf(test.status.name),
+            startedAt = test.startedAt.atOffset(ZoneOffset.UTC),
+            questions = test.totalQuestions,
+            answered = test.answeredQuestions,
+            currentQuestion = test.currentQuestion?.let { toCurrentQuestion(it, test.numberOf(it)) },
+        )
+
+    fun toDto(result: AnswerOutcome): PracticeAnswerResultDTO =
+        PracticeAnswerResultDTO(
+            questionId = result.questionId.value,
+            outcome = PracticeAnswerResultDTO.Outcome.valueOf(result.outcome.name),
+            response = result.response,
+            correction = result.correction?.let(::toCorrection),
+            test = toDto(result.test),
+        )
+
+    private fun toCurrentQuestion(
+        question: Question,
+        number: Int,
+    ): PracticeTestCurrentQuestionDTO =
+        PracticeTestCurrentQuestionDTO(
+            id = question.id.value,
+            number = number,
+            entryType = EntryTypeDTO.valueOf(question.snapshot.type.name),
+            state = PracticeTestCurrentQuestionDTO.State.valueOf(question.state.name),
+            writtenAttempt = question.writtenAttempt.takeIf { question.state == QuestionState.WRITE_FAILED },
+            exercise = toExercise(question),
+        )
+
+    private fun toExercise(question: Question): PracticeExerciseDTO =
+        when (val exercise = question.exercise) {
+            is Exercise.ChooseCorrect ->
+                PracticeExerciseDTO(
+                    kind = PracticeExerciseDTO.Kind.CHOOSE_CORRECT,
+                    sentences = exercise.sentences,
+                    mode = null,
+                    parts = emptyList(),
+                    gaps = emptyList(),
+                )
+            is Exercise.FillGap -> {
+                // The options are the hint: they are not sent until the writing has failed
+                val hidden = exercise.mode == GapMode.WRITE && question.state == QuestionState.PENDING
+                PracticeExerciseDTO(
+                    kind = PracticeExerciseDTO.Kind.FILL_GAP,
+                    sentences = emptyList(),
+                    mode = PracticeExerciseDTO.Mode.valueOf(exercise.mode.name),
+                    parts = exercise.parts,
+                    gaps = exercise.gaps.map { PracticeGapDTO(it.options.takeUnless { _ -> hidden }) },
+                )
+            }
+        }
+
+    private fun toCorrection(correction: Correction): PracticeAnswerResultCorrectionDTO =
+        PracticeAnswerResultCorrectionDTO(
+            sentence = correction.sentence,
+            changes = correction.changes.map { TextRangeDTO(it.start, it.end) },
+            answer = correction.answer,
+            explanation = correction.explanation,
+        )
 }
