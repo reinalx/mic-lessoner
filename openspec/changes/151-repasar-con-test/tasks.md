@@ -1,41 +1,41 @@
 ## 1. Contrato de API (primer commit tras el change; desbloquea reinalx/spa-lessoner#97)
 
-- [ ] 1.1 Rama `feat/151-repasar-con-test` apilada sobre `feat/148-resumen-repaso` (PR draft contra esa rama, con
+- [x] 1.1 Rama `feat/151-repasar-con-test` apilada sobre `feat/148-resumen-repaso` (PR draft contra esa rama, con
   `Closes #151` y «PR apilada sobre #<PR de la #148>»). Es grande: se puede partir en dos PRs apiladas, contrato y
   dominio (grupos 1–3, `Part of #151`) y el resto encima (`Closes #151`).
-- [ ] 1.2 `v1/components/practice/components.yml` con `StartPracticeTestRequest`, `PracticeTest`, `PracticeQuestion`,
+- [x] 1.2 `v1/components/practice/components.yml` con `StartPracticeTestRequest`, `PracticeTest`, `PracticeQuestion`,
   `PracticeExercise`, `PracticeGap`, `PracticeAnswerRequest`, `PracticeAnswerResult` y `PracticeCorrection` (design.md
   §1): `required`, enums, límites (`maxItems`, `maxLength`, `minimum`/`maximum`), `$ref` a `EntryType` y `TextRange` de
   `entries` y anulables con `allOf` + `nullable: true`; descripciones en inglés de cada campo («"" means nothing»).
-- [ ] 1.3 `v1/services/practice/practice-tests.yml`, `practice-tests-detail.yml`, `practice-tests-answers.yml` y
+- [x] 1.3 `v1/services/practice/practice-tests.yml`, `practice-tests-detail.yml`, `practice-tests-answers.yml` y
   `practice-tests-abandon.yml` con las operaciones, seguridad y respuestas de design.md §1 (códigos de `409` y `400`
   descritos en cada respuesta); paths y esquemas en `openapi-rest.yml`.
-- [ ] 1.4 Verificar que `npx @redocly/cli lint apis/openapi/lessoner/openapi-rest.yml` no da errores y que
+- [x] 1.4 Verificar que `npx @redocly/cli lint apis/openapi/lessoner/openapi-rest.yml` no da errores y que
   `./mvnw -pl api-rest -am generate-sources` genera las cuatro operaciones en `PracticeApi` y sus DTO.
 
 ## 2. Dominio: ejercicios y corrección (`domain/practice`)
 
-- [ ] 2.1 `SentenceDiff` (design.md §3). Verificar con tests los ejemplos de la spec «Tipo de ejercicio»: una parte,
+- [x] 2.1 `SentenceDiff` (design.md §3). Verificar con tests los ejemplos de la spec «Tipo de ejercicio»: una parte,
   dos partes, palabra que faltaba, palabra que sobraba, tres partes, más de la mitad, solo mayúsculas o puntuación;
   rangos de lo cambiado en la corregida.
-- [ ] 2.2 `Exercise` (`ChooseCorrect`, `FillGap`, `Gap`), `GapMode` y `ExerciseFactory` con `Random`. Verificar con
+- [x] 2.2 `Exercise` (`ChooseCorrect`, `FillGap`, `Gap`), `GapMode` y `ExerciseFactory` con `Random`. Verificar con
   tests (semilla fija): tipo y `parts` de cada ejemplo; opciones con la correcta, lo dicho (`""` si faltaba) y el
   distractor de otra entrada con etiqueta en común, sin repetidos; dos huecos con opciones propias; modo `CHOICE`/`WRITE`
   por nivel, top 3 de etiquetas y recuperación tras dos fallos escribiendo.
-- [ ] 2.3 `AnswerMatcher`. Verificar con tests las tolerancias de la spec: mayúsculas, espacios, puntuación final,
+- [x] 2.3 `AnswerMatcher`. Verificar con tests las tolerancias de la spec: mayúsculas, espacios, puntuación final,
   apóstrofos, `I'm`/`I am`, `don’t`/`do not`, `can't`/`cannot`/`can not`, `'s` y `'d` con sus dos formas, y que otra
   palabra no vale.
-- [ ] 2.4 `ErrorCode` con los seis códigos del repaso (design.md §1).
+- [x] 2.4 `ErrorCode` con los seis códigos del repaso (design.md §1).
 
 ## 3. Dominio: selección, niveles y repaso
 
-- [ ] 3.1 `PracticeCandidate`, `TopErrorTags` y `PracticeSelection` (design.md §4). Verificar con tests los escenarios
+- [x] 3.1 `PracticeCandidate`, `TopErrorTags` y `PracticeSelection` (design.md §4). Verificar con tests los escenarios
   de «Qué entradas entran y en qué orden»: días de espera, fallos, nuevas por etiqueta, máximo 20 y frases idénticas
   fuera.
-- [ ] 3.2 `MemoryState` con `lapses`, `writingFailureStreak`, `recoveryHits`, `NEW` y `answered(grade, mode, at)`
+- [x] 3.2 `MemoryState` con `lapses`, `writingFailureStreak`, `recoveryHits`, `NEW` y `answered(grade, mode, at)`
   (design.md §5), y su `DomainGenerator`. Verificar con tests los escenarios de «Nivel de la entrada tras responder» y
   los contadores de recuperación.
-- [ ] 3.3 `PracticeTest`, `Question`, `Answer`, `AnswerOutcome` y `Step` (design.md §6). Verificar con tests:
+- [x] 3.3 `PracticeTest`, `Question`, `Answer`, `AnswerOutcome` y `Step` (design.md §6). Verificar con tests:
   `CHOOSE` y `WRITE` con acierto y fallo, `RETRY`, `HINT`, `SOLUTION`, tiempo sumado, dos huecos, pasos que no tocan
   (`INVALID_PRACTICE_ANSWER`), pregunta que no es la actual o saltada (`PRACTICE_QUESTION_UNAVAILABLE`), repaso
   terminado (`PRACTICE_TEST_FINISHED`), reintentos idempotentes (también la última), terminar en la última, abandonar

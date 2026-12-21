@@ -18,6 +18,12 @@ enum class ErrorCode(
     CLASS_SESSION_ALREADY_FINISHED(409, "The class session is already finished"),
     TAG_NAME_IN_USE(409, "There is already a tag with that name"),
     TAG_NAME_DELETED(409, "A deleted tag has that name"),
+    PRACTICE_TEST_NOT_FOUND(404, "Practice test not found"),
+    PRACTICE_QUESTION_NOT_FOUND(404, "Practice question not found"),
+    NOTHING_TO_PRACTICE(409, "There is nothing to review"),
+    PRACTICE_TEST_FINISHED(409, "The practice test is already finished"),
+    PRACTICE_QUESTION_UNAVAILABLE(409, "The question cannot be answered now"),
+    INVALID_PRACTICE_ANSWER(400, "The answer does not fit the question"),
     ;
 
     val code: String get() = name
