@@ -1,0 +1,23 @@
+apis/openapi/lessoner/openapi-rest.yml
+  s_6f941f96b56c4e::t_2daa982c35c028 25-26,70-71,167-172
+apis/openapi/lessoner/v1/components/practice/components.yml
+  s_6f941f96b56c4e::t_038f1401b0cdde 1-96
+apis/openapi/lessoner/v1/services/practice/practice-summary.yml
+  s_6f941f96b56c4e::t_3e6bc4609f73b7 1-29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "8d53c41c4cd9398567514367145a2543328a590d",
+  "prompts": {},
+  "sessions": {
+    "s_6f941f96b56c4e": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_6f941f96b56c4e",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
