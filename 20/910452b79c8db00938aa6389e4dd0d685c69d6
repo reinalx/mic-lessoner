@@ -1,0 +1,83 @@
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/abandonpracticetest/AbandonPracticeTestCommand.kt
+  s_1b014c54ec7005::t_c7127a132d45ef 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/abandonpracticetest/AbandonPracticeTestHandler.kt
+  s_1b014c54ec7005::t_bba695ce603884 1-28
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/abandonpracticetest/AbandonPracticeTestUseCase.kt
+  s_1b014c54ec7005::t_65e0a2079f2db6 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/answerpracticequestion/AnswerPracticeQuestionCommand.kt
+  s_1b014c54ec7005::t_f6c23058f808a3 1-13
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/answerpracticequestion/AnswerPracticeQuestionHandler.kt
+  s_1b014c54ec7005::t_03751574ff9bc1 1-45
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/answerpracticequestion/AnswerPracticeQuestionUseCase.kt
+  s_1b014c54ec7005::t_e9801ce1c823bf 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/deleteentry/DeleteEntryHandler.kt
+  s_1b014c54ec7005::t_2074d5c18bf5e5 6,19,27,32
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/editentry/EditEntryHandler.kt
+  s_1b014c54ec7005::t_2daef31b0187a1 6,30,39,50-52
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/startpracticetest/StartPracticeTestCommand.kt
+  s_1b014c54ec7005::t_f2fd06fff447e5 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/startpracticetest/StartPracticeTestHandler.kt
+  s_1b014c54ec7005::t_e118ef2f064e48 1-81
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/startpracticetest/StartPracticeTestUseCase.kt
+  s_1b014c54ec7005::t_30284495c5839a 1-5
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/startpracticetest/StartedPracticeTest.kt
+  s_1b014c54ec7005::t_2043dfcf10918b 1-9
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/getpracticetest/GetPracticeTestHandler.kt
+  s_1b014c54ec7005::t_b580e59a069c1a 1-21
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/getpracticetest/GetPracticeTestQuery.kt
+  s_1b014c54ec7005::t_b43bda4a62322d 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/getpracticetest/GetPracticeTestUseCase.kt
+  s_1b014c54ec7005::t_dd9ea197e7153d 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/output/practice/PracticeRepository.kt
+  s_1b014c54ec7005::t_a547fa626538d8 3-4,7-9,12-13,34-76
+application/src/main/kotlin/com/proactivedevs/lessoner/application/practice/PracticeInvalidation.kt
+  s_1b014c54ec7005::t_aaddcc6fc055c7 1-40
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/deleteentry/DeleteEntryHandlerTest.kt
+  s_1b014c54ec7005::t_7a18b407435add 6,31,38,63,66,81-82
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/editentry/EditEntryHandlerTest.kt
+  s_1b014c54ec7005::t_acf825cc082cc7 7,34-35,46,55,492-528
+application/src/test/kotlin/com/proactivedevs/lessoner/application/practice/PracticeHandlersTest.kt
+  s_1b014c54ec7005::t_ec685ee9c98bff 1-346
+boot/src/main/kotlin/com/proactivedevs/lessoner/config/RandomConfig.kt
+  s_1b014c54ec7005::t_f0ab550b0aea37 1-11
+boot/src/test/kotlin/com/proactivedevs/lessoner/persistence/PracticeMapperTest.kt
+  s_1b014c54ec7005::t_7e110f97c4a37c 3,5,8-9,12-14,21,24,49-123
+boot/src/test/kotlin/com/proactivedevs/lessoner/persistence/PracticeRepositoryIT.kt
+  s_1b014c54ec7005::t_8eef08018c2b5d 12,14,17,19-24,26,33,38-42,120-121,128,266-461
+boot/src/test/kotlin/com/proactivedevs/lessoner/practice/PracticeSummaryIT.kt
+  s_1b014c54ec7005::t_dad4853d5a4c1e 157-158,165
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/adapters/PracticePostgresqlAdapter.kt
+  s_1b014c54ec7005::t_44055b2b3d0201 4-5,8-10,13-14,18,20-21,24,26,28,32,38-41,43-139
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/entities/ExerciseJson.kt
+  s_1b014c54ec7005::t_575753de7242d7 1-17
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/entities/PracticeQuestionDb.kt
+  s_1b014c54ec7005::t_866d0c3d855e57 1-45
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/entities/PracticeTestDb.kt
+  s_1b014c54ec7005::t_c404055c97a439 3-4,6-7,9-11,27-32
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/entities/ReviewItemDb.kt
+  s_1b014c54ec7005::t_17b23fa489093d 19-21
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/mappers/PracticeMapper.kt
+  s_1b014c54ec7005::t_78170ecbdbe022 3-7,9-10,13-14,17-22,27,41-175,180-184
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/repositories/PracticeTestJpaRepository.kt
+  s_1b014c54ec7005::t_5500280128f2a6 1-26
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/repositories/ReviewItemJpaRepository.kt
+  s_1b014c54ec7005::t_c4ba9fc9efad04 1-17
+infrastructure/lessoner-postgresql/src/main/resources/db/migration/V202612221000__add_practice_questions.sql
+  s_1b014c54ec7005::t_c202d76af321b2 1-37
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "20910452b79c8db00938aa6389e4dd0d685c69d6",
+  "prompts": {},
+  "sessions": {
+    "s_1b014c54ec7005": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_1b014c54ec7005",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
