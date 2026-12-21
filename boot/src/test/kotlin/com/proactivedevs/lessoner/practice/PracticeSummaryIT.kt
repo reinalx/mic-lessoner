@@ -12,9 +12,13 @@ import com.proactivedevs.lessoner.domain.classsession.ClassSessionId
 import com.proactivedevs.lessoner.domain.entry.Entry
 import com.proactivedevs.lessoner.domain.entry.EntryText
 import com.proactivedevs.lessoner.domain.entry.EntryType
+import com.proactivedevs.lessoner.domain.entry.Explanation
 import com.proactivedevs.lessoner.domain.idempotency.IdempotencyKey
 import com.proactivedevs.lessoner.domain.idempotency.RequestFingerprint
 import com.proactivedevs.lessoner.domain.owner.OwnerId
+import com.proactivedevs.lessoner.domain.practice.MemoryState
+import com.proactivedevs.lessoner.domain.practice.ReviewLevel
+import com.proactivedevs.lessoner.domain.tag.TagId
 import jakarta.servlet.http.Cookie
 import org.assertj.core.api.Assertions.assertThat
 import org.junit.jupiter.api.BeforeEach
@@ -75,14 +79,15 @@ class PracticeSummaryIT {
         ownerId: OwnerId = this.owner,
         type: EntryType = EntryType.ERROR,
         createdAt: Instant = this.tenDaysAgo,
+        complete: Boolean = false,
     ): Entry =
         Entry
             .register(
                 ownerId,
                 EntryText.of("I have 30 years"),
                 EntryText.of("I am 30 years old"),
-                null,
-                emptySet(),
+                if (complete) Explanation.of("We say how old we are with the verb to be") else null,
+                if (complete) setOf(tag(ownerId)) else emptySet(),
                 null,
                 createdAt,
                 type = type,
@@ -95,6 +100,34 @@ class PracticeSummaryIT {
                     )
                 }
             }
+
+    private fun tag(ownerId: OwnerId): TagId =
+        TagId.new().also {
+            this.jdbcTemplate.update(
+                "insert into lessoner.tag (id, owner_id, name, created_at) values (?, ?, ?, now())",
+                it.value,
+                ownerId.value,
+                "tag-${it.value}",
+            )
+        }
+
+    private fun reviewedDaysAgo(
+        entry: Entry,
+        days: Long,
+        mastered: Boolean,
+    ) {
+        val memory = MemoryState.reviewed(ReviewLevel.LAST, mastered, this.now.minus(Duration.ofDays(days)))
+        this.jdbcTemplate.update(
+            "insert into lessoner.review_item (entry_id, owner_id, level, mastered, reviewed_at, due_at) " +
+                "values (?, ?, ?, ?, ?, ?)",
+            entry.id.value,
+            entry.ownerId.value,
+            memory.level.value,
+            memory.mastered,
+            Timestamp.from(memory.reviewedAt),
+            Timestamp.from(memory.dueAt),
+        )
+    }
 
     private fun practiced(
         entry: Entry,
@@ -196,6 +229,78 @@ class PracticeSummaryIT {
         assertThat(body["masteredEntries"].asInt()).isEqualTo(2)
         assertThat(body["inProgressTest"].isNull).isTrue()
         assertThat(body["finishedClassesSinceLastPractice"].asInt()).isZero()
+    }
+
+    @Test
+    fun givenMasteredEntriesReviewed59And60DaysAgo_whenSummary_thenOnlyTheSecondIsDue() {
+        // Given
+        reviewedDaysAgo(entry(), days = 59, mastered = true)
+
+        // When
+        val before = summaryBody()
+        this.jdbcTemplate.update("delete from lessoner.entry")
+        reviewedDaysAgo(entry(), days = 60, mastered = true)
+        val after = summaryBody()
+
+        // Then
+        assertThat(before["masteredEntries"].asInt()).isEqualTo(1)
+        assertThat(before["dueEntries"].asInt()).isZero()
+        assertThat(after["masteredEntries"].asInt()).isEqualTo(1)
+        assertThat(after["dueEntries"].asInt()).isEqualTo(1)
+        assertThat(after["recallEntries"].asInt()).isEqualTo(1)
+    }
+
+    @Test
+    fun givenCompleteAndPendingEntriesNeverPracticed_whenSummary_thenAllAreNewAndDue() {
+        // Given
+        repeat(3) { entry(complete = true) }
+        repeat(2) { entry(type = EntryType.IMPROVEMENT, complete = true) }
+        entry()
+
+        // When
+        val body = summaryBody()
+
+        // Then
+        assertThat(body["totalEntries"].asInt()).isEqualTo(6)
+        assertThat(body["dueEntries"].asInt()).isEqualTo(6)
+        assertThat(body["newEntries"].asInt()).isEqualTo(6)
+        assertThat(body["recallEntries"].asInt()).isZero()
+    }
+
+    @Test
+    fun givenADeletedMasteredEntry_whenSummary_thenItCountsNowhereUntilItIsRestored() {
+        // Given
+        val mastered = entry()
+        reviewedDaysAgo(mastered, days = 10, mastered = true)
+        this.transactionTemplate.executeWithoutResult { _ ->
+            this.entryRepository.markDeleted(this.owner, mastered.id, this.now)
+        }
+
+        // When
+        val whileDeleted = summaryBody()
+        this.transactionTemplate.executeWithoutResult { _ -> this.entryRepository.restore(this.owner, mastered.id) }
+        val restored = summaryBody()
+
+        // Then
+        listOf("totalEntries", "masteredEntries", "dueEntries", "newEntries", "recallEntries")
+            .forEach { assertThat(whileDeleted[it].asInt()).isZero() }
+        assertThat(restored["totalEntries"].asInt()).isEqualTo(1)
+        assertThat(restored["masteredEntries"].asInt()).isEqualTo(1)
+    }
+
+    @Test
+    fun givenAnotherOwnersReviewStates_whenSummary_thenNothingCounts() {
+        // Given
+        reviewedDaysAgo(entry(ownerId = this.otherOwner), days = 70, mastered = true)
+        reviewedDaysAgo(entry(ownerId = this.otherOwner), days = 40, mastered = false)
+
+        // When
+        val body = summaryBody()
+
+        // Then
+        listOf("totalEntries", "dueEntries", "newEntries", "recallEntries", "masteredEntries")
+            .forEach { assertThat(body[it].asInt()).isZero() }
+        assertThat(body["nextReview"].isNull).isTrue()
     }
 
     @Test
