@@ -1,0 +1,27 @@
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/practice/PracticeController.kt
+  s_59a150d1ef149f::t_5dcebb5ace10bc 10-14,17-18,27-30,40-45,47-48,54-57,59-62
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/practice/PracticeRestMapper.kt
+  s_59a150d1ef149f::t_174bca51b2fd4d 3-8,12-17,20,23-27,30-31,49-124
+api-rest/src/test/kotlin/com/proactivedevs/lessoner/apirest/practice/PracticeControllerTest.kt
+  s_59a150d1ef149f::t_df252af3ff4277 3-9,12-16,19,22,24-26,35,42,45-47,51,62-75,81-87,153-325,330-341
+boot/src/test/kotlin/com/proactivedevs/lessoner/practice/PracticeTestIT.kt
+  s_59a150d1ef149f::t_169c7e8754368a 1-951
+openspec/changes/151-repasar-con-test/tasks.md
+  s_59a150d1ef149f::t_e12210bd253d06 46-47,50,53-54,57,62,64,72,79-80,88
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "ec8b964d7cf37796de96e31fbfdd9aa25f6e6c2b",
+  "prompts": {},
+  "sessions": {
+    "s_59a150d1ef149f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_59a150d1ef149f",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
