@@ -154,14 +154,15 @@ class PracticeSummaryIT {
         UUID.randomUUID().also {
             this.jdbcTemplate.update(
                 "insert into lessoner.practice_test " +
-                    "(id, owner_id, started_at, questions, answered, last_answered_at, ended_at) " +
-                    "values (?, ?, ?, 20, ?, ?, ?)",
+                    "(id, owner_id, started_at, questions, answered, last_answered_at, ended_at, outcome) " +
+                    "values (?, ?, ?, 20, ?, ?, ?, ?)",
                 it,
                 ownerId.value,
                 Timestamp.from(this.tenDaysAgo),
                 answered,
                 lastAnsweredAt?.let(Timestamp::from),
                 endedAt?.let(Timestamp::from),
+                endedAt?.let { _ -> "COMPLETED" },
             )
         }
 

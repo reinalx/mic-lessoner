@@ -16,4 +16,7 @@ class ReviewItemDb(
     var mastered: Boolean = false,
     var reviewedAt: Instant = Instant.EPOCH,
     var dueAt: Instant = Instant.EPOCH,
+    var lapses: Int = 0,
+    var writingFailureStreak: Short = 0,
+    var recoveryHits: Short = 0,
 )

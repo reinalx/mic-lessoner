@@ -4,6 +4,7 @@ import com.proactivedevs.lessoner.application.ports.output.classsession.ClassSes
 import com.proactivedevs.lessoner.application.ports.output.entry.EntryRepository
 import com.proactivedevs.lessoner.application.ports.output.owner.CurrentOwner
 import com.proactivedevs.lessoner.application.ports.output.tag.TagRepository
+import com.proactivedevs.lessoner.application.practice.PracticeInvalidation
 import com.proactivedevs.lessoner.application.readmodels.entry.TaggedEntries
 import com.proactivedevs.lessoner.domain.classsession.ClassSession
 import com.proactivedevs.lessoner.domain.classsession.ClassSessionId
@@ -30,6 +31,8 @@ import io.mockk.verifyOrder
 import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.params.ParameterizedTest
+import org.junit.jupiter.params.provider.CsvSource
 import java.time.Clock
 import java.time.Instant
 import java.time.ZoneOffset
@@ -40,6 +43,7 @@ class EditEntryHandlerTest {
     private val classSessionRepository = mockk<ClassSessionRepository>()
     private val currentOwner = mockk<CurrentOwner>()
     private val tagRepository = mockk<TagRepository>()
+    private val practiceInvalidation = mockk<PracticeInvalidation>(relaxed = true)
     private val registeredAt = Instant.parse("2026-10-14T10:00:00Z")
     private val now = Instant.parse("2026-10-15T09:00:00Z")
     private val handler =
@@ -48,6 +52,7 @@ class EditEntryHandlerTest {
             this.classSessionRepository,
             this.currentOwner,
             TaggedEntries(this.tagRepository),
+            this.practiceInvalidation,
             Clock.fixed(this.now, ZoneOffset.UTC),
         )
     private val owner = OwnerId(UUID.randomUUID())
@@ -483,5 +488,42 @@ class EditEntryHandlerTest {
                 assertThat(it.code).isEqualTo(ErrorCode.TAG_NOT_FOUND.code)
             }
         verify(exactly = 0) { entryRepository.update(any()) }
+    }
+
+    @ParameterizedTest
+    @CsvSource("I has 30 years,", ",I am thirty years old")
+    fun givenANewSentence_whenExecute_thenLocksThePracticeFirstAndForgetsTheReviews(
+        originalText: String?,
+        correctedText: String?,
+    ) {
+        // Given
+        givenStoredEntry()
+        every { entryRepository.update(any()) } just runs
+
+        // When
+        this.handler.execute(command(originalText = originalText, correctedText = correctedText))
+
+        // Then
+        verifyOrder {
+            practiceInvalidation.lock(owner)
+            entryRepository.findForUpdate(owner, entry.id)
+            entryRepository.update(any())
+            practiceInvalidation.forget(owner, entry.id)
+        }
+    }
+
+    @Test
+    fun givenOtherChanges_whenExecute_thenTheReviewsAreNotTouched() {
+        // Given
+        givenStoredEntry()
+        every { entryRepository.update(any()) } just runs
+
+        // When
+        this.handler.execute(command(explanation = "Another one", type = EntryType.IMPROVEMENT))
+        this.handler.execute(command(originalText = entry.originalText.value))
+
+        // Then
+        verify(exactly = 0) { practiceInvalidation.forget(any(), any()) }
+        verify(exactly = 0) { practiceInvalidation.skip(any(), any()) }
     }
 }
