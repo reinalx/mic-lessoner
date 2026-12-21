@@ -1,0 +1,37 @@
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/practice/PracticeController.kt
+  s_ea8669a7251cda::t_d4c5f37ec45cec 1-20
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/practice/PracticeRestMapper.kt
+  s_ea8669a7251cda::t_f31a64999173da 1-29
+api-rest/src/test/kotlin/com/proactivedevs/lessoner/apirest/practice/PracticeControllerTest.kt
+  s_ea8669a7251cda::t_f5b02f402ce895 1-115
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/adapters/ClassSessionPostgresqlAdapter.kt
+  s_ea8669a7251cda::t_fc1bcd4e2f4f3c 65-69
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/adapters/PracticePostgresqlAdapter.kt
+  s_ea8669a7251cda::t_a468067f3468ac 1-110
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/entities/PracticeTestDb.kt
+  s_ea8669a7251cda::t_290872c9498bec 1-20
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/entities/ReviewItemDb.kt
+  s_ea8669a7251cda::t_c16903b837576f 1-19
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/mappers/PracticeMapper.kt
+  s_ea8669a7251cda::t_797a000c9bc343 1-18
+infrastructure/lessoner-postgresql/src/main/resources/db/migration/V202612211000__create_review_item.sql
+  s_ea8669a7251cda::t_6c67639176ef49 1-12
+infrastructure/lessoner-postgresql/src/main/resources/db/migration/V202612211010__create_practice_test.sql
+  s_ea8669a7251cda::t_9f0456b10ff922 1-16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "c72c36018bb14a9c98bf1ae6064bd98c92cba918",
+  "prompts": {},
+  "sessions": {
+    "s_ea8669a7251cda": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_ea8669a7251cda",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
