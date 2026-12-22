@@ -1,0 +1,43 @@
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/practice/PracticeController.kt
+  s_9a7327a03d4e27::t_3f65f1a0b0427e 8,20-21,34,54-58
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/practice/PracticeRestMapper.kt
+  s_9a7327a03d4e27::t_96f3ab1a3f1f67 12,15,18-20,22,88-123,163
+api-rest/src/test/kotlin/com/proactivedevs/lessoner/apirest/practice/PracticeControllerTest.kt
+  s_9a7327a03d4e27::t_6397721532cede 14-16,19-20,30,80-82,96,336-404,421-423
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/getpracticetestresult/GetPracticeTestResultHandler.kt
+  s_9a7327a03d4e27::t_5d39fd5f160bbd 1-29
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/getpracticetestresult/GetPracticeTestResultQuery.kt
+  s_9a7327a03d4e27::t_c75b74a24786e9 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/getpracticetestresult/GetPracticeTestResultUseCase.kt
+  s_9a7327a03d4e27::t_d0bed3d30f6f57 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/output/entry/EntryRepository.kt
+  s_9a7327a03d4e27::t_5faec2b8e11b1e 39-43
+application/src/main/kotlin/com/proactivedevs/lessoner/application/readmodels/practice/PracticeTestResultDetail.kt
+  s_9a7327a03d4e27::t_c4115d54a039df 1-9
+application/src/test/kotlin/com/proactivedevs/lessoner/application/practice/GetPracticeTestResultHandlerTest.kt
+  s_9a7327a03d4e27::t_2f9ff192a9380f 1-95
+boot/src/test/kotlin/com/proactivedevs/lessoner/persistence/PracticeRepositoryIT.kt
+  s_9a7327a03d4e27::t_cf3c16a77f5a8f 18,23,422-455
+boot/src/test/kotlin/com/proactivedevs/lessoner/practice/PracticeTestResultIT.kt
+  s_9a7327a03d4e27::t_7f90909438c17d 1-385
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/adapters/EntryPostgresqlAdapter.kt
+  s_9a7327a03d4e27::t_79afe7386b91cb 99-110
+openspec/changes/154-resultado-repaso/tasks.md
+  s_9a7327a03d4e27::t_f02c650e136d09 24,30,32,37,43,50
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "851b1709ea48c34a6e0f9fae6b7db49dda8023a9",
+  "prompts": {},
+  "sessions": {
+    "s_9a7327a03d4e27": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_9a7327a03d4e27",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
