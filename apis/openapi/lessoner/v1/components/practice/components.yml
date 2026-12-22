@@ -94,3 +94,177 @@ components:
           format: int32
           minimum: 1
           description: Questions of the review
+    StartPracticeTestRequest:
+      type: object
+      required: [timeZone]
+      properties:
+        timeZone:
+          type: string
+          maxLength: 64
+          description: IANA region time zone of the client. Today is computed with it.
+          example: Europe/Madrid
+    PracticeTest:
+      type: object
+      required: [id, status, startedAt, questions, answered, currentQuestion]
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [IN_PROGRESS, COMPLETED, ABANDONED]
+          description: Whether the review is in progress, completed or abandoned
+        startedAt:
+          type: string
+          format: date-time
+          description: When the review was prepared
+        questions:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 20
+          description: Questions that count, the skipped ones are left out
+        answered:
+          type: integer
+          format: int32
+          minimum: 0
+          description: Questions already answered
+        currentQuestion:
+          description: The question to answer now, or null when the review is not in progress
+          type: object
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/PracticeQuestion'
+    PracticeQuestion:
+      type: object
+      required: [id, number, entryType, state, writtenAttempt, exercise]
+      properties:
+        id:
+          type: string
+          format: uuid
+        number:
+          type: integer
+          format: int32
+          minimum: 1
+          description: Position of the question among the ones that count
+        entryType:
+          $ref: '../entries/components.yml#/components/schemas/EntryType'
+        state:
+          type: string
+          enum: [PENDING, WRITE_FAILED]
+          description: WRITE_FAILED when the written answer was wrong and the hint or the solution can be asked for
+        writtenAttempt:
+          type: array
+          nullable: true
+          items:
+            type: string
+          description: What was written in each gap, only in WRITE_FAILED
+        exercise:
+          $ref: '#/components/schemas/PracticeExercise'
+    PracticeExercise:
+      type: object
+      required: [kind, sentences, mode, parts, gaps]
+      properties:
+        kind:
+          type: string
+          enum: [CHOOSE_CORRECT, FILL_GAP]
+        sentences:
+          type: array
+          items:
+            type: string
+          description: In CHOOSE_CORRECT, the two sentences in the order to show them; empty otherwise
+        mode:
+          type: string
+          nullable: true
+          enum: [CHOICE, WRITE]
+          description: How the gaps are filled, only in FILL_GAP
+        parts:
+          type: array
+          items:
+            type: string
+          description: In FILL_GAP, the text between the gaps, one more than gaps; empty otherwise
+        gaps:
+          type: array
+          maxItems: 2
+          items:
+            $ref: '#/components/schemas/PracticeGap'
+          description: In FILL_GAP, the gaps of the sentence; empty otherwise
+    PracticeGap:
+      type: object
+      required: [options]
+      properties:
+        options:
+          type: array
+          nullable: true
+          items:
+            type: string
+          description: >
+            Options in the order to show them, "" means nothing. Null in WRITE while the question is PENDING.
+    PracticeAnswerRequest:
+      type: object
+      required: [step, response, elapsedMs]
+      properties:
+        step:
+          type: string
+          enum: [CHOOSE, WRITE, HINT, SOLUTION]
+          description: >
+            CHOOSE picks a sentence or an option per gap, WRITE writes each gap, HINT picks an option per gap after
+            failing to write it and SOLUTION gives up after failing to write it
+        response:
+          type: array
+          maxItems: 2
+          items:
+            type: string
+            maxLength: 500
+          description: The chosen sentence, or one element per gap; empty in SOLUTION
+        elapsedMs:
+          type: integer
+          format: int32
+          minimum: 0
+          maximum: 3600000
+          description: Milliseconds taken by this step
+    PracticeAnswerResult:
+      type: object
+      required: [questionId, outcome, response, correction, test]
+      properties:
+        questionId:
+          type: string
+          format: uuid
+        outcome:
+          type: string
+          enum: [CORRECT, CORRECT_WITH_HINT, WRONG, RETRY]
+          description: RETRY when the written answer was wrong and the question is still the current one
+        response:
+          type: array
+          items:
+            type: string
+          description: The response that counts
+        correction:
+          description: The correction of the question, or null in RETRY
+          type: object
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/PracticeCorrection'
+        test:
+          $ref: '#/components/schemas/PracticeTest'
+    PracticeCorrection:
+      type: object
+      required: [sentence, changes, answer, explanation]
+      properties:
+        sentence:
+          type: string
+          description: The whole corrected sentence
+        changes:
+          type: array
+          items:
+            $ref: '../entries/components.yml#/components/schemas/TextRange'
+          description: What changed inside sentence, it can be empty
+        answer:
+          type: array
+          items:
+            type: string
+          description: The corrected sentence in CHOOSE_CORRECT, the answer of each gap in FILL_GAP
+        explanation:
+          type: string
+          nullable: true
+          description: Explanation of the entry, or null when it had none

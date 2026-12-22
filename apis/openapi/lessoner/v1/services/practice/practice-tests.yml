@@ -1,0 +1,43 @@
+post:
+  tags: [practice]
+  operationId: startPracticeTest
+  summary: Start a review or get the one in progress
+  description: >
+    Returns the review in progress of the authenticated owner or, when there is none, prepares a new one with up
+    to 20 of the entries to review today. Today is the calendar day in timeZone.
+  security:
+    - sessionCookie: []
+      csrfHeader: []
+  requestBody:
+    required: true
+    content:
+      application/json:
+        schema:
+          $ref: '../../components/practice/components.yml#/components/schemas/StartPracticeTestRequest'
+  responses:
+    '200':
+      description: The review that was already in progress
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/practice/components.yml#/components/schemas/PracticeTest'
+    '201':
+      description: The review just prepared
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/practice/components.yml#/components/schemas/PracticeTest'
+    '400':
+      $ref: '../../components/errors/components.yml#/components/responses/BadRequest'
+    '401':
+      $ref: '../../components/errors/components.yml#/components/responses/Unauthorized'
+    '403':
+      $ref: '../../components/errors/components.yml#/components/responses/Forbidden'
+    '409':
+      description: There is nothing to review. The code is NOTHING_TO_PRACTICE.
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/errors/components.yml#/components/schemas/Problem'
+    '500':
+      $ref: '../../components/errors/components.yml#/components/responses/InternalServerError'

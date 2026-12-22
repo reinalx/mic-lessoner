@@ -11,6 +11,8 @@ data class ReviewLevel(
 
     val interval: Duration get() = Duration.ofDays(INTERVAL_DAYS[this.value - FIRST_VALUE])
 
+    fun next(): ReviewLevel = ReviewLevel(minOf(this.value + 1, LAST_VALUE))
+
     companion object {
         private const val FIRST_VALUE = 1
         private const val LAST_VALUE = 5
