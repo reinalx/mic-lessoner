@@ -1,0 +1,27 @@
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/exceptions/ErrorCode.kt
+  s_a5a690c0f88a53::t_a974922d4a431d 22
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/practice/PracticeTest.kt
+  s_a5a690c0f88a53::t_8d063db56a2b68 46-47
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/practice/PracticeTestResult.kt
+  s_a5a690c0f88a53::t_9fb47374694752 1-85
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/practice/PracticeTestResultTest.kt
+  s_a5a690c0f88a53::t_f8385174df5db2 1-257
+openspec/changes/154-resultado-repaso/tasks.md
+  s_a5a690c0f88a53::t_1c8b34f884194d 5,13,16
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "6434e6a065f82295f9b016d3ca4fbd5917f7d818",
+  "prompts": {},
+  "sessions": {
+    "s_a5a690c0f88a53": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_a5a690c0f88a53",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
