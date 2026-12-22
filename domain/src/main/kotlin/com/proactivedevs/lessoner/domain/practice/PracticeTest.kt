@@ -43,6 +43,8 @@ data class PracticeTest(
     /** Every question was skipped before any answer, so there is no review left to keep. */
     val isEmpty: Boolean get() = this.totalQuestions == 0
 
+    fun result(): PracticeTestResult = PracticeTestResult.of(this)
+
     fun numberOf(question: Question): Int =
         this.questions.count { it.state != QuestionState.SKIPPED && it.position <= question.position }
 

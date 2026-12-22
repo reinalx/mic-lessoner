@@ -2,7 +2,7 @@
 
 - [x] 1.1 Rama `feat/154-resultado-repaso` apilada sobre `feat/151-repasar-con-test` (PR draft contra esa rama, con
   `Closes #154` y «PR apilada sobre #<PR de la #151>»). Verificar con `gh pr view` que la base es la rama de la #151.
-- [ ] 1.2 `PracticeTestResult` y `PracticeTestAnswer` en `v1/components/practice/components.yml` (design.md §1): todos los
+- [x] 1.2 `PracticeTestResult` y `PracticeTestAnswer` en `v1/components/practice/components.yml` (design.md §1): todos los
   campos `required`, enums, límites, `$ref` a `EntryType` y `TextRange` de `entries` y descripciones en inglés.
   `v1/services/practice/practice-tests-result.yml` con la operación y sus dos códigos de `404`; path y esquemas en
   `openapi-rest.yml`. Verificar que `npx @redocly/cli lint apis/openapi/lessoner/openapi-rest.yml` no da errores y que
@@ -10,10 +10,10 @@
 
 ## 2. Dominio (`domain/practice`)
 
-- [ ] 2.1 Lo escrito se conserva al ver la solución y `Question.entryId` admite nulo (design.md §4). Verificar con un test
+- [x] 2.1 Lo escrito se conserva al ver la solución y `Question.entryId` admite nulo (design.md §4). Verificar con un test
   de `PracticeTest`: `WRITE` fallado y después `SOLUTION` deja la pregunta respondida con su `writtenAttempt`, con uno y
   con dos huecos.
-- [ ] 2.2 `ErrorCode.PRACTICE_RESULT_NOT_FOUND` (404) y `PracticeTestResult` con `PracticeTest.result()` (design.md §2).
+- [x] 2.2 `ErrorCode.PRACTICE_RESULT_NOT_FOUND` (404) y `PracticeTestResult` con `PracticeTest.result()` (design.md §2).
   Verificar con tests: totales y orden; 85 %, 71 % y 100 %; perfecto, y no perfecto con una pista o abandonado; tiempo
   sumado; saltadas y pregunta en `WRITE_FAILED` fuera; `response` de elegir, hueco, dos huecos, pista fallada y solución;
   `mastered` en el nivel 5 y no si ya estaba dominada; `restarted` desde el nivel 2 y desde dominada, y no desde el nivel 1
