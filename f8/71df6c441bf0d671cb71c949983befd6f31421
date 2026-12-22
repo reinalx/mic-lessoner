@@ -1,0 +1,19 @@
+openspec/decisions/adr-0002-expose-practice-test-result-as-a-computed-on-read-.md
+  s_9574d2177591fb::t_8170448feec649 1-24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "f871df6c441bf0d671cb71c949983befd6f31421",
+  "prompts": {},
+  "sessions": {
+    "s_9574d2177591fb": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_9574d2177591fb",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
