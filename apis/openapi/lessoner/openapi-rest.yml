@@ -77,6 +77,8 @@ paths:
     $ref: 'v1/services/practice/practice-tests-answers.yml'
   /practice/tests/{id}/abandon:
     $ref: 'v1/services/practice/practice-tests-abandon.yml'
+  /practice/tests/{id}/result:
+    $ref: 'v1/services/practice/practice-tests-result.yml'
 
 components:
   securitySchemes:
@@ -194,6 +196,10 @@ components:
       $ref: 'v1/components/practice/components.yml#/components/schemas/PracticeAnswerResult'
     PracticeCorrection:
       $ref: 'v1/components/practice/components.yml#/components/schemas/PracticeCorrection'
+    PracticeTestResult:
+      $ref: 'v1/components/practice/components.yml#/components/schemas/PracticeTestResult'
+    PracticeTestAnswer:
+      $ref: 'v1/components/practice/components.yml#/components/schemas/PracticeTestAnswer'
   parameters:
     TagId:
       $ref: 'v1/components/tags/components.yml#/components/parameters/TagId'

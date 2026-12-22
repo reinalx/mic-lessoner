@@ -1,6 +1,6 @@
 ## 1. Contrato de API (primer commit tras el change; desbloquea reinalx/spa-lessoner#98)
 
-- [ ] 1.1 Rama `feat/154-resultado-repaso` apilada sobre `feat/151-repasar-con-test` (PR draft contra esa rama, con
+- [x] 1.1 Rama `feat/154-resultado-repaso` apilada sobre `feat/151-repasar-con-test` (PR draft contra esa rama, con
   `Closes #154` y «PR apilada sobre #<PR de la #151>»). Verificar con `gh pr view` que la base es la rama de la #151.
 - [ ] 1.2 `PracticeTestResult` y `PracticeTestAnswer` en `v1/components/practice/components.yml` (design.md §1): todos los
   campos `required`, enums, límites, `$ref` a `EntryType` y `TextRange` de `entries` y descripciones en inglés.

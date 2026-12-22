@@ -268,3 +268,112 @@ components:
           type: string
           nullable: true
           description: Explanation of the entry, or null when it had none
+    PracticeTestResult:
+      type: object
+      required:
+        - id
+        - status
+        - finishedAt
+        - questions
+        - answered
+        - correct
+        - correctWithHint
+        - wrong
+        - scorePercentage
+        - perfect
+        - elapsedMs
+        - answers
+      properties:
+        id:
+          type: string
+          format: uuid
+        status:
+          type: string
+          enum: [COMPLETED, ABANDONED]
+        finishedAt:
+          type: string
+          format: date-time
+          description: When the review was finished or abandoned
+        questions:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 20
+          description: Questions of the review, skipped ones excluded
+        answered:
+          type: integer
+          format: int32
+          minimum: 1
+          maximum: 20
+        correct:
+          type: integer
+          format: int32
+          minimum: 0
+          description: Right without the hint
+        correctWithHint:
+          type: integer
+          format: int32
+          minimum: 0
+        wrong:
+          type: integer
+          format: int32
+          minimum: 0
+          description: Failed, including the ones where the solution was asked for
+        scorePercentage:
+          type: integer
+          format: int32
+          minimum: 0
+          maximum: 100
+          description: Right answers over the answered ones, with hint included, rounded
+        perfect:
+          type: boolean
+          description: Completed with every answer right and without hints
+        elapsedMs:
+          type: integer
+          format: int64
+          minimum: 0
+          description: Total time of the answered questions
+        answers:
+          type: array
+          maxItems: 20
+          items:
+            $ref: '#/components/schemas/PracticeTestAnswer'
+          description: Answered questions, in the order of the review
+    PracticeTestAnswer:
+      type: object
+      required: [questionId, entryId, entryType, grade, response, sentence, changes, mastered, restarted]
+      properties:
+        questionId:
+          type: string
+          format: uuid
+        entryId:
+          type: string
+          format: uuid
+          nullable: true
+          description: Null when the entry has been deleted
+        entryType:
+          $ref: '../entries/components.yml#/components/schemas/EntryType'
+        grade:
+          type: string
+          enum: [CORRECT, CORRECT_WITH_HINT, WRONG]
+        response:
+          type: array
+          minItems: 1
+          maxItems: 2
+          items:
+            type: string
+          description: The chosen sentence or what was put in each gap, "" means nothing
+        sentence:
+          type: string
+          description: The whole corrected sentence
+        changes:
+          type: array
+          items:
+            $ref: '../entries/components.yml#/components/schemas/TextRange'
+          description: What changed inside sentence, it can be empty
+        mastered:
+          type: boolean
+          description: The entry became mastered with this answer
+        restarted:
+          type: boolean
+          description: The entry went back to level 1 with this answer
