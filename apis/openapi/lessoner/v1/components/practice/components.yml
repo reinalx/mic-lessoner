@@ -1,0 +1,96 @@
+components:
+  schemas:
+    PracticeSummary:
+      type: object
+      required:
+        - totalEntries
+        - dueEntries
+        - newEntries
+        - recallEntries
+        - masteredEntries
+        - finishedClassesSinceLastPractice
+        - reminder
+        - nextReview
+        - inProgressTest
+      properties:
+        totalEntries:
+          type: integer
+          format: int32
+          minimum: 0
+          description: Entries that take part in the reviews, errors and improvements, complete or pending. Deleted ones are left out.
+        dueEntries:
+          type: integer
+          format: int32
+          minimum: 0
+          description: Entries to review today, newEntries plus recallEntries
+        newEntries:
+          type: integer
+          format: int32
+          minimum: 0
+          description: Entries never practiced
+        recallEntries:
+          type: integer
+          format: int32
+          minimum: 0
+          description: Practiced entries that are due today or overdue, mastered ones included
+        masteredEntries:
+          type: integer
+          format: int32
+          minimum: 0
+          description: Mastered entries, whether they are due today or not
+        finishedClassesSinceLastPractice:
+          type: integer
+          format: int32
+          minimum: 0
+          description: >
+            Classes finished after the last answer in a review, or after the first entry when nothing has ever been
+            answered
+        reminder:
+          type: boolean
+          description: >
+            Whether it is time to review: at least 2 finished classes since the last practice, something due today and
+            no class in progress
+        nextReview:
+          description: >
+            The next day with entries to review and how many, only when the owner has entries and nothing is due today.
+            Null otherwise.
+          type: object
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/NextReview'
+        inProgressTest:
+          description: The review that is neither finished nor abandoned, or null when there is none
+          type: object
+          nullable: true
+          allOf:
+            - $ref: '#/components/schemas/PracticeTestProgress'
+    NextReview:
+      type: object
+      required: [date, entries]
+      properties:
+        date:
+          type: string
+          format: date
+          description: Calendar day in the time zone of the client
+        entries:
+          type: integer
+          format: int32
+          minimum: 1
+          description: Entries due that day
+    PracticeTestProgress:
+      type: object
+      required: [id, answered, questions]
+      properties:
+        id:
+          type: string
+          format: uuid
+        answered:
+          type: integer
+          format: int32
+          minimum: 0
+          description: Questions already answered
+        questions:
+          type: integer
+          format: int32
+          minimum: 1
+          description: Questions of the review

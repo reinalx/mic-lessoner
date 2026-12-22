@@ -62,6 +62,11 @@ class ClassSessionPostgresqlAdapter(
         to: Instant,
     ): Long = countWhere(finishedOf(ownerId).and(CLASS_SESSION.startedAt.goe(from)).and(CLASS_SESSION.startedAt.lt(to)))
 
+    override fun countFinishedEndedAfter(
+        ownerId: OwnerId,
+        since: Instant,
+    ): Long = countWhere(finishedOf(ownerId).and(CLASS_SESSION.endedAt.gt(since)))
+
     override fun save(session: ClassSession) {
         this.jpaRepository.saveAndFlush(this.mapper.toDb(session))
     }
