@@ -43,25 +43,25 @@
 
 ## 4. Casos de uso (`application`)
 
-- [ ] 4.1 `PracticeRepository` ampliado (design.md §10).
-- [ ] 4.2 `StartPracticeTestCommand`/`UseCase`/`Handler` (design.md §11). Verificar con tests MockK + Instancio: bloquea
+- [x] 4.1 `PracticeRepository` ampliado (design.md §10).
+- [x] 4.2 `StartPracticeTestCommand`/`UseCase`/`Handler` (design.md §11). Verificar con tests MockK + Instancio: bloquea
   al propietario; devuelve el repaso a medias sin preparar otro; `NOTHING_TO_PRACTICE` sin candidatos; pide los errores
   por etiqueta de los últimos 30 días con el `Clock`; `endOfToday` con la zona; guarda un repaso de hasta 20.
-- [ ] 4.3 `AnswerPracticeQuestion…` (design.md §7). Verificar con tests: bloquea el repaso; guarda repaso y
+- [x] 4.3 `AnswerPracticeQuestion…` (design.md §7). Verificar con tests: bloquea el repaso; guarda repaso y
   `ReviewItem` en una respuesta definitiva (lo crea si la entrada era nueva); no toca el `ReviewItem` en `RETRY` ni en un
   reintento; `PRACTICE_TEST_NOT_FOUND` con otro propietario.
-- [ ] 4.4 `AbandonPracticeTest…` y `GetPracticeTest…`. Verificar con tests sus casos de la spec.
-- [ ] 4.5 `EditEntryHandler` y `DeleteEntryHandler` con el efecto en los repasos (design.md §8). Verificar con tests: editar
+- [x] 4.4 `AbandonPracticeTest…` y `GetPracticeTest…`. Verificar con tests sus casos de la spec.
+- [x] 4.5 `EditEntryHandler` y `DeleteEntryHandler` con el efecto en los repasos (design.md §8). Verificar con tests: editar
   la original o la corregida borra el `ReviewItem` y salta la pregunta; editar explicación, etiquetas, tipo o clase no
   hace nada en `practice`; eliminar salta la pregunta y conserva el `ReviewItem`.
-- [ ] 4.6 Registrar con `record_decision` las decisiones de design.md §7 (dos agregados en una transacción) y §9
+- [x] 4.6 Registrar con `record_decision` las decisiones de design.md §7 (dos agregados en una transacción) y §9
   (ejercicio en JSONB).
 
 ## 5. Persistencia (`infrastructure/lessoner-postgresql`)
 
-- [ ] 5.1 Migración `practice_tests` (design.md §9), `PracticeQuestionDb`, `PracticeTestDb` y `ReviewItemDb` ampliados y
+- [x] 5.1 Migración `practice_tests` (design.md §9), `PracticeQuestionDb`, `PracticeTestDb` y `ReviewItemDb` ampliados y
   sus mappers (ejercicio en JSONB). Verificar que Flyway migra y Hibernate valida al arrancar los IT.
-- [ ] 5.2 `PracticePostgresqlAdapter` con los métodos nuevos. Verificar en `boot/.../persistence/PracticeRepositoryIT`:
+- [x] 5.2 `PracticePostgresqlAdapter` con los métodos nuevos. Verificar en `boot/.../persistence/PracticeRepositoryIT`:
   candidatos (nuevas y vencidas antes de `endOfToday`, sin eliminadas, con etiquetas); fuentes de distractores por
   etiqueta; repaso guardado y leído con sus preguntas en orden y el ejercicio intacto; `questions`, `answered` y
   `last_answered_at` coherentes con las preguntas; `findTestForUpdate` y `lockOwner` bloquean; borrar un repaso borra sus
@@ -69,15 +69,15 @@
 
 ## 6. API REST (`api-rest`)
 
-- [ ] 6.1 `PracticeController` (nuevas operaciones) y `PracticeRestMapper` (design.md §11). Verificar con
+- [x] 6.1 `PracticeController` (nuevas operaciones) y `PracticeRestMapper` (design.md §11). Verificar con
   `PracticeControllerTest`: `201` y `200` al preparar; `400 VALIDATION_ERROR` con `timeZone` no válida sin llamar al
   caso de uso; JSON de cada tipo de ejercicio (`options` `null` en `WRITE` pendiente, presentes en `WRITE_FAILED`);
   `PracticeAnswerResult` con `correction` `null` en `RETRY` y `changes` en `sentence`.
 
 ## 7. Integración (`boot`)
 
-- [ ] 7.1 Bean `kotlin.random.Random` en `boot/config`, sustituible por uno con semilla en los IT.
-- [ ] 7.2 `boot/.../practice/PracticeTestIT` (`@IntegrationTest`) con los escenarios de la spec de `practice` de este
+- [x] 7.1 Bean `kotlin.random.Random` en `boot/config`, sustituible por uno con semilla en los IT.
+- [x] 7.2 `boot/.../practice/PracticeTestIT` (`@IntegrationTest`) con los escenarios de la spec de `practice` de este
   change: preparar (20 de 45, 6, a medias, nada para repasar, dos a la vez), orden de las preguntas, ejercicios y
   opciones, responder cada paso hasta terminar, reintentos, fuera de orden, tolerancias, niveles y plazos en el resumen
   (`GET /api/practice/summary`), abandonar, editar y eliminar entradas durante un repaso, `401` sin sesión, `403` sin
@@ -85,5 +85,5 @@
 
 ## 8. Cierre
 
-- [ ] 8.1 `./mvnw verify` en verde (Spotless/ktlint y cobertura JaCoCo incluidos) y checklist de la definición de hecho
+- [x] 8.1 `./mvnw verify` en verde (Spotless/ktlint y cobertura JaCoCo incluidos) y checklist de la definición de hecho
   de #151 marcado.

@@ -9,21 +9,37 @@ import com.proactivedevs.lessoner.domain.entry.EntryType
 import com.proactivedevs.lessoner.domain.idempotency.IdempotencyKey
 import com.proactivedevs.lessoner.domain.idempotency.RequestFingerprint
 import com.proactivedevs.lessoner.domain.owner.OwnerId
+import com.proactivedevs.lessoner.domain.practice.MemoryState
 import com.proactivedevs.lessoner.domain.practice.NextReview
+import com.proactivedevs.lessoner.domain.practice.PracticeTest
 import com.proactivedevs.lessoner.domain.practice.PracticeTestId
 import com.proactivedevs.lessoner.domain.practice.PracticeTestProgress
+import com.proactivedevs.lessoner.domain.practice.QuestionDraft
 import com.proactivedevs.lessoner.domain.practice.ReviewCounts
+import com.proactivedevs.lessoner.domain.practice.ReviewItem
+import com.proactivedevs.lessoner.domain.practice.ReviewLevel
+import com.proactivedevs.lessoner.domain.practice.Step
+import com.proactivedevs.lessoner.domain.practice.exercise.ExerciseFactory
+import com.proactivedevs.lessoner.domain.practice.exercise.GapMode
+import com.proactivedevs.lessoner.domain.tag.TagId
 import org.assertj.core.api.Assertions.assertThat
+import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.junit.jupiter.api.BeforeEach
 import org.junit.jupiter.api.Test
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.transaction.support.TransactionTemplate
 import java.sql.Timestamp
+import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.util.UUID
+import java.util.concurrent.CountDownLatch
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
+import java.util.concurrent.TimeoutException
+import kotlin.random.Random
 
 @IntegrationTest
 class PracticeRepositoryIT {
@@ -101,14 +117,15 @@ class PracticeRepositoryIT {
         UUID.randomUUID().also {
             this.jdbcTemplate.update(
                 "insert into lessoner.practice_test " +
-                    "(id, owner_id, started_at, questions, answered, last_answered_at, ended_at) " +
-                    "values (?, ?, ?, 20, ?, ?, ?)",
+                    "(id, owner_id, started_at, questions, answered, last_answered_at, ended_at, outcome) " +
+                    "values (?, ?, ?, 20, ?, ?, ?, ?)",
                 it,
                 ownerId.value,
                 Timestamp.from(this.reviewedAt),
                 answered,
                 lastAnsweredAt?.let(Timestamp::from),
                 endedAt?.let(Timestamp::from),
+                endedAt?.let { _ -> "COMPLETED" },
             )
         }
 
@@ -245,5 +262,201 @@ class PracticeRepositoryIT {
 
         // When / Then
         assertThat(this.repository.firstEntryAt(this.owner)).isEqualTo(this.reviewedAt.plusSeconds(60))
+    }
+
+    private fun tagged(
+        entry: Entry,
+        tagId: TagId,
+    ) {
+        this.jdbcTemplate.update(
+            "insert into lessoner.entry_tag (entry_id, tag_id) values (?, ?)",
+            entry.id.value,
+            tagId.value,
+        )
+    }
+
+    private fun tag(): TagId =
+        TagId.new().also {
+            this.jdbcTemplate.update(
+                "insert into lessoner.tag (id, owner_id, name, created_at) values (?, ?, ?, now())",
+                it.value,
+                this.owner.value,
+                "tag-${it.value}",
+            )
+        }
+
+    private fun delete(entry: Entry) {
+        this.transactionTemplate.executeWithoutResult {
+            this.entryRepository.markDeleted(this.owner, entry.id, this.reviewedAt)
+        }
+    }
+
+    private fun newTest(vararg entries: Entry) =
+        PracticeTest.prepare(
+            this.owner,
+            entries.map { QuestionDraft(it, ExerciseFactory.create(it, emptyList(), GapMode.CHOICE, Random(1))) },
+            this.reviewedAt,
+        )
+
+    @Suppress("UNCHECKED_CAST")
+    private fun <T> inTransaction(block: () -> T): T = this.transactionTemplate.execute { block() } as T
+
+    @Test
+    fun givenNewDueLaterDeletedAndOthersEntries_whenFindDueCandidates_thenOnlyTheDueLiveOnesWithTheirTags() {
+        // Given
+        val tags = setOf(tag(), tag())
+        val new = entry().also { entry -> tags.forEach { tagged(entry, it) } }
+        val due = entry().also { practiced(it, dueAt = this.endOfToday.minusSeconds(1)) }
+        entry().also { practiced(it, dueAt = this.endOfToday) }
+        entry().also { delete(it) }
+        entry(ownerId = this.otherOwner)
+
+        // When
+        val candidates = inTransaction { this.repository.findDueCandidates(this.owner, this.endOfToday) }
+
+        // Then
+        assertThat(candidates.map { it.entry.id }).containsExactlyInAnyOrder(new.id, due.id)
+        assertThat(candidates.single { it.entry.id == new.id }.entry.tagIds).isEqualTo(tags)
+        assertThat(candidates.single { it.entry.id == new.id }.review).isNull()
+        assertThat(
+            candidates
+                .single { it.entry.id == due.id }
+                .review
+                ?.memory
+                ?.level,
+        ).isEqualTo(ReviewLevel.LAST)
+    }
+
+    @Test
+    fun givenTaggedEntries_whenFindDistractorSources_thenTheLiveOnesOfTheOwnerWithAnyOfTheTags() {
+        val wanted = tag()
+        val second = tag()
+        val both =
+            entry().also {
+                tagged(it, wanted)
+                tagged(it, second)
+            }
+        val one = entry().also { tagged(it, second) }
+        entry().also { tagged(it, tag()) }
+        entry().also {
+            tagged(it, wanted)
+            delete(it)
+        }
+        entry(ownerId = this.otherOwner).also { tagged(it, wanted) }
+
+        val sources = inTransaction { this.repository.findDistractorSources(this.owner, setOf(wanted, second)) }
+
+        assertThat(sources.map { it.id }).containsExactlyInAnyOrder(both.id, one.id)
+        assertThat(sources.single { it.id == both.id }.tagIds).containsExactlyInAnyOrder(wanted, second)
+        assertThat(this.repository.findDistractorSources(this.owner, emptySet())).isEmpty()
+    }
+
+    @Test
+    fun givenASavedTest_whenAnsweredAndSavedAgain_thenItIsReadWithItsQuestionsInOrder() {
+        // Given
+        val test = newTest(entry(), entry())
+        inTransaction { this.repository.saveTest(test) }
+        val answered =
+            test.answer(test.questions[0].id, Step.CHOOSE, listOf("am", "old"), Duration.ZERO, null, reviewedAt)
+
+        // When
+        inTransaction { this.repository.saveTest(answered.test) }
+
+        // Then
+        assertThat(inTransaction { this.repository.findTest(this.owner, test.id) }).isEqualTo(answered.test)
+        assertThat(inTransaction { this.repository.findTestForUpdate(this.owner, test.id) }).isEqualTo(answered.test)
+        assertThat(inTransaction { this.repository.findTestInProgressForUpdate(this.owner) }).isEqualTo(answered.test)
+        assertThat(this.repository.findTestInProgress(this.owner)).isEqualTo(PracticeTestProgress(test.id, 1, 2))
+        assertThat(this.repository.lastAnsweredAt(this.owner)).isEqualTo(this.reviewedAt)
+    }
+
+    @Test
+    fun givenAnotherOwnersTestAndReviewState_whenRead_thenNothingIsReturned() {
+        val entry = entry().also { practiced(it, dueAt = this.endOfToday) }
+        val test = newTest(entry)
+        inTransaction { this.repository.saveTest(test) }
+
+        assertThat(inTransaction { this.repository.findTest(this.otherOwner, test.id) }).isNull()
+        assertThat(inTransaction { this.repository.findTestForUpdate(this.otherOwner, test.id) }).isNull()
+        assertThat(inTransaction { this.repository.findTestInProgressForUpdate(this.otherOwner) }).isNull()
+        assertThat(this.repository.findReviewItem(this.otherOwner, entry.id)).isNull()
+        inTransaction { this.repository.deleteReviewItem(this.otherOwner, entry.id) }
+        assertThat(this.repository.findReviewItem(this.owner, entry.id)).isNotNull()
+    }
+
+    @Test
+    fun givenAReviewState_whenSavedAgainAndDeleted_thenItIsUpdatedAndGone() {
+        val entry = entry()
+        val item = ReviewItem(entry.id, this.owner, MemoryState.reviewed(ReviewLevel(2), false, this.reviewedAt))
+        inTransaction { this.repository.saveReviewItem(item) }
+        val updated = item.copy(memory = item.memory.copy(lapses = 1, writingFailureStreak = 2, recoveryHits = 1))
+
+        inTransaction { this.repository.saveReviewItem(updated) }
+
+        assertThat(this.repository.findReviewItem(this.owner, entry.id)).isEqualTo(updated)
+        inTransaction { this.repository.deleteReviewItem(this.owner, entry.id) }
+        assertThat(this.repository.findReviewItem(this.owner, entry.id)).isNull()
+    }
+
+    @Test
+    fun givenATest_whenItsEntryIsPurgedOrItIsDeleted_thenTheCopyStaysAndThenTheQuestionsGo() {
+        val entry = entry()
+        val test = newTest(entry)
+        inTransaction { this.repository.saveTest(test) }
+
+        this.jdbcTemplate.update("delete from lessoner.entry where id = ?", entry.id.value)
+
+        val question = inTransaction { this.repository.findTest(this.owner, test.id) }!!.questions.single()
+        assertThat(question.entryId).isNull()
+        assertThat(question.snapshot).isEqualTo(test.questions.single().snapshot)
+
+        inTransaction { this.repository.deleteTest(test.id) }
+
+        assertThat(
+            this.jdbcTemplate.queryForObject("select count(*) from lessoner.practice_question", Int::class.java),
+        ).isZero()
+    }
+
+    private fun assertWaitsFor(
+        holder: () -> Unit,
+        waiter: () -> Unit,
+    ) {
+        val held = CountDownLatch(1)
+        val release = CountDownLatch(1)
+        val executor = Executors.newFixedThreadPool(2)
+        try {
+            val first =
+                executor.submit {
+                    inTransaction {
+                        holder()
+                        held.countDown()
+                        release.await()
+                    }
+                }
+            held.await()
+            val second = executor.submit { inTransaction { waiter() } }
+            assertThatThrownBy { second.get(500, TimeUnit.MILLISECONDS) }.isInstanceOf(TimeoutException::class.java)
+            release.countDown()
+            first.get(10, TimeUnit.SECONDS)
+            second.get(10, TimeUnit.SECONDS)
+        } finally {
+            release.countDown()
+            executor.shutdown()
+        }
+    }
+
+    @Test
+    fun givenALockedOwnerOrTest_whenAnotherTransactionAsksForIt_thenItWaits() {
+        val test = newTest(entry())
+        inTransaction { this.repository.saveTest(test) }
+
+        assertWaitsFor(
+            { this.repository.lockOwner(this.owner) },
+            { this.repository.lockOwner(this.owner) },
+        )
+        assertWaitsFor(
+            { this.repository.findTestForUpdate(this.owner, test.id) },
+            { this.repository.findTestForUpdate(this.owner, test.id) },
+        )
     }
 }

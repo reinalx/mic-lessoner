@@ -7,8 +7,15 @@ import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeSummary
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeTestDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.StartPracticeTestRequestDTO
 import com.proactivedevs.lessoner.apirest.parameters.regionZone
+import com.proactivedevs.lessoner.application.ports.input.commands.abandonpracticetest.AbandonPracticeTestCommand
+import com.proactivedevs.lessoner.application.ports.input.commands.abandonpracticetest.AbandonPracticeTestUseCase
+import com.proactivedevs.lessoner.application.ports.input.commands.answerpracticequestion.AnswerPracticeQuestionUseCase
+import com.proactivedevs.lessoner.application.ports.input.commands.startpracticetest.StartPracticeTestCommand
+import com.proactivedevs.lessoner.application.ports.input.commands.startpracticetest.StartPracticeTestUseCase
 import com.proactivedevs.lessoner.application.ports.input.queries.getpracticesummary.GetPracticeSummaryQuery
 import com.proactivedevs.lessoner.application.ports.input.queries.getpracticesummary.GetPracticeSummaryUseCase
+import com.proactivedevs.lessoner.application.ports.input.queries.getpracticetest.GetPracticeTestQuery
+import com.proactivedevs.lessoner.application.ports.input.queries.getpracticetest.GetPracticeTestUseCase
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.RestController
@@ -17,6 +24,10 @@ import java.util.UUID
 @RestController
 class PracticeController(
     private val getPracticeSummaryUseCase: GetPracticeSummaryUseCase,
+    private val startPracticeTestUseCase: StartPracticeTestUseCase,
+    private val getPracticeTestUseCase: GetPracticeTestUseCase,
+    private val answerPracticeQuestionUseCase: AnswerPracticeQuestionUseCase,
+    private val abandonPracticeTestUseCase: AbandonPracticeTestUseCase,
     private val mapper: PracticeRestMapper,
 ) : PracticeApi {
     override fun getPracticeSummary(timeZone: String): ResponseEntity<PracticeSummaryDTO> {
@@ -26,18 +37,27 @@ class PracticeController(
 
     override fun startPracticeTest(
         startPracticeTestRequestDTO: StartPracticeTestRequestDTO,
-    ): ResponseEntity<PracticeTestDTO> = notImplemented()
+    ): ResponseEntity<PracticeTestDTO> {
+        val command = StartPracticeTestCommand(zone = regionZone(startPracticeTestRequestDTO.timeZone))
+        val started = this.startPracticeTestUseCase.execute(command)
+        val status = if (started.created) HttpStatus.CREATED else HttpStatus.OK
+        return ResponseEntity.status(status).body(this.mapper.toDto(started.test))
+    }
 
-    override fun getPracticeTest(id: UUID): ResponseEntity<PracticeTestDTO> = notImplemented()
+    override fun getPracticeTest(id: UUID): ResponseEntity<PracticeTestDTO> =
+        ResponseEntity.ok(this.mapper.toDto(this.getPracticeTestUseCase.execute(GetPracticeTestQuery(id))))
 
     override fun answerPracticeQuestion(
         id: UUID,
         questionId: UUID,
         practiceAnswerRequestDTO: PracticeAnswerRequestDTO,
-    ): ResponseEntity<PracticeAnswerResultDTO> = notImplemented()
+    ): ResponseEntity<PracticeAnswerResultDTO> {
+        val command = this.mapper.toCommand(id, questionId, practiceAnswerRequestDTO)
+        return ResponseEntity.ok(this.mapper.toDto(this.answerPracticeQuestionUseCase.execute(command)))
+    }
 
-    override fun abandonPracticeTest(id: UUID): ResponseEntity<PracticeTestDTO> = notImplemented()
-
-    // The contract is published ahead of its use cases so the SPA can work against it
-    private fun <T> notImplemented(): ResponseEntity<T> = ResponseEntity(HttpStatus.NOT_IMPLEMENTED)
+    override fun abandonPracticeTest(id: UUID): ResponseEntity<PracticeTestDTO> {
+        val test = this.abandonPracticeTestUseCase.execute(AbandonPracticeTestCommand(id))
+        return ResponseEntity.ok(this.mapper.toDto(test))
+    }
 }

@@ -3,6 +3,7 @@ package com.proactivedevs.lessoner.application.ports.input.commands.deleteentry
 import com.proactivedevs.lessoner.application.ports.output.classsession.ClassSessionRepository
 import com.proactivedevs.lessoner.application.ports.output.entry.EntryRepository
 import com.proactivedevs.lessoner.application.ports.output.owner.CurrentOwner
+import com.proactivedevs.lessoner.application.practice.PracticeInvalidation
 import com.proactivedevs.lessoner.domain.entry.EntryId
 import com.proactivedevs.lessoner.domain.exceptions.ErrorCode
 import com.proactivedevs.lessoner.domain.exceptions.FunctionalException
@@ -27,12 +28,14 @@ class DeleteEntryHandlerTest {
     private val entryRepository = mockk<EntryRepository>()
     private val classSessionRepository = mockk<ClassSessionRepository>()
     private val currentOwner = mockk<CurrentOwner>()
+    private val practiceInvalidation = mockk<PracticeInvalidation>(relaxed = true)
     private val now = Instant.parse("2026-11-21T10:00:00Z")
     private val handler =
         DeleteEntryHandler(
             this.entryRepository,
             this.classSessionRepository,
             this.currentOwner,
+            this.practiceInvalidation,
             Clock.fixed(this.now, ZoneOffset.UTC),
         )
     private val owner = Instancio.create(OwnerId::class.java)
@@ -57,8 +60,10 @@ class DeleteEntryHandlerTest {
         // Then
         verifyOrder {
             classSessionRepository.lockOwner(owner)
+            practiceInvalidation.lock(owner)
             entryRepository.markDeleted(owner, id, now)
             entryRepository.purgeDeletedExcept(owner, id)
+            practiceInvalidation.skip(owner, id)
         }
     }
 
@@ -73,5 +78,7 @@ class DeleteEntryHandlerTest {
                 assertThat(it.code).isEqualTo(ErrorCode.ENTRY_NOT_FOUND.code)
             }
         verify(exactly = 0) { entryRepository.purgeDeletedExcept(any(), any()) }
+        verify(exactly = 0) { practiceInvalidation.skip(any(), any()) }
+        verify(exactly = 0) { practiceInvalidation.forget(any(), any()) }
     }
 }

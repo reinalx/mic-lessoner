@@ -3,6 +3,7 @@ package com.proactivedevs.lessoner.application.ports.input.commands.editentry
 import com.proactivedevs.lessoner.application.ports.output.classsession.ClassSessionRepository
 import com.proactivedevs.lessoner.application.ports.output.entry.EntryRepository
 import com.proactivedevs.lessoner.application.ports.output.owner.CurrentOwner
+import com.proactivedevs.lessoner.application.practice.PracticeInvalidation
 import com.proactivedevs.lessoner.application.readmodels.entry.TaggedEntries
 import com.proactivedevs.lessoner.application.readmodels.entry.TaggedEntry
 import com.proactivedevs.lessoner.domain.entry.ClassSessionChange
@@ -26,6 +27,7 @@ class EditEntryHandler(
     private val classSessionRepository: ClassSessionRepository,
     private val currentOwner: CurrentOwner,
     private val taggedEntries: TaggedEntries,
+    private val practiceInvalidation: PracticeInvalidation,
     private val clock: Clock,
 ) : EditEntryUseCase {
     @Transactional
@@ -34,6 +36,7 @@ class EditEntryHandler(
         val classSession = command.classSession.toChange()
         val move = classSession as? ClassSessionChange.MoveTo
         move?.let { this.classSessionRepository.lockOwner(ownerId) }
+        if (command.originalText != null || command.correctedText != null) this.practiceInvalidation.lock(ownerId)
         val entry =
             this.entryRepository.findForUpdate(ownerId, EntryId(command.entryId))
                 ?: throw FunctionalException(ErrorCode.ENTRY_NOT_FOUND)
@@ -44,6 +47,9 @@ class EditEntryHandler(
 
         val edited = entry.edit(toEdit(command, tagIds, classSession), this.clock.instant())
         if (edited != entry) this.entryRepository.update(edited)
+        if (edited.originalText != entry.originalText || edited.correctedText != entry.correctedText) {
+            this.practiceInvalidation.forget(ownerId, entry.id)
+        }
         return tags?.let { TaggedEntry(edited, it) } ?: this.taggedEntries.of(ownerId, edited)
     }
 

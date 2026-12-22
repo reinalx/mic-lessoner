@@ -1,27 +1,142 @@
 package com.proactivedevs.lessoner.infrastructure.postgresql.adapters
 
 import com.proactivedevs.lessoner.application.ports.output.practice.PracticeRepository
+import com.proactivedevs.lessoner.domain.entry.Entry
+import com.proactivedevs.lessoner.domain.entry.EntryId
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import com.proactivedevs.lessoner.domain.practice.NextReview
+import com.proactivedevs.lessoner.domain.practice.PracticeCandidate
+import com.proactivedevs.lessoner.domain.practice.PracticeTest
+import com.proactivedevs.lessoner.domain.practice.PracticeTestId
 import com.proactivedevs.lessoner.domain.practice.PracticeTestProgress
 import com.proactivedevs.lessoner.domain.practice.ReviewCounts
+import com.proactivedevs.lessoner.domain.practice.ReviewItem
+import com.proactivedevs.lessoner.domain.tag.TagId
 import com.proactivedevs.lessoner.infrastructure.postgresql.entities.QEntryDb
 import com.proactivedevs.lessoner.infrastructure.postgresql.entities.QPracticeTestDb
 import com.proactivedevs.lessoner.infrastructure.postgresql.entities.QReviewItemDb
+import com.proactivedevs.lessoner.infrastructure.postgresql.mappers.EntryMapper
 import com.proactivedevs.lessoner.infrastructure.postgresql.mappers.PracticeMapper
+import com.proactivedevs.lessoner.infrastructure.postgresql.repositories.PracticeTestJpaRepository
+import com.proactivedevs.lessoner.infrastructure.postgresql.repositories.ReviewItemJpaRepository
 import com.querydsl.core.types.dsl.BooleanExpression
 import com.querydsl.core.types.dsl.CaseBuilder
+import com.querydsl.core.types.dsl.Expressions
 import com.querydsl.core.types.dsl.NumberExpression
+import com.querydsl.jpa.JPAExpressions
 import com.querydsl.jpa.impl.JPAQueryFactory
+import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.stereotype.Repository
 import java.time.Instant
 import java.time.ZoneId
+import java.util.UUID
 
 @Repository
 class PracticePostgresqlAdapter(
     private val queryFactory: JPAQueryFactory,
     private val mapper: PracticeMapper,
+    private val entryMapper: EntryMapper,
+    private val testRepository: PracticeTestJpaRepository,
+    private val reviewItemRepository: ReviewItemJpaRepository,
+    private val jdbcTemplate: JdbcTemplate,
 ) : PracticeRepository {
+    override fun lockOwner(ownerId: OwnerId) {
+        this.jdbcTemplate.queryForObject(
+            "select pg_advisory_xact_lock(hashtextextended(?, 0))::text",
+            String::class.java,
+            "practice:${ownerId.value}",
+        )
+    }
+
+    override fun findDueCandidates(
+        ownerId: OwnerId,
+        endOfToday: Instant,
+    ): List<PracticeCandidate> =
+        this.queryFactory
+            .select(ENTRY, REVIEW_ITEM)
+            .from(ENTRY)
+            .leftJoin(REVIEW_ITEM)
+            .on(REVIEW_ITEM.entryId.eq(ENTRY.id))
+            .leftJoin(ENTRY.tagIds)
+            .fetchJoin()
+            .where(
+                ENTRY.ownerId.eq(ownerId.value),
+                REVIEW_ITEM.entryId.isNull.or(REVIEW_ITEM.dueAt.lt(endOfToday)),
+            ).fetch()
+            .distinctBy { it.get(ENTRY)?.id }
+            .map { row ->
+                PracticeCandidate(
+                    this.entryMapper.toDomain(requireNotNull(row.get(ENTRY))),
+                    row.get(REVIEW_ITEM)?.let(this.mapper::toReviewItem),
+                )
+            }
+
+    override fun findDistractorSources(
+        ownerId: OwnerId,
+        tagIds: Set<TagId>,
+    ): List<Entry> {
+        if (tagIds.isEmpty()) return emptyList()
+        val tagged = QEntryDb("tagged")
+        val tagId = Expressions.comparablePath(UUID::class.java, "tagId")
+        return this.queryFactory
+            .selectFrom(ENTRY)
+            .leftJoin(ENTRY.tagIds)
+            .fetchJoin()
+            .where(
+                ENTRY.ownerId.eq(ownerId.value),
+                ENTRY.id.`in`(
+                    JPAExpressions
+                        .select(tagged.id)
+                        .from(tagged)
+                        .join(tagged.tagIds, tagId)
+                        .where(tagId.`in`(tagIds.map { it.value })),
+                ),
+            ).orderBy(ENTRY.createdAt.asc(), ENTRY.id.asc())
+            .fetch()
+            .distinctBy { it.id }
+            .map(this.entryMapper::toDomain)
+    }
+
+    override fun findTest(
+        ownerId: OwnerId,
+        id: PracticeTestId,
+    ): PracticeTest? = this.testRepository.findByIdAndOwnerId(id.value, ownerId.value)?.let(this.mapper::toPracticeTest)
+
+    override fun findTestForUpdate(
+        ownerId: OwnerId,
+        id: PracticeTestId,
+    ): PracticeTest? = this.testRepository.findForUpdate(id.value, ownerId.value)?.let(this.mapper::toPracticeTest)
+
+    override fun findTestInProgressForUpdate(ownerId: OwnerId): PracticeTest? =
+        this.testRepository.findInProgressForUpdate(ownerId.value)?.let(this.mapper::toPracticeTest)
+
+    override fun saveTest(test: PracticeTest) {
+        this.testRepository.save(this.mapper.toDb(test))
+    }
+
+    override fun deleteTest(id: PracticeTestId) {
+        this.testRepository.deleteById(id.value)
+    }
+
+    override fun findReviewItem(
+        ownerId: OwnerId,
+        entryId: EntryId,
+    ): ReviewItem? =
+        this.reviewItemRepository
+            .findByEntryIdAndOwnerId(entryId.value, ownerId.value)
+            ?.let(this.mapper::toReviewItem)
+
+    override fun saveReviewItem(item: ReviewItem) {
+        this.reviewItemRepository.save(this.mapper.toDb(item))
+    }
+
+    override fun deleteReviewItem(
+        ownerId: OwnerId,
+        entryId: EntryId,
+    ) {
+        this.reviewItemRepository.deleteByEntryIdAndOwnerId(entryId.value, ownerId.value)
+    }
+
     override fun countReviews(
         ownerId: OwnerId,
         endOfToday: Instant,
