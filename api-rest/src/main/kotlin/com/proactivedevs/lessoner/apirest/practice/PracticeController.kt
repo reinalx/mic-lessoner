@@ -5,6 +5,7 @@ import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeAnswerR
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeAnswerResultDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeSummaryDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeTestDTO
+import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeTestResultDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.StartPracticeTestRequestDTO
 import com.proactivedevs.lessoner.apirest.parameters.regionZone
 import com.proactivedevs.lessoner.application.ports.input.commands.abandonpracticetest.AbandonPracticeTestCommand
@@ -16,6 +17,8 @@ import com.proactivedevs.lessoner.application.ports.input.queries.getpracticesum
 import com.proactivedevs.lessoner.application.ports.input.queries.getpracticesummary.GetPracticeSummaryUseCase
 import com.proactivedevs.lessoner.application.ports.input.queries.getpracticetest.GetPracticeTestQuery
 import com.proactivedevs.lessoner.application.ports.input.queries.getpracticetest.GetPracticeTestUseCase
+import com.proactivedevs.lessoner.application.ports.input.queries.getpracticetestresult.GetPracticeTestResultQuery
+import com.proactivedevs.lessoner.application.ports.input.queries.getpracticetestresult.GetPracticeTestResultUseCase
 import org.springframework.http.HttpStatus
 import org.springframework.http.ResponseEntity
 import org.springframework.web.bind.annotation.RestController
@@ -28,6 +31,7 @@ class PracticeController(
     private val getPracticeTestUseCase: GetPracticeTestUseCase,
     private val answerPracticeQuestionUseCase: AnswerPracticeQuestionUseCase,
     private val abandonPracticeTestUseCase: AbandonPracticeTestUseCase,
+    private val getPracticeTestResultUseCase: GetPracticeTestResultUseCase,
     private val mapper: PracticeRestMapper,
 ) : PracticeApi {
     override fun getPracticeSummary(timeZone: String): ResponseEntity<PracticeSummaryDTO> {
@@ -46,6 +50,11 @@ class PracticeController(
 
     override fun getPracticeTest(id: UUID): ResponseEntity<PracticeTestDTO> =
         ResponseEntity.ok(this.mapper.toDto(this.getPracticeTestUseCase.execute(GetPracticeTestQuery(id))))
+
+    override fun getPracticeTestResult(id: UUID): ResponseEntity<PracticeTestResultDTO> {
+        val detail = this.getPracticeTestResultUseCase.execute(GetPracticeTestResultQuery(id))
+        return ResponseEntity.ok(this.mapper.toDto(detail))
+    }
 
     override fun answerPracticeQuestion(
         id: UUID,

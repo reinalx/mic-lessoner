@@ -11,8 +11,13 @@ import com.proactivedevs.lessoner.application.ports.input.queries.getpracticesum
 import com.proactivedevs.lessoner.application.ports.input.queries.getpracticesummary.GetPracticeSummaryUseCase
 import com.proactivedevs.lessoner.application.ports.input.queries.getpracticetest.GetPracticeTestQuery
 import com.proactivedevs.lessoner.application.ports.input.queries.getpracticetest.GetPracticeTestUseCase
+import com.proactivedevs.lessoner.application.ports.input.queries.getpracticetestresult.GetPracticeTestResultQuery
+import com.proactivedevs.lessoner.application.ports.input.queries.getpracticetestresult.GetPracticeTestResultUseCase
+import com.proactivedevs.lessoner.application.readmodels.practice.PracticeTestResultDetail
 import com.proactivedevs.lessoner.domain.entry.Entry
 import com.proactivedevs.lessoner.domain.entry.EntryText
+import com.proactivedevs.lessoner.domain.exceptions.ErrorCode
+import com.proactivedevs.lessoner.domain.exceptions.FunctionalException
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import com.proactivedevs.lessoner.domain.practice.NextReview
 import com.proactivedevs.lessoner.domain.practice.PracticeSummary
@@ -22,6 +27,7 @@ import com.proactivedevs.lessoner.domain.practice.PracticeTestProgress
 import com.proactivedevs.lessoner.domain.practice.QuestionDraft
 import com.proactivedevs.lessoner.domain.practice.ReviewCounts
 import com.proactivedevs.lessoner.domain.practice.Step
+import com.proactivedevs.lessoner.domain.practice.exercise.Exercise
 import com.proactivedevs.lessoner.domain.practice.exercise.ExerciseFactory
 import com.proactivedevs.lessoner.domain.practice.exercise.GapMode
 import io.mockk.clearMocks
@@ -71,6 +77,9 @@ class PracticeControllerTest {
     @Autowired
     private lateinit var abandonPracticeTestUseCase: AbandonPracticeTestUseCase
 
+    @Autowired
+    private lateinit var getPracticeTestResultUseCase: GetPracticeTestResultUseCase
+
     private val owner = OwnerId(UUID.randomUUID())
     private val now = Instant.parse("2026-12-10T17:00:00Z")
     private val query = GetPracticeSummaryQuery(ZoneId.of("Europe/Madrid"))
@@ -84,6 +93,7 @@ class PracticeControllerTest {
             getPracticeTestUseCase,
             answerPracticeQuestionUseCase,
             abandonPracticeTestUseCase,
+            getPracticeTestResultUseCase,
         )
     }
 
@@ -323,6 +333,75 @@ class PracticeControllerTest {
         }
     }
 
+    @Test
+    fun getPracticeTestResult_respondsTheTotalsAndEveryAnswer() {
+        val kept = entry("I am agree with you.", "I agree with you.")
+        val deleted = entry("Yesterday I have gone to the shop.", "Yesterday I went to the shop.")
+        var test =
+            PracticeTest.prepare(
+                owner,
+                listOf(kept, deleted).map {
+                    QuestionDraft(it, ExerciseFactory.create(it, emptyList(), GapMode.CHOICE, Random(1)))
+                },
+                now,
+            )
+        test.questions.forEach { question ->
+            val response =
+                when (val exercise = question.exercise) {
+                    is Exercise.ChooseCorrect -> listOf(exercise.sentences[exercise.correctIndex])
+                    is Exercise.FillGap -> exercise.gaps.map { it.answer }
+                }
+            test = test.answer(question.id, Step.CHOOSE, response, Duration.ofMillis(5_000), null, now).test
+        }
+        every { getPracticeTestResultUseCase.execute(GetPracticeTestResultQuery(test.id.value)) } returns
+            PracticeTestResultDetail(test.result(), setOf(checkNotNull(kept.id)))
+
+        mockMvc.get("/api/practice/tests/${test.id.value}/result").andExpect {
+            status { isOk() }
+            jsonPath("$.id") { value(test.id.value.toString()) }
+            jsonPath("$.status") { value("COMPLETED") }
+            jsonPath("$.finishedAt") { value("2026-12-10T17:00:00Z") }
+            jsonPath("$.questions") { value(2) }
+            jsonPath("$.answered") { value(2) }
+            jsonPath("$.correct") { value(2) }
+            jsonPath("$.correctWithHint") { value(0) }
+            jsonPath("$.wrong") { value(0) }
+            jsonPath("$.scorePercentage") { value(100) }
+            jsonPath("$.perfect") { value(true) }
+            jsonPath("$.elapsedMs") { value(10_000) }
+            jsonPath("$.answers[0].questionId") {
+                value(
+                    test.questions[0]
+                        .id.value
+                        .toString(),
+                )
+            }
+            jsonPath("$.answers[0].entryId") { value(kept.id.value.toString()) }
+            jsonPath("$.answers[0].entryType") { value("ERROR") }
+            jsonPath("$.answers[0].grade") { value("CORRECT") }
+            jsonPath("$.answers[0].sentence") { value("I agree with you.") }
+            jsonPath("$.answers[0].mastered") { value(false) }
+            jsonPath("$.answers[0].restarted") { value(false) }
+            jsonPath("$.answers[1].entryId") { value(null) }
+            jsonPath("$.answers[1].response[0]") { value("went") }
+            jsonPath("$.answers[1].changes[0].start") { value(12) }
+            jsonPath("$.answers[1].changes[0].end") { value(16) }
+            content { string(containsString("\"entryId\":null")) }
+        }
+    }
+
+    @ParameterizedTest
+    @CsvSource("PRACTICE_TEST_NOT_FOUND", "PRACTICE_RESULT_NOT_FOUND")
+    fun getPracticeTestResult_withoutReviewOrResult_respondsNotFound(code: ErrorCode) {
+        every { getPracticeTestResultUseCase.execute(GetPracticeTestResultQuery(testId)) } throws
+            FunctionalException(code)
+
+        mockMvc.get("/api/practice/tests/$testId/result").andExpect {
+            status { isNotFound() }
+            jsonPath("$.code") { value(code.code) }
+        }
+    }
+
     @TestConfiguration
     class UseCases {
         @Bean
@@ -339,5 +418,8 @@ class PracticeControllerTest {
 
         @Bean
         fun abandonPracticeTestUseCase(): AbandonPracticeTestUseCase = mockk()
+
+        @Bean
+        fun getPracticeTestResultUseCase(): GetPracticeTestResultUseCase = mockk()
     }
 }

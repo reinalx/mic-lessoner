@@ -15,10 +15,12 @@ import com.proactivedevs.lessoner.domain.practice.PracticeTest
 import com.proactivedevs.lessoner.domain.practice.PracticeTestId
 import com.proactivedevs.lessoner.domain.practice.PracticeTestProgress
 import com.proactivedevs.lessoner.domain.practice.QuestionDraft
+import com.proactivedevs.lessoner.domain.practice.QuestionState
 import com.proactivedevs.lessoner.domain.practice.ReviewCounts
 import com.proactivedevs.lessoner.domain.practice.ReviewItem
 import com.proactivedevs.lessoner.domain.practice.ReviewLevel
 import com.proactivedevs.lessoner.domain.practice.Step
+import com.proactivedevs.lessoner.domain.practice.exercise.Exercise
 import com.proactivedevs.lessoner.domain.practice.exercise.ExerciseFactory
 import com.proactivedevs.lessoner.domain.practice.exercise.GapMode
 import com.proactivedevs.lessoner.domain.tag.TagId
@@ -415,6 +417,40 @@ class PracticeRepositoryIT {
         assertThat(
             this.jdbcTemplate.queryForObject("select count(*) from lessoner.practice_question", Int::class.java),
         ).isZero()
+    }
+
+    @Test
+    fun givenTheSolutionWasAskedFor_whenSavedAndRead_thenWhatWasWrittenIsKept() {
+        val entry = entry()
+        val test =
+            PracticeTest.prepare(
+                this.owner,
+                listOf(QuestionDraft(entry, ExerciseFactory.create(entry, emptyList(), GapMode.WRITE, Random(1)))),
+                this.reviewedAt,
+            )
+        inTransaction { this.repository.saveTest(test) }
+        val question = test.questions.single()
+        val attempt = List((question.exercise as Exercise.FillGap).gaps.size) { "goed" }
+        val failed = test.answer(question.id, Step.WRITE, attempt, Duration.ZERO, null, reviewedAt)
+        inTransaction { this.repository.saveTest(failed.test) }
+        val solved = failed.test.answer(question.id, Step.SOLUTION, emptyList(), Duration.ZERO, null, reviewedAt)
+
+        inTransaction { this.repository.saveTest(solved.test) }
+
+        val saved = inTransaction { this.repository.findTest(this.owner, test.id) }!!.questions.single()
+        assertThat(saved.state).isEqualTo(QuestionState.ANSWERED)
+        assertThat(saved.writtenAttempt).isEqualTo(attempt)
+    }
+
+    @Test
+    fun givenDeletedAndOtherOwnersEntries_whenFindExistingIds_thenOnlyTheLiveOnesOfTheOwner() {
+        val live = entry()
+        val deleted = entry().also { delete(it) }
+        val others = entry(ownerId = this.otherOwner)
+
+        assertThat(this.entryRepository.findExistingIds(this.owner, listOf(live.id, deleted.id, others.id)))
+            .containsExactly(live.id)
+        assertThat(this.entryRepository.findExistingIds(this.owner, emptyList())).isEmpty()
     }
 
     private fun assertWaitsFor(

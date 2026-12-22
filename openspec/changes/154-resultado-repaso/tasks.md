@@ -21,31 +21,31 @@
 
 ## 3. Caso de uso (`application`)
 
-- [ ] 3.1 `EntryRepository.findExistingIds(ownerId, ids)`, `PracticeTestResultDetail` y
+- [x] 3.1 `EntryRepository.findExistingIds(ownerId, ids)`, `PracticeTestResultDetail` y
   `GetPracticeTestResultQuery`/`UseCase`/`Handler` (design.md §3). Verificar con tests MockK + Instancio: busca con el
   propietario actual, `PRACTICE_TEST_NOT_FOUND` si no existe, y devuelve qué entradas siguen existiendo.
 
 ## 4. Persistencia (`infrastructure/lessoner-postgresql`)
 
-- [ ] 4.1 `findExistingIds` en `EntryPostgresqlAdapter`. Verificar en su IT de `boot`: deja fuera las eliminadas y las de
+- [x] 4.1 `findExistingIds` en `EntryPostgresqlAdapter`. Verificar en su IT de `boot`: deja fuera las eliminadas y las de
   otro propietario, y con una lista vacía devuelve vacío.
-- [ ] 4.2 Verificar en `PracticeRepositoryIT` que un repaso guardado tras `SOLUTION` se lee con `written_attempt`, y que un
+- [x] 4.2 Verificar en `PracticeRepositoryIT` que un repaso guardado tras `SOLUTION` se lee con `written_attempt`, y que un
   repaso cuya entrada se ha purgado se lee con `entryId` nulo y la copia de sus frases.
 
 ## 5. API REST (`api-rest`)
 
-- [ ] 5.1 `getPracticeTestResult` en `PracticeController` y su mapeo en `PracticeRestMapper`. Verificar con
+- [x] 5.1 `getPracticeTestResult` en `PracticeController` y su mapeo en `PracticeRestMapper`. Verificar con
   `PracticeControllerTest`: el JSON completo, `entryId` `null` si la entrada ya no existe, `changes` como rangos de
   `sentence` y los dos `404`.
 
 ## 6. Integración (`boot`)
 
-- [ ] 6.1 `boot/.../practice/PracticeTestResultIT` (`@IntegrationTest`) con los escenarios de la spec de este change:
+- [x] 6.1 `boot/.../practice/PracticeTestResultIT` (`@IntegrationTest`) con los escenarios de la spec de este change:
   terminado, abandonado con y sin respuestas, a medias, saltadas, ver la solución, dominadas y vuelven a empezar,
   resultado igual tras repasar, editar, eliminar, restaurar y purgar la entrada, `401` y otro propietario. Verificar que
   pasan con `./mvnw -pl boot -am verify`.
 
 ## 7. Cierre
 
-- [ ] 7.1 `./mvnw verify` en verde (Spotless/ktlint y cobertura JaCoCo incluidos) y checklist de la definición de hecho de
+- [x] 7.1 `./mvnw verify` en verde (Spotless/ktlint y cobertura JaCoCo incluidos) y checklist de la definición de hecho de
   #154 marcado.
