@@ -9,11 +9,17 @@ import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeGapDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeSummaryDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeSummaryInProgressTestDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeSummaryNextReviewDTO
+import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeTestAnswerDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeTestCurrentQuestionDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeTestDTO
+import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeTestResultDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.TextRangeDTO
 import com.proactivedevs.lessoner.application.ports.input.commands.answerpracticequestion.AnswerPracticeQuestionCommand
+import com.proactivedevs.lessoner.application.readmodels.practice.PracticeTestResultDetail
+import com.proactivedevs.lessoner.domain.entry.EntryId
+import com.proactivedevs.lessoner.domain.entry.search.TextRange
 import com.proactivedevs.lessoner.domain.practice.AnswerOutcome
+import com.proactivedevs.lessoner.domain.practice.AnsweredQuestion
 import com.proactivedevs.lessoner.domain.practice.Correction
 import com.proactivedevs.lessoner.domain.practice.NextReview
 import com.proactivedevs.lessoner.domain.practice.PracticeSummary
@@ -79,6 +85,42 @@ abstract class PracticeRestMapper {
             test = toDto(result.test),
         )
 
+    fun toDto(detail: PracticeTestResultDetail): PracticeTestResultDTO {
+        val result = detail.result
+        return PracticeTestResultDTO(
+            id = result.id.value,
+            status = PracticeTestResultDTO.Status.valueOf(result.status.name),
+            finishedAt = result.finishedAt.atOffset(ZoneOffset.UTC),
+            questions = result.questions,
+            answered = result.answered,
+            correct = result.correct,
+            correctWithHint = result.correctWithHint,
+            wrong = result.wrong,
+            scorePercentage = result.scorePercentage,
+            perfect = result.perfect,
+            elapsedMs = result.elapsed.toMillis(),
+            answers = result.answers.map { toAnswer(it, detail.existingEntries) },
+        )
+    }
+
+    private fun toAnswer(
+        answer: AnsweredQuestion,
+        existingEntries: Set<EntryId>,
+    ): PracticeTestAnswerDTO =
+        PracticeTestAnswerDTO(
+            questionId = answer.questionId.value,
+            entryId = answer.entryId?.takeIf { it in existingEntries }?.value,
+            entryType = EntryTypeDTO.valueOf(answer.entryType.name),
+            grade = PracticeTestAnswerDTO.Grade.valueOf(answer.grade.name),
+            response = answer.response,
+            sentence = answer.sentence,
+            changes = answer.changes.map(::toRange),
+            mastered = answer.mastered,
+            restarted = answer.restarted,
+        )
+
+    private fun toRange(range: TextRange): TextRangeDTO = TextRangeDTO(range.start, range.end)
+
     private fun toCurrentQuestion(
         question: Question,
         number: Int,
@@ -118,7 +160,7 @@ abstract class PracticeRestMapper {
     private fun toCorrection(correction: Correction): PracticeAnswerResultCorrectionDTO =
         PracticeAnswerResultCorrectionDTO(
             sentence = correction.sentence,
-            changes = correction.changes.map { TextRangeDTO(it.start, it.end) },
+            changes = correction.changes.map(::toRange),
             answer = correction.answer,
             explanation = correction.explanation,
         )

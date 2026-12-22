@@ -1,0 +1,35 @@
+get:
+  tags: [practice]
+  operationId: getPracticeTestResult
+  summary: Get the result of a review
+  description: >
+    Score, time and answered questions of a finished or abandoned review of the authenticated owner, as they were when
+    it was done.
+  parameters:
+    - name: id
+      in: path
+      required: true
+      schema:
+        type: string
+        format: uuid
+  responses:
+    '200':
+      description: The result of the review
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/practice/components.yml#/components/schemas/PracticeTestResult'
+    '400':
+      $ref: '../../components/errors/components.yml#/components/responses/BadRequest'
+    '401':
+      $ref: '../../components/errors/components.yml#/components/responses/Unauthorized'
+    '404':
+      description: >
+        The review does not exist or belongs to another user (PRACTICE_TEST_NOT_FOUND), or it is in progress or was
+        abandoned without answers (PRACTICE_RESULT_NOT_FOUND).
+      content:
+        application/problem+json:
+          schema:
+            $ref: '../../components/errors/components.yml#/components/schemas/Problem'
+    '500':
+      $ref: '../../components/errors/components.yml#/components/responses/InternalServerError'

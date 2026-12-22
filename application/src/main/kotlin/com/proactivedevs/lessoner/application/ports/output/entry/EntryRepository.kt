@@ -36,6 +36,11 @@ interface EntryRepository {
         id: EntryId,
     ): Entry?
 
+    fun findExistingIds(
+        ownerId: OwnerId,
+        ids: Collection<EntryId>,
+    ): Set<EntryId>
+
     fun findPage(
         ownerId: OwnerId,
         filters: EntryFilters,

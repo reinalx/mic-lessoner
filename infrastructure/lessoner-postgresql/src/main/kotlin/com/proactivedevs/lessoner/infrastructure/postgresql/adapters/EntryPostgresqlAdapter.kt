@@ -96,6 +96,18 @@ class EntryPostgresqlAdapter(
         id: EntryId,
     ): Entry? = this.jpaRepository.findByIdAndOwnerId(id.value, ownerId.value)?.let(this.mapper::toDomain)
 
+    override fun findExistingIds(
+        ownerId: OwnerId,
+        ids: Collection<EntryId>,
+    ): Set<EntryId> =
+        this.queryFactory
+            .select(ENTRY.id)
+            .from(ENTRY)
+            .where(ENTRY.ownerId.eq(ownerId.value), ENTRY.id.`in`(ids.map { it.value }))
+            .fetch()
+            .map(::EntryId)
+            .toSet()
+
     override fun findPage(
         ownerId: OwnerId,
         filters: EntryFilters,

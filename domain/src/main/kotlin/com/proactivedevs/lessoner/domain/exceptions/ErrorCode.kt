@@ -19,6 +19,7 @@ enum class ErrorCode(
     TAG_NAME_IN_USE(409, "There is already a tag with that name"),
     TAG_NAME_DELETED(409, "A deleted tag has that name"),
     PRACTICE_TEST_NOT_FOUND(404, "Practice test not found"),
+    PRACTICE_RESULT_NOT_FOUND(404, "The practice test has no result"),
     PRACTICE_QUESTION_NOT_FOUND(404, "Practice question not found"),
     NOTHING_TO_PRACTICE(409, "There is nothing to review"),
     PRACTICE_TEST_FINISHED(409, "The practice test is already finished"),
