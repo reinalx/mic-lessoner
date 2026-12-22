@@ -1,0 +1,25 @@
+apis/openapi/lessoner/openapi-rest.yml
+  s_8be520e44090d8::t_8e2446b84f4805 80-81,199-202
+apis/openapi/lessoner/v1/components/practice/components.yml
+  s_8be520e44090d8::t_07ba7c990acbba 271-379
+apis/openapi/lessoner/v1/services/practice/practice-tests-result.yml
+  s_8be520e44090d8::t_e00d7e196537fd 1-35
+openspec/changes/154-resultado-repaso/tasks.md
+  s_8be520e44090d8::t_b7f2ec66ce63e9 3
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "9b9997de4dbf6fca8a21d8936c3cc305a013d0ac",
+  "prompts": {},
+  "sessions": {
+    "s_8be520e44090d8": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_8be520e44090d8",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
