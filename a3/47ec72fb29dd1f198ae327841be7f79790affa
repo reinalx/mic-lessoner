@@ -1,0 +1,33 @@
+boot/src/test/kotlin/com/proactivedevs/lessoner/entries/EntryDetailIT.kt
+  s_f01162a1b18015::t_a62dfc12f67514 250-303
+boot/src/test/kotlin/com/proactivedevs/lessoner/persistence/PracticeRepositoryIT.kt
+  s_f01162a1b18015::t_78d9e41765e5fc 103-105,111,500-581
+boot/src/test/kotlin/com/proactivedevs/lessoner/persistence/ReviewHistoryMigrationIT.kt
+  s_f01162a1b18015::t_56d046446d8fe3 1-163
+boot/src/test/kotlin/com/proactivedevs/lessoner/practice/PracticeEntryListIT.kt
+  s_f01162a1b18015::t_476f3be5adc972 1-160
+boot/src/test/kotlin/com/proactivedevs/lessoner/practice/PracticeHistoryApiTest.kt
+  s_f01162a1b18015::t_cd5ce3f4502237 1-207
+boot/src/test/kotlin/com/proactivedevs/lessoner/practice/PracticeProgressIT.kt
+  s_f01162a1b18015::t_dba041e0b8933a 1-109
+boot/src/test/kotlin/com/proactivedevs/lessoner/practice/PracticeTestListIT.kt
+  s_f01162a1b18015::t_cda102b3b4b71e 1-102
+openspec/changes/157-historial-repasos/tasks.md
+  s_f01162a1b18015::t_7185aa6bd0d749 3,5,13,16,22,26,30,36,39,43,49,52,57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "a347ec72fb29dd1f198ae327841be7f79790affa",
+  "prompts": {},
+  "sessions": {
+    "s_f01162a1b18015": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_f01162a1b18015",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
