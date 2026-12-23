@@ -1,0 +1,45 @@
+get:
+  tags: [practice]
+  operationId: listPracticeEntries
+  summary: List the struggling or the mastered entries
+  description: >
+    STRUGGLING entries have been failed at least twice and are below level 4, the most failed first and, with the same
+    failures, the most recently reviewed first. MASTERED entries come the most recently mastered first.
+  parameters:
+    - name: filter
+      in: query
+      required: true
+      description: Which entries to list
+      schema:
+        type: string
+        enum: [STRUGGLING, MASTERED]
+    - name: page
+      in: query
+      description: Page number, starting at 0
+      schema:
+        type: integer
+        format: int32
+        minimum: 0
+        default: 0
+    - name: size
+      in: query
+      description: Entries per page
+      schema:
+        type: integer
+        format: int32
+        minimum: 1
+        maximum: 50
+        default: 20
+  responses:
+    '200':
+      description: A page of entries
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/practice/components.yml#/components/schemas/PracticeEntryPage'
+    '400':
+      $ref: '../../components/errors/components.yml#/components/responses/BadRequest'
+    '401':
+      $ref: '../../components/errors/components.yml#/components/responses/Unauthorized'
+    '500':
+      $ref: '../../components/errors/components.yml#/components/responses/InternalServerError'
