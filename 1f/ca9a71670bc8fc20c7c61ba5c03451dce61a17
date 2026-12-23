@@ -1,0 +1,27 @@
+openspec/changes/157-historial-repasos/design.md
+  s_55d23de7bde457::t_2a9554d154df77 1-166
+openspec/changes/157-historial-repasos/proposal.md
+  s_55d23de7bde457::t_8961a7f2584d94 1-56
+openspec/changes/157-historial-repasos/specs/entries/spec.md
+  s_55d23de7bde457::t_33fa11b9b9b3b7 1-46
+openspec/changes/157-historial-repasos/specs/practice/spec.md
+  s_55d23de7bde457::t_5bd94547d04dae 1-202
+openspec/changes/157-historial-repasos/tasks.md
+  s_55d23de7bde457::t_dfc46520db6080 1-58
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "1fca9a71670bc8fc20c7c61ba5c03451dce61a17",
+  "prompts": {},
+  "sessions": {
+    "s_55d23de7bde457": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_55d23de7bde457",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
