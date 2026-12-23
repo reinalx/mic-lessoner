@@ -247,4 +247,58 @@ class EntryDetailIT {
         assertThat(result.response.status).isEqualTo(401)
         assertThat(json(result)["code"].asText()).isEqualTo("UNAUTHENTICATED")
     }
+
+    private fun reviewed(id: String) {
+        this.jdbcTemplate.update(
+            "insert into lessoner.review_item " +
+                "(entry_id, owner_id, level, mastered, reviewed_at, due_at, lapses, hits) " +
+                "values (?::uuid, ?::uuid, 1, false, '2026-12-01T10:00:00Z', '2026-12-02T10:00:00Z', 5, 4)",
+            id,
+            TestAuth.OWNER_ID,
+        )
+    }
+
+    private fun review(id: String) = json(detail(id))["review"]
+
+    @Test
+    fun get_aReviewedEntry_returnsItsReviewState() {
+        val id = register()["id"].asText()
+        reviewed(id)
+
+        val review = review(id)
+
+        assertThat(review["level"].asInt()).isEqualTo(1)
+        assertThat(review["mastered"].asBoolean()).isFalse()
+        assertThat(review["dueAt"].asText()).isEqualTo("2026-12-02T10:00:00Z")
+        assertThat(review["masteredAt"].isNull).isTrue()
+        assertThat(review["correctAnswers"].asInt()).isEqualTo(4)
+        assertThat(review["wrongAnswers"].asInt()).isEqualTo(5)
+    }
+
+    @Test
+    fun get_aNewEntry_returnsANullReview() {
+        val id = register()["id"].asText()
+
+        assertThat(review(id).isNull).isTrue()
+    }
+
+    @Test
+    fun get_afterEditingASentence_returnsANullReview() {
+        val id = register()["id"].asText()
+        reviewed(id)
+
+        this.client.patch("/api/entries/$id", this.session, """{"originalText": "I has 30 years"}""")
+
+        assertThat(review(id).isNull).isTrue()
+    }
+
+    @Test
+    fun get_afterEditingOnlyTheExplanation_keepsTheReview() {
+        val id = register()["id"].asText()
+        reviewed(id)
+
+        this.client.patch("/api/entries/$id", this.session, """{"explanation": "Age goes with to be"}""")
+
+        assertThat(review(id)["wrongAnswers"].asInt()).isEqualTo(5)
+    }
 }
