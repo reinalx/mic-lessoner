@@ -1,0 +1,21 @@
+openspec/specs/entries/spec.md
+  s_3ddca2175756bc::t_58df63a5bc8448 917-918,922-925,943-959
+openspec/specs/practice/spec.md
+  s_3ddca2175756bc::t_9ab7924000dbcb 14-16,717-912
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "a26efe193d6514c4bd19255bf52599f0bc267701",
+  "prompts": {},
+  "sessions": {
+    "s_3ddca2175756bc": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_3ddca2175756bc",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
