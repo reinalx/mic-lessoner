@@ -1,0 +1,29 @@
+apis/openapi/lessoner/openapi-rest.yml
+  s_b18056c0aa875a::t_79ba63fbea425a 72-75,207-224
+apis/openapi/lessoner/v1/components/entries/components.yml
+  s_b18056c0aa875a::t_2576ee8f2ff5d1 166-167,177-184
+apis/openapi/lessoner/v1/components/practice/components.yml
+  s_b18056c0aa875a::t_97a545bee5a597 380-620
+apis/openapi/lessoner/v1/services/practice/practice-entries.yml
+  s_b18056c0aa875a::t_734e6bd41df0cb 1-45
+apis/openapi/lessoner/v1/services/practice/practice-progress.yml
+  s_b18056c0aa875a::t_923148cf180997 1-20
+apis/openapi/lessoner/v1/services/practice/practice-tests.yml
+  s_b18056c0aa875a::t_c0b36a9ac42bd1 1-46
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "8384b7fd83aa4750959085e2a1c4342486b2a6f9",
+  "prompts": {},
+  "sessions": {
+    "s_b18056c0aa875a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_b18056c0aa875a",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
