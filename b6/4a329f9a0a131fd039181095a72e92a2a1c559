@@ -1,0 +1,77 @@
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/entries/EntryRestMapper.kt
+  s_0d7979c8f5790a::t_f87a010df99a13 8,37,71-81
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/practice/PracticeController.kt
+  s_0d7979c8f5790a::t_1729af6508e5f4 6-7,10,13,20-21,28-32,46-48,51-71,107-113
+api-rest/src/main/kotlin/com/proactivedevs/lessoner/apirest/practice/PracticeRestMapper.kt
+  s_0d7979c8f5790a::t_90be49d53a6da8 3,8-9,12-15,22-23,27-28,30,36,38,42,121-184
+api-rest/src/test/kotlin/com/proactivedevs/lessoner/apirest/entries/EntriesControllerTest.kt
+  s_0d7979c8f5790a::t_984de19b53d65d 42-43,743-750,768-773,782,789
+api-rest/src/test/kotlin/com/proactivedevs/lessoner/apirest/practice/PracticeControllerTest.kt
+  s_0d7979c8f5790a::t_ae255a25fd6b7b 10-11,18-26,28,30,32,36,38,42,44,47,74,103-111,126-128,132-235,560-568
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/getentry/GetEntryHandler.kt
+  s_0d7979c8f5790a::t_4e4ebeb1932118 6,21,30-31
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/getpracticeprogress/GetPracticeProgressHandler.kt
+  s_0d7979c8f5790a::t_5f3a2dea1d7afc 1-42
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/getpracticeprogress/GetPracticeProgressQuery.kt
+  s_0d7979c8f5790a::t_2d11444ddb9b97 1-3
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/getpracticeprogress/GetPracticeProgressUseCase.kt
+  s_0d7979c8f5790a::t_cbb7a1e6066683 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listpracticeentries/ListPracticeEntriesHandler.kt
+  s_0d7979c8f5790a::t_3ccdb40ebe25ae 1-25
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listpracticeentries/ListPracticeEntriesQuery.kt
+  s_0d7979c8f5790a::t_03806d4f0c0a87 1-9
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listpracticeentries/ListPracticeEntriesUseCase.kt
+  s_0d7979c8f5790a::t_0b7b33b6009e99 1-8
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listpracticetests/ListPracticeTestsHandler.kt
+  s_0d7979c8f5790a::t_ef3ad395b2050c 1-41
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listpracticetests/ListPracticeTestsQuery.kt
+  s_0d7979c8f5790a::t_05110abc0adc36 1-9
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listpracticetests/ListPracticeTestsUseCase.kt
+  s_0d7979c8f5790a::t_cdbbe36a891c28 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/output/practice/PracticeRepository.kt
+  s_0d7979c8f5790a::t_14c0b7b663e5fa 3-5,11,14,82-116
+application/src/main/kotlin/com/proactivedevs/lessoner/application/readmodels/entry/EntryDetail.kt
+  s_0d7979c8f5790a::t_8ac6205df1b91d 4,9
+application/src/main/kotlin/com/proactivedevs/lessoner/application/readmodels/practice/EntriesByLevel.kt
+  s_0d7979c8f5790a::t_df070ad5a585f2 1-9
+application/src/main/kotlin/com/proactivedevs/lessoner/application/readmodels/practice/PastTestCounts.kt
+  s_0d7979c8f5790a::t_7f2e5d0ea58ae7 1-8
+application/src/main/kotlin/com/proactivedevs/lessoner/application/readmodels/practice/PracticeProgress.kt
+  s_0d7979c8f5790a::t_a5864d601c5c1d 1-22
+application/src/main/kotlin/com/proactivedevs/lessoner/application/readmodels/practice/PracticeTestList.kt
+  s_0d7979c8f5790a::t_fc687535fa1745 1-16
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/getentry/GetEntryHandlerTest.kt
+  s_0d7979c8f5790a::t_99aea3cecebe7e 6,16-18,35,42,67,77,84-85,95
+application/src/test/kotlin/com/proactivedevs/lessoner/application/practice/PracticeHistoryHandlersTest.kt
+  s_0d7979c8f5790a::t_a6dd88bf38a3e4 1-137
+boot/src/test/kotlin/com/proactivedevs/lessoner/practice/PracticeSummaryIT.kt
+  s_0d7979c8f5790a::t_64d1c5085963f8 121-123,130,140-142,148
+boot/src/test/kotlin/com/proactivedevs/lessoner/practice/PracticeTestIT.kt
+  s_0d7979c8f5790a::t_689a82fe9c3ca8 124-126,134
+boot/src/test/kotlin/com/proactivedevs/lessoner/practice/PracticeTestResultIT.kt
+  s_0d7979c8f5790a::t_44fc89327a5c79 93-95,102,329-330
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/adapters/PracticePostgresqlAdapter.kt
+  s_0d7979c8f5790a::t_6d527f70d63c6a 4-6,10,13,16,18-19,22-23,26,33,42,205-378,411
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/entities/ReviewItemDb.kt
+  s_0d7979c8f5790a::t_bc2f614e9ce759 22-23
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/mappers/PracticeMapper.kt
+  s_0d7979c8f5790a::t_0ac15a4229ae73 49-50,66-67
+infrastructure/lessoner-postgresql/src/main/resources/db/migration/V202612231000__add_review_hits_and_mastered_at.sql
+  s_0d7979c8f5790a::t_5ae4699d214bdd 1-29
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "b64a329f9a0a131fd039181095a72e92a2a1c559",
+  "prompts": {},
+  "sessions": {
+    "s_0d7979c8f5790a": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_0d7979c8f5790a",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
