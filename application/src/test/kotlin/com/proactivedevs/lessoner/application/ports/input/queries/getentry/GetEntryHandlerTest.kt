@@ -3,6 +3,7 @@ package com.proactivedevs.lessoner.application.ports.input.queries.getentry
 import com.proactivedevs.lessoner.application.ports.output.classsession.ClassSessionRepository
 import com.proactivedevs.lessoner.application.ports.output.entry.EntryRepository
 import com.proactivedevs.lessoner.application.ports.output.owner.CurrentOwner
+import com.proactivedevs.lessoner.application.ports.output.practice.PracticeRepository
 import com.proactivedevs.lessoner.application.ports.output.tag.TagRepository
 import com.proactivedevs.lessoner.application.readmodels.entry.TaggedEntries
 import com.proactivedevs.lessoner.domain.classsession.ClassSession
@@ -12,6 +13,9 @@ import com.proactivedevs.lessoner.domain.entry.EntryText
 import com.proactivedevs.lessoner.domain.exceptions.ErrorCode
 import com.proactivedevs.lessoner.domain.exceptions.FunctionalException
 import com.proactivedevs.lessoner.domain.owner.OwnerId
+import com.proactivedevs.lessoner.domain.practice.MemoryState
+import com.proactivedevs.lessoner.domain.practice.ReviewItem
+import com.proactivedevs.lessoner.domain.practice.ReviewLevel
 import com.proactivedevs.lessoner.domain.tag.Tag
 import com.proactivedevs.lessoner.domain.tag.TagName
 import io.mockk.every
@@ -28,12 +32,14 @@ class GetEntryHandlerTest {
     private val classSessionRepository = mockk<ClassSessionRepository>()
     private val tagRepository = mockk<TagRepository>()
     private val currentOwner = mockk<CurrentOwner>()
+    private val practiceRepository = mockk<PracticeRepository>()
     private val handler =
         GetEntryHandler(
             this.entryRepository,
             this.classSessionRepository,
             this.currentOwner,
             TaggedEntries(this.tagRepository),
+            this.practiceRepository,
         )
     private val owner = OwnerId(UUID.randomUUID())
     private val now = Instant.parse("2026-11-21T19:05:00Z")
@@ -58,6 +64,7 @@ class GetEntryHandlerTest {
         every { currentOwner.get() } returns owner
         every { entryRepository.findById(owner, entry.id) } returns entry
         every { classSessionRepository.findById(owner, session.id) } returns session
+        every { practiceRepository.findReviewItem(owner, entry.id) } returns null
         every { tagRepository.findAllByIds(owner, setOf(grammar.id)) } returns listOf(grammar)
 
         // When
@@ -67,12 +74,15 @@ class GetEntryHandlerTest {
         assertThat(detail.tagged.entry).isEqualTo(entry)
         assertThat(detail.tagged.tags).containsExactly(grammar)
         assertThat(detail.classSession).isEqualTo(session)
+        assertThat(detail.review).isNull()
     }
 
     @Test
     fun givenEntryWithoutClass_whenExecute_thenDoesNotLookForAClass() {
         // Given
         val entry = entry(null)
+        val memory = MemoryState.reviewed(ReviewLevel(2), false, now)
+        every { practiceRepository.findReviewItem(owner, entry.id) } returns ReviewItem(entry.id, owner, memory)
         every { currentOwner.get() } returns owner
         every { entryRepository.findById(owner, entry.id) } returns entry
         every { tagRepository.findAllByIds(owner, setOf(grammar.id)) } returns listOf(grammar)
@@ -82,6 +92,7 @@ class GetEntryHandlerTest {
 
         // Then
         assertThat(detail.classSession).isNull()
+        assertThat(detail.review).isEqualTo(memory)
         verify(exactly = 0) { classSessionRepository.findById(any(), any()) }
     }
 

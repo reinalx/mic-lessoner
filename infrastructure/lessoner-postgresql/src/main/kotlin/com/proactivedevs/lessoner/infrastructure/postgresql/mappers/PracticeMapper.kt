@@ -46,6 +46,8 @@ abstract class PracticeMapper {
             lapses = db.lapses,
             writingFailureStreak = db.writingFailureStreak.toInt(),
             recoveryHits = db.recoveryHits.toInt(),
+            hits = db.hits,
+            masteredAt = db.masteredAt,
         )
 
     fun toDb(item: ReviewItem): ReviewItemDb =
@@ -61,6 +63,8 @@ abstract class PracticeMapper {
             lapses = item.memory.lapses,
             writingFailureStreak = item.memory.writingFailureStreak.toShort(),
             recoveryHits = item.memory.recoveryHits.toShort(),
+            hits = item.memory.hits,
+            masteredAt = item.memory.masteredAt,
         )
 
     fun toPracticeTest(db: PracticeTestDb): PracticeTest =

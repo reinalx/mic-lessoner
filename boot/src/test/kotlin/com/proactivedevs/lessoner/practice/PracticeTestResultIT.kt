@@ -90,14 +90,16 @@ class PracticeTestResultIT {
         entry().also {
             val dueAt = this.now.minusSeconds(1)
             this.jdbcTemplate.update(
-                "insert into lessoner.review_item (entry_id, owner_id, level, mastered, reviewed_at, due_at) " +
-                    "values (?, ?, ?, ?, ?, ?)",
+                "insert into lessoner.review_item " +
+                    "(entry_id, owner_id, level, mastered, reviewed_at, due_at, mastered_at) " +
+                    "values (?, ?, ?, ?, ?, ?, ?)",
                 it.id.value,
                 it.ownerId.value,
                 level,
                 mastered,
                 Timestamp.from(dueAt.minus(Duration.ofDays(1))),
                 Timestamp.from(dueAt),
+                Timestamp.from(dueAt.minus(Duration.ofDays(1))).takeIf { mastered },
             )
         }
 
@@ -324,7 +326,8 @@ class PracticeTestResultIT {
         val before = result(test)
 
         this.jdbcTemplate.update(
-            "update lessoner.review_item set reviewed_at = reviewed_at - interval '90 days', due_at = now() - interval '1 day'",
+            "update lessoner.review_item " +
+                "set reviewed_at = reviewed_at - interval '90 days', due_at = now() - interval '1 day'",
         )
         answerAll(start(), wrong = setOf(kept))
         assertThat(result(test)).isEqualTo(before)

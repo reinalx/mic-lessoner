@@ -118,14 +118,16 @@ class PracticeSummaryIT {
     ) {
         val memory = MemoryState.reviewed(ReviewLevel.LAST, mastered, this.now.minus(Duration.ofDays(days)))
         this.jdbcTemplate.update(
-            "insert into lessoner.review_item (entry_id, owner_id, level, mastered, reviewed_at, due_at) " +
-                "values (?, ?, ?, ?, ?, ?)",
+            "insert into lessoner.review_item " +
+                "(entry_id, owner_id, level, mastered, reviewed_at, due_at, mastered_at) " +
+                "values (?, ?, ?, ?, ?, ?, ?)",
             entry.id.value,
             entry.ownerId.value,
             memory.level.value,
             memory.mastered,
             Timestamp.from(memory.reviewedAt),
             Timestamp.from(memory.dueAt),
+            Timestamp.from(memory.reviewedAt).takeIf { mastered },
         )
     }
 
@@ -135,13 +137,15 @@ class PracticeSummaryIT {
         mastered: Boolean = false,
     ) {
         this.jdbcTemplate.update(
-            "insert into lessoner.review_item (entry_id, owner_id, level, mastered, reviewed_at, due_at) " +
-                "values (?, ?, 5, ?, ?, ?)",
+            "insert into lessoner.review_item " +
+                "(entry_id, owner_id, level, mastered, reviewed_at, due_at, mastered_at) " +
+                "values (?, ?, 5, ?, ?, ?, ?)",
             entry.id.value,
             entry.ownerId.value,
             mastered,
             Timestamp.from(dueAt.minus(Duration.ofDays(30))),
             Timestamp.from(dueAt),
+            Timestamp.from(dueAt.minus(Duration.ofDays(30))).takeIf { mastered },
         )
     }
 
