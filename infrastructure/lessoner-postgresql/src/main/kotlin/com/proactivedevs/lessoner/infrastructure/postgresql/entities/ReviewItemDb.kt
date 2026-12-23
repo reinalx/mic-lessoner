@@ -19,4 +19,6 @@ class ReviewItemDb(
     var lapses: Int = 0,
     var writingFailureStreak: Short = 0,
     var recoveryHits: Short = 0,
+    var hits: Int = 0,
+    var masteredAt: Instant? = null,
 )

@@ -1,0 +1,20 @@
+get:
+  tags: [practice]
+  operationId: getPracticeProgress
+  summary: See the progress of the reviews
+  description: >
+    How many entries of the authenticated owner are new, at each level and mastered, the results of the last completed
+    reviews, the entries that struggle the most and the last reviews.
+  responses:
+    '200':
+      description: The progress of the reviews
+      content:
+        application/json:
+          schema:
+            $ref: '../../components/practice/components.yml#/components/schemas/PracticeProgress'
+    '400':
+      $ref: '../../components/errors/components.yml#/components/responses/BadRequest'
+    '401':
+      $ref: '../../components/errors/components.yml#/components/responses/Unauthorized'
+    '500':
+      $ref: '../../components/errors/components.yml#/components/responses/InternalServerError'

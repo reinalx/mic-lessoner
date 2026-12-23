@@ -1,30 +1,45 @@
 package com.proactivedevs.lessoner.apirest.practice
 
+import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryReviewDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryTypeDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeAnswerRequestDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeAnswerResultCorrectionDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeAnswerResultDTO
+import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeEntryDTO
+import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeEntryPageDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeExerciseDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeGapDTO
+import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeLevelDTO
+import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeMonthDTO
+import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeProgressDTO
+import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeProgressResultsDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeSummaryDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeSummaryInProgressTestDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeSummaryNextReviewDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeTestAnswerDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeTestCurrentQuestionDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeTestDTO
+import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeTestOverviewDTO
+import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeTestPageDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.PracticeTestResultDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.TextRangeDTO
 import com.proactivedevs.lessoner.application.ports.input.commands.answerpracticequestion.AnswerPracticeQuestionCommand
+import com.proactivedevs.lessoner.application.readmodels.practice.PracticeProgress
+import com.proactivedevs.lessoner.application.readmodels.practice.PracticeTestList
 import com.proactivedevs.lessoner.application.readmodels.practice.PracticeTestResultDetail
+import com.proactivedevs.lessoner.application.utils.searchs.SearchResult
 import com.proactivedevs.lessoner.domain.entry.EntryId
 import com.proactivedevs.lessoner.domain.entry.search.TextRange
 import com.proactivedevs.lessoner.domain.practice.AnswerOutcome
 import com.proactivedevs.lessoner.domain.practice.AnsweredQuestion
 import com.proactivedevs.lessoner.domain.practice.Correction
+import com.proactivedevs.lessoner.domain.practice.MemoryState
 import com.proactivedevs.lessoner.domain.practice.NextReview
+import com.proactivedevs.lessoner.domain.practice.PracticeEntry
 import com.proactivedevs.lessoner.domain.practice.PracticeSummary
 import com.proactivedevs.lessoner.domain.practice.PracticeTest
 import com.proactivedevs.lessoner.domain.practice.PracticeTestId
+import com.proactivedevs.lessoner.domain.practice.PracticeTestOverview
 import com.proactivedevs.lessoner.domain.practice.PracticeTestProgress
 import com.proactivedevs.lessoner.domain.practice.Question
 import com.proactivedevs.lessoner.domain.practice.QuestionState
@@ -102,6 +117,70 @@ abstract class PracticeRestMapper {
             answers = result.answers.map { toAnswer(it, detail.existingEntries) },
         )
     }
+
+    fun toDto(progress: PracticeProgress): PracticeProgressDTO =
+        PracticeProgressDTO(
+            newEntries = progress.newEntries,
+            levels = progress.levels.map { PracticeLevelDTO(it.level.value, it.entries) },
+            masteredEntries = progress.masteredEntries,
+            results =
+                progress.results?.let {
+                    PracticeProgressResultsDTO(it.completedTests, it.scorePercentage, it.tests.map(::toOverview))
+                },
+            strugglingEntries = progress.strugglingEntries,
+            topStruggling = progress.topStruggling.map(::toEntry),
+            finishedTests = progress.finishedTests,
+            lastTests = progress.lastTests.map(::toOverview),
+        )
+
+    fun toDto(list: PracticeTestList): PracticeTestPageDTO =
+        PracticeTestPageDTO(
+            items = list.page.items.map(::toOverview),
+            months = list.months.map { PracticeMonthDTO(it.month.toString(), it.testCount) },
+            abandonedTests = list.abandonedTests,
+            page = list.page.page,
+            propertySize = list.page.size,
+            totalElements = list.page.totalElements,
+            totalPages = list.page.totalPages,
+        )
+
+    fun toDto(page: SearchResult<PracticeEntry>): PracticeEntryPageDTO =
+        PracticeEntryPageDTO(
+            items = page.items.map(::toEntry),
+            page = page.page,
+            propertySize = page.size,
+            totalElements = page.totalElements,
+            totalPages = page.totalPages,
+        )
+
+    private fun toOverview(test: PracticeTestOverview): PracticeTestOverviewDTO =
+        PracticeTestOverviewDTO(
+            id = test.id.value,
+            status = PracticeTestOverviewDTO.Status.valueOf(test.status.name),
+            finishedAt = test.finishedAt.atOffset(ZoneOffset.UTC),
+            questions = test.questions,
+            answered = test.answered,
+            scorePercentage = test.scorePercentage,
+            elapsedMs = test.elapsed.toMillis(),
+        )
+
+    private fun toEntry(entry: PracticeEntry): PracticeEntryDTO =
+        PracticeEntryDTO(
+            entryId = entry.entryId.value,
+            sentence = entry.sentence,
+            changes = entry.changes.map(::toRange),
+            review = toReview(entry.memory),
+        )
+
+    private fun toReview(memory: MemoryState): EntryReviewDTO =
+        EntryReviewDTO(
+            level = memory.level.value,
+            mastered = memory.mastered,
+            dueAt = memory.dueAt.atOffset(ZoneOffset.UTC),
+            masteredAt = memory.masteredAt?.atOffset(ZoneOffset.UTC),
+            correctAnswers = memory.hits,
+            wrongAnswers = memory.lapses,
+        )
 
     private fun toAnswer(
         answer: AnsweredQuestion,

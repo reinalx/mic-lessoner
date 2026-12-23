@@ -5,6 +5,7 @@ import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EditEntryReques
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryDetailClassSessionDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryDetailDTO
+import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryDetailReviewDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryHighlightDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryPageDTO
 import com.proactivedevs.lessoner.apigenerator.openapi.api.model.EntryTypeDTO
@@ -33,6 +34,7 @@ import com.proactivedevs.lessoner.domain.entry.OccurrencePeriod
 import com.proactivedevs.lessoner.domain.entry.search.EntrySearch
 import com.proactivedevs.lessoner.domain.entry.search.TextRange
 import com.proactivedevs.lessoner.domain.idempotency.IdempotencyKey
+import com.proactivedevs.lessoner.domain.practice.MemoryState
 import com.proactivedevs.lessoner.domain.tag.Tag
 import com.proactivedevs.lessoner.domain.tag.TagId
 import org.mapstruct.Mapper
@@ -66,6 +68,17 @@ abstract class EntryRestMapper {
         EntryDetailDTO(
             entry = this.toDto(detail.tagged),
             classSession = detail.classSession?.let(this::toClassSessionDto),
+            review = detail.review?.let(this::toReviewDto),
+        )
+
+    private fun toReviewDto(memory: MemoryState) =
+        EntryDetailReviewDTO(
+            level = memory.level.value,
+            mastered = memory.mastered,
+            dueAt = this.toOffsetDateTime(memory.dueAt),
+            masteredAt = memory.masteredAt?.let(this::toOffsetDateTime),
+            correctAnswers = memory.hits,
+            wrongAnswers = memory.lapses,
         )
 
     private fun toClassSessionDto(session: ClassSession) =

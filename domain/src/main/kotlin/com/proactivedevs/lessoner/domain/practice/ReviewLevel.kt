@@ -20,5 +20,6 @@ data class ReviewLevel(
 
         val FIRST = ReviewLevel(FIRST_VALUE)
         val LAST = ReviewLevel(LAST_VALUE)
+        val ALL = (FIRST_VALUE..LAST_VALUE).map(::ReviewLevel)
     }
 }

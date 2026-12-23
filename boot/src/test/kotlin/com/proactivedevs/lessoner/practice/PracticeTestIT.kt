@@ -121,8 +121,9 @@ class PracticeTestIT {
     ) {
         val dueAt = this.now.minus(Duration.ofDays(daysLate)).minusSeconds(1)
         this.jdbcTemplate.update(
-            "insert into lessoner.review_item (entry_id, owner_id, level, mastered, reviewed_at, due_at, lapses) " +
-                "values (?, ?, ?, ?, ?, ?, ?)",
+            "insert into lessoner.review_item " +
+                "(entry_id, owner_id, level, mastered, reviewed_at, due_at, lapses, mastered_at) " +
+                "values (?, ?, ?, ?, ?, ?, ?, ?)",
             entry.id.value,
             entry.ownerId.value,
             level,
@@ -130,6 +131,7 @@ class PracticeTestIT {
             Timestamp.from(dueAt.minus(Duration.ofDays(1))),
             Timestamp.from(dueAt),
             lapses,
+            Timestamp.from(dueAt.minus(Duration.ofDays(1))).takeIf { mastered },
         )
     }
 

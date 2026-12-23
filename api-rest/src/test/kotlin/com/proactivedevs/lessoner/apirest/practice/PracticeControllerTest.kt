@@ -7,25 +7,44 @@ import com.proactivedevs.lessoner.application.ports.input.commands.answerpractic
 import com.proactivedevs.lessoner.application.ports.input.commands.startpracticetest.StartPracticeTestCommand
 import com.proactivedevs.lessoner.application.ports.input.commands.startpracticetest.StartPracticeTestUseCase
 import com.proactivedevs.lessoner.application.ports.input.commands.startpracticetest.StartedPracticeTest
+import com.proactivedevs.lessoner.application.ports.input.queries.getpracticeprogress.GetPracticeProgressQuery
+import com.proactivedevs.lessoner.application.ports.input.queries.getpracticeprogress.GetPracticeProgressUseCase
 import com.proactivedevs.lessoner.application.ports.input.queries.getpracticesummary.GetPracticeSummaryQuery
 import com.proactivedevs.lessoner.application.ports.input.queries.getpracticesummary.GetPracticeSummaryUseCase
 import com.proactivedevs.lessoner.application.ports.input.queries.getpracticetest.GetPracticeTestQuery
 import com.proactivedevs.lessoner.application.ports.input.queries.getpracticetest.GetPracticeTestUseCase
 import com.proactivedevs.lessoner.application.ports.input.queries.getpracticetestresult.GetPracticeTestResultQuery
 import com.proactivedevs.lessoner.application.ports.input.queries.getpracticetestresult.GetPracticeTestResultUseCase
+import com.proactivedevs.lessoner.application.ports.input.queries.listpracticeentries.ListPracticeEntriesQuery
+import com.proactivedevs.lessoner.application.ports.input.queries.listpracticeentries.ListPracticeEntriesUseCase
+import com.proactivedevs.lessoner.application.ports.input.queries.listpracticeentries.PracticeEntryFilter
+import com.proactivedevs.lessoner.application.ports.input.queries.listpracticetests.ListPracticeTestsQuery
+import com.proactivedevs.lessoner.application.ports.input.queries.listpracticetests.ListPracticeTestsUseCase
+import com.proactivedevs.lessoner.application.readmodels.practice.LevelEntries
+import com.proactivedevs.lessoner.application.readmodels.practice.PracticeMonthCount
+import com.proactivedevs.lessoner.application.readmodels.practice.PracticeProgress
+import com.proactivedevs.lessoner.application.readmodels.practice.PracticeTestList
 import com.proactivedevs.lessoner.application.readmodels.practice.PracticeTestResultDetail
+import com.proactivedevs.lessoner.application.utils.searchs.SearchResult
 import com.proactivedevs.lessoner.domain.entry.Entry
+import com.proactivedevs.lessoner.domain.entry.EntryId
 import com.proactivedevs.lessoner.domain.entry.EntryText
+import com.proactivedevs.lessoner.domain.entry.search.TextRange
 import com.proactivedevs.lessoner.domain.exceptions.ErrorCode
 import com.proactivedevs.lessoner.domain.exceptions.FunctionalException
 import com.proactivedevs.lessoner.domain.owner.OwnerId
+import com.proactivedevs.lessoner.domain.practice.MemoryState
 import com.proactivedevs.lessoner.domain.practice.NextReview
+import com.proactivedevs.lessoner.domain.practice.PracticeEntry
 import com.proactivedevs.lessoner.domain.practice.PracticeSummary
 import com.proactivedevs.lessoner.domain.practice.PracticeTest
 import com.proactivedevs.lessoner.domain.practice.PracticeTestId
+import com.proactivedevs.lessoner.domain.practice.PracticeTestOverview
 import com.proactivedevs.lessoner.domain.practice.PracticeTestProgress
+import com.proactivedevs.lessoner.domain.practice.PracticeTestStatus
 import com.proactivedevs.lessoner.domain.practice.QuestionDraft
 import com.proactivedevs.lessoner.domain.practice.ReviewCounts
+import com.proactivedevs.lessoner.domain.practice.ReviewLevel
 import com.proactivedevs.lessoner.domain.practice.Step
 import com.proactivedevs.lessoner.domain.practice.exercise.Exercise
 import com.proactivedevs.lessoner.domain.practice.exercise.ExerciseFactory
@@ -52,6 +71,7 @@ import org.springframework.test.web.servlet.post
 import java.time.Duration
 import java.time.Instant
 import java.time.LocalDate
+import java.time.YearMonth
 import java.time.ZoneId
 import java.util.UUID
 import kotlin.random.Random
@@ -80,6 +100,15 @@ class PracticeControllerTest {
     @Autowired
     private lateinit var getPracticeTestResultUseCase: GetPracticeTestResultUseCase
 
+    @Autowired
+    private lateinit var getPracticeProgressUseCase: GetPracticeProgressUseCase
+
+    @Autowired
+    private lateinit var listPracticeTestsUseCase: ListPracticeTestsUseCase
+
+    @Autowired
+    private lateinit var listPracticeEntriesUseCase: ListPracticeEntriesUseCase
+
     private val owner = OwnerId(UUID.randomUUID())
     private val now = Instant.parse("2026-12-10T17:00:00Z")
     private val query = GetPracticeSummaryQuery(ZoneId.of("Europe/Madrid"))
@@ -94,7 +123,114 @@ class PracticeControllerTest {
             answerPracticeQuestionUseCase,
             abandonPracticeTestUseCase,
             getPracticeTestResultUseCase,
+            getPracticeProgressUseCase,
+            listPracticeTestsUseCase,
+            listPracticeEntriesUseCase,
         )
+    }
+
+    private val overview =
+        PracticeTestOverview(
+            PracticeTestId(testId),
+            PracticeTestStatus.ABANDONED,
+            now,
+            questions = 20,
+            answered = 7,
+            wrong = 2,
+            elapsed = Duration.ofSeconds(95),
+        )
+    private val practiceEntry =
+        PracticeEntry(
+            EntryId(testId),
+            "I am 30 years old",
+            listOf(TextRange(2, 4)),
+            MemoryState.reviewed(ReviewLevel(1), false, now).copy(lapses = 2, hits = 1),
+        )
+
+    @Test
+    fun getPracticeProgress_respondsOkWithEverySection() {
+        every { getPracticeProgressUseCase.execute(GetPracticeProgressQuery) } returns
+            PracticeProgress(
+                newEntries = 6,
+                levels = ReviewLevel.ALL.map { LevelEntries(it, it.value) },
+                masteredEntries = 9,
+                results = null,
+                strugglingEntries = 4,
+                topStruggling = listOf(practiceEntry),
+                finishedTests = 5,
+                lastTests = listOf(overview),
+            )
+
+        mockMvc.get("/api/practice/progress").andExpect {
+            status { isOk() }
+            jsonPath("$.newEntries") { value(6) }
+            jsonPath("$.levels.length()") { value(5) }
+            jsonPath("$.levels[4].level") { value(5) }
+            jsonPath("$.levels[4].entries") { value(5) }
+            jsonPath("$.masteredEntries") { value(9) }
+            content { string(containsString("\"results\":null")) }
+            jsonPath("$.strugglingEntries") { value(4) }
+            jsonPath("$.topStruggling[0].sentence") { value("I am 30 years old") }
+            jsonPath("$.topStruggling[0].changes[0].start") { value(2) }
+            jsonPath("$.topStruggling[0].review.wrongAnswers") { value(2) }
+            jsonPath("$.topStruggling[0].review.correctAnswers") { value(1) }
+            content { string(containsString("\"masteredAt\":null")) }
+            jsonPath("$.finishedTests") { value(5) }
+            jsonPath("$.lastTests[0].status") { value("ABANDONED") }
+            jsonPath("$.lastTests[0].scorePercentage") { value(71) }
+            jsonPath("$.lastTests[0].elapsedMs") { value(95000) }
+        }
+    }
+
+    @Test
+    fun listPracticeTests_respondsThePageWithItsMonths() {
+        val query = ListPracticeTestsQuery(0, 20, ZoneId.of("Europe/Madrid"))
+        every { listPracticeTestsUseCase.execute(query) } returns
+            PracticeTestList(
+                SearchResult(listOf(overview), 1, 1, 0, 20),
+                listOf(PracticeMonthCount(YearMonth.of(2026, 12), 3)),
+                2,
+            )
+
+        mockMvc.get("/api/practice/tests?timeZone=Europe/Madrid").andExpect {
+            status { isOk() }
+            jsonPath("$.items[0].id") { value(testId.toString()) }
+            jsonPath("$.items[0].finishedAt") { value("2026-12-10T17:00:00Z") }
+            jsonPath("$.months[0].month") { value("2026-12") }
+            jsonPath("$.months[0].testCount") { value(3) }
+            jsonPath("$.abandonedTests") { value(2) }
+            jsonPath("$.totalElements") { value(1) }
+            jsonPath("$.size") { value(20) }
+        }
+    }
+
+    @Test
+    fun listPracticeEntries_respondsThePageOfTheFilter() {
+        val query = ListPracticeEntriesQuery(PracticeEntryFilter.MASTERED, 1, 5)
+        every { listPracticeEntriesUseCase.execute(query) } returns SearchResult(listOf(practiceEntry), 6, 2, 1, 5)
+
+        mockMvc.get("/api/practice/entries?filter=MASTERED&page=1&size=5").andExpect {
+            status { isOk() }
+            jsonPath("$.items[0].entryId") { value(testId.toString()) }
+            jsonPath("$.page") { value(1) }
+            jsonPath("$.totalPages") { value(2) }
+        }
+    }
+
+    @ParameterizedTest
+    @ValueSource(
+        strings = [
+            "/api/practice/tests?timeZone=Europa/Madrid",
+            "/api/practice/tests?timeZone=Europe/Madrid&size=0",
+            "/api/practice/tests?timeZone=Europe/Madrid&size=51",
+            "/api/practice/entries",
+            "/api/practice/entries?filter=ALL",
+            "/api/practice/entries?filter=MASTERED&size=0",
+            "/api/practice/entries?filter=MASTERED&size=51",
+        ],
+    )
+    fun practiceLists_withAnInvalidParameter_respondBadRequest(path: String) {
+        mockMvc.get(path).andExpect { status { isBadRequest() } }
     }
 
     @Test
@@ -421,5 +557,14 @@ class PracticeControllerTest {
 
         @Bean
         fun getPracticeTestResultUseCase(): GetPracticeTestResultUseCase = mockk()
+
+        @Bean
+        fun getPracticeProgressUseCase(): GetPracticeProgressUseCase = mockk()
+
+        @Bean
+        fun listPracticeTestsUseCase(): ListPracticeTestsUseCase = mockk()
+
+        @Bean
+        fun listPracticeEntriesUseCase(): ListPracticeEntriesUseCase = mockk()
     }
 }

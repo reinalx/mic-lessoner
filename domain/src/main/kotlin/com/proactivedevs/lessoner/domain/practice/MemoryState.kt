@@ -12,6 +12,8 @@ data class MemoryState(
     val lapses: Int = 0,
     val writingFailureStreak: Int = 0,
     val recoveryHits: Int = 0,
+    val hits: Int = 0,
+    val masteredAt: Instant? = null,
 ) {
     val isRecovering: Boolean get() = this.writingFailureStreak >= FAILURES_TO_RECOVER
 
@@ -29,19 +31,22 @@ data class MemoryState(
                 Grade.CORRECT_WITH_HINT -> reviewed(this.level, this.mastered, at)
                 Grade.WRONG -> reviewed(ReviewLevel.FIRST, mastered = false, at = at)
             }
-        val lapses = this.lapses + if (grade == Grade.WRONG) 1 else 0
+        val counted =
+            scheduled.copy(
+                lapses = this.lapses + if (grade == Grade.WRONG) 1 else 0,
+                hits = this.hits + if (grade == Grade.WRONG) 0 else 1,
+                masteredAt = if (scheduled.mastered) this.masteredAt ?: at else null,
+            )
         return when {
             mode == GapMode.WRITE ->
-                scheduled.copy(
-                    lapses = lapses,
+                counted.copy(
                     writingFailureStreak = if (grade == Grade.CORRECT) 0 else this.writingFailureStreak + 1,
                     recoveryHits = 0,
                 )
             this.isRecovering && grade == Grade.CORRECT && this.recoveryHits + 1 >= HITS_TO_WRITE_AGAIN ->
-                scheduled.copy(lapses = lapses)
+                counted
             else ->
-                scheduled.copy(
-                    lapses = lapses,
+                counted.copy(
                     writingFailureStreak = this.writingFailureStreak,
                     recoveryHits = this.recoveryHits + if (this.isRecovering && grade == Grade.CORRECT) 1 else 0,
                 )
@@ -61,6 +66,13 @@ data class MemoryState(
             level: ReviewLevel,
             mastered: Boolean,
             at: Instant,
-        ): MemoryState = MemoryState(level, mastered, at, at + if (mastered) MASTERED_INTERVAL else level.interval)
+        ): MemoryState =
+            MemoryState(
+                level = level,
+                mastered = mastered,
+                reviewedAt = at,
+                dueAt = at + if (mastered) MASTERED_INTERVAL else level.interval,
+                masteredAt = at.takeIf { mastered },
+            )
     }
 }

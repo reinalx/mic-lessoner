@@ -88,6 +88,40 @@ class MemoryStateAnswerTest {
     }
 
     @Test
+    fun givenRightAndWrongAnswers_thenOnlyTheRightOnesAreHits() {
+        val state =
+            level(2).after(
+                Grade.CORRECT to GapMode.CHOICE,
+                Grade.CORRECT_WITH_HINT to GapMode.WRITE,
+                Grade.WRONG to GapMode.WRITE,
+            )
+
+        assertThat(state.hits).isEqualTo(2)
+        assertThat(state.lapses).isEqualTo(1)
+    }
+
+    @Test
+    fun givenAMasteredEntry_whenRightAgain_thenItKeepsWhenItWasMastered() {
+        val later = NOW.plus(Duration.ofDays(60))
+        val mastered = level(5).answered(Grade.CORRECT, GapMode.WRITE, NOW)
+
+        assertThat(mastered.masteredAt).isEqualTo(NOW)
+        assertThat(mastered.answered(Grade.CORRECT, GapMode.WRITE, later).masteredAt).isEqualTo(NOW)
+        assertThat(mastered.answered(Grade.CORRECT_WITH_HINT, GapMode.WRITE, later).masteredAt).isEqualTo(NOW)
+    }
+
+    @Test
+    fun givenAMasteredEntry_whenFailedAndMasteredAgain_thenTheDateIsTheNewOne() {
+        val later = NOW.plus(Duration.ofDays(90))
+        val failed = level(5).answered(Grade.CORRECT, GapMode.WRITE, NOW).answered(Grade.WRONG, GapMode.WRITE, NOW)
+
+        assertThat(failed.masteredAt).isNull()
+        val again =
+            (1..5).fold(failed) { state, _ -> state.answered(Grade.CORRECT, GapMode.WRITE, later) }
+        assertThat(again.masteredAt).isEqualTo(later)
+    }
+
+    @Test
     fun givenAWrittenFailure_whenAChoiceIsRight_thenTheStreakIsKept() {
         val state = level(3).after(Grade.WRONG to GapMode.WRITE, Grade.CORRECT to GapMode.CHOICE)
 

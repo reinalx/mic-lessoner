@@ -69,6 +69,10 @@ paths:
     $ref: 'v1/services/metrics/metrics-errors-by-tag.yml'
   /practice/summary:
     $ref: 'v1/services/practice/practice-summary.yml'
+  /practice/progress:
+    $ref: 'v1/services/practice/practice-progress.yml'
+  /practice/entries:
+    $ref: 'v1/services/practice/practice-entries.yml'
   /practice/tests:
     $ref: 'v1/services/practice/practice-tests.yml'
   /practice/tests/{id}:
@@ -200,6 +204,24 @@ components:
       $ref: 'v1/components/practice/components.yml#/components/schemas/PracticeTestResult'
     PracticeTestAnswer:
       $ref: 'v1/components/practice/components.yml#/components/schemas/PracticeTestAnswer'
+    PracticeProgress:
+      $ref: 'v1/components/practice/components.yml#/components/schemas/PracticeProgress'
+    PracticeLevel:
+      $ref: 'v1/components/practice/components.yml#/components/schemas/PracticeLevel'
+    PracticeResults:
+      $ref: 'v1/components/practice/components.yml#/components/schemas/PracticeResults'
+    PracticeTestOverview:
+      $ref: 'v1/components/practice/components.yml#/components/schemas/PracticeTestOverview'
+    PracticeTestPage:
+      $ref: 'v1/components/practice/components.yml#/components/schemas/PracticeTestPage'
+    PracticeMonth:
+      $ref: 'v1/components/practice/components.yml#/components/schemas/PracticeMonth'
+    PracticeEntry:
+      $ref: 'v1/components/practice/components.yml#/components/schemas/PracticeEntry'
+    PracticeEntryPage:
+      $ref: 'v1/components/practice/components.yml#/components/schemas/PracticeEntryPage'
+    EntryReview:
+      $ref: 'v1/components/practice/components.yml#/components/schemas/EntryReview'
   parameters:
     TagId:
       $ref: 'v1/components/tags/components.yml#/components/parameters/TagId'

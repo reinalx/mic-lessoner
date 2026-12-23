@@ -1,12 +1,17 @@
 package com.proactivedevs.lessoner.application.ports.output.practice
 
+import com.proactivedevs.lessoner.application.readmodels.practice.EntriesByLevel
+import com.proactivedevs.lessoner.application.readmodels.practice.PastTestCounts
+import com.proactivedevs.lessoner.application.utils.searchs.SearchResult
 import com.proactivedevs.lessoner.domain.entry.Entry
 import com.proactivedevs.lessoner.domain.entry.EntryId
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import com.proactivedevs.lessoner.domain.practice.NextReview
 import com.proactivedevs.lessoner.domain.practice.PracticeCandidate
+import com.proactivedevs.lessoner.domain.practice.PracticeEntry
 import com.proactivedevs.lessoner.domain.practice.PracticeTest
 import com.proactivedevs.lessoner.domain.practice.PracticeTestId
+import com.proactivedevs.lessoner.domain.practice.PracticeTestOverview
 import com.proactivedevs.lessoner.domain.practice.PracticeTestProgress
 import com.proactivedevs.lessoner.domain.practice.ReviewCounts
 import com.proactivedevs.lessoner.domain.practice.ReviewItem
@@ -74,4 +79,39 @@ interface PracticeRepository {
         ownerId: OwnerId,
         entryId: EntryId,
     )
+
+    /** Live entries of the owner. */
+    fun countByLevel(ownerId: OwnerId): EntriesByLevel
+
+    fun countPastTests(ownerId: OwnerId): PastTestCounts
+
+    /** Completed reviews and abandoned ones with some answer, most recent first. */
+    fun findPastTests(
+        ownerId: OwnerId,
+        page: Int,
+        size: Int,
+    ): SearchResult<PracticeTestOverview>
+
+    fun findLastCompletedTests(
+        ownerId: OwnerId,
+        limit: Int,
+    ): List<PracticeTestOverview>
+
+    fun countPastTestsEndedBetween(
+        ownerId: OwnerId,
+        from: Instant,
+        to: Instant,
+    ): Long
+
+    fun findStrugglingEntries(
+        ownerId: OwnerId,
+        page: Int,
+        size: Int,
+    ): SearchResult<PracticeEntry>
+
+    fun findMasteredEntries(
+        ownerId: OwnerId,
+        page: Int,
+        size: Int,
+    ): SearchResult<PracticeEntry>
 }

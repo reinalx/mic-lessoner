@@ -39,6 +39,8 @@ import com.proactivedevs.lessoner.domain.exceptions.ErrorCode
 import com.proactivedevs.lessoner.domain.exceptions.FunctionalException
 import com.proactivedevs.lessoner.domain.idempotency.IdempotencyKey
 import com.proactivedevs.lessoner.domain.owner.OwnerId
+import com.proactivedevs.lessoner.domain.practice.MemoryState
+import com.proactivedevs.lessoner.domain.practice.ReviewLevel
 import com.proactivedevs.lessoner.domain.tag.Tag
 import com.proactivedevs.lessoner.domain.tag.TagId
 import com.proactivedevs.lessoner.domain.tag.TagName
@@ -738,7 +740,14 @@ class EntriesControllerTest {
                 Instant.parse("2026-11-21T19:00:00Z"),
             )
         val tagged = entry(Explanation.of("Use to be"), grammar)
-        every { getEntryUseCase.execute(any()) } returns EntryDetail(tagged, session)
+        val review =
+            MemoryState
+                .reviewed(
+                    ReviewLevel(2),
+                    false,
+                    Instant.parse("2026-12-01T10:00:00Z"),
+                ).copy(lapses = 1, hits = 3)
+        every { getEntryUseCase.execute(any()) } returns EntryDetail(tagged, session, review)
 
         // When / Then
         this.mockMvc.get("/api/entries/${tagged.entry.id.value}").andExpect {
@@ -756,6 +765,12 @@ class EntriesControllerTest {
             jsonPath("$.classSession.note") { value(null) }
             jsonPath("$.classSession.startedAt") { value("2026-11-21T18:00:00Z") }
             jsonPath("$.classSession.endedAt") { value("2026-11-21T19:00:00Z") }
+            jsonPath("$.review.level") { value(2) }
+            jsonPath("$.review.mastered") { value(false) }
+            jsonPath("$.review.dueAt") { value("2026-12-04T10:00:00Z") }
+            content { string(containsString("\"masteredAt\":null")) }
+            jsonPath("$.review.correctAnswers") { value(3) }
+            jsonPath("$.review.wrongAnswers") { value(1) }
         }
         verify { getEntryUseCase.execute(GetEntryQuery(tagged.entry.id.value)) }
     }
@@ -764,13 +779,14 @@ class EntriesControllerTest {
     fun getEntry_withoutClass_respondsOkWithNullClassSession() {
         // Given
         val tagged = entry()
-        every { getEntryUseCase.execute(any()) } returns EntryDetail(tagged, null)
+        every { getEntryUseCase.execute(any()) } returns EntryDetail(tagged, null, null)
 
         // When / Then
         this.mockMvc.get("/api/entries/${tagged.entry.id.value}").andExpect {
             status { isOk() }
             jsonPath("$.entry.pending") { value(true) }
             jsonPath("$.classSession") { value(null) }
+            content { string(containsString("\"review\":null")) }
         }
     }
 

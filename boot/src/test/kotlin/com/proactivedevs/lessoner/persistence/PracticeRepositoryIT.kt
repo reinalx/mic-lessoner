@@ -100,13 +100,15 @@ class PracticeRepositoryIT {
         mastered: Boolean = false,
     ) {
         this.jdbcTemplate.update(
-            "insert into lessoner.review_item (entry_id, owner_id, level, mastered, reviewed_at, due_at) " +
-                "values (?, ?, 5, ?, ?, ?)",
+            "insert into lessoner.review_item " +
+                "(entry_id, owner_id, level, mastered, reviewed_at, due_at, mastered_at) " +
+                "values (?, ?, 5, ?, ?, ?, ?)",
             entry.id.value,
             entry.ownerId.value,
             mastered,
             Timestamp.from(this.reviewedAt),
             Timestamp.from(dueAt),
+            Timestamp.from(this.reviewedAt).takeIf { mastered },
         )
     }
 
@@ -494,5 +496,87 @@ class PracticeRepositoryIT {
             { this.repository.findTestForUpdate(this.owner, test.id) },
             { this.repository.findTestForUpdate(this.owner, test.id) },
         )
+    }
+
+    @Test
+    fun givenPastTests_thenOnlyTheFinishedOnesOfTheOwnerWithAnswersAreCounted() {
+        practiceTest()
+        val ended = this.reviewedAt.plusSeconds(60)
+        practiceTest(answered = 0, endedAt = ended)
+        practiceTest(ownerId = this.otherOwner, answered = 1, endedAt = ended)
+
+        assertThat(this.repository.countPastTests(this.owner).total).isZero()
+        assertThat(this.repository.findPastTests(this.owner, 0, 20).items).isEmpty()
+    }
+
+    private fun question(
+        testId: UUID,
+        position: Int,
+        grade: String?,
+        state: String = if (grade == null) "SKIPPED" else "ANSWERED",
+    ) {
+        this.jdbcTemplate.update(
+            "insert into lessoner.practice_question (id, test_id, position, entry_type, original_text, " +
+                "corrected_text, exercise, state, grade, elapsed_ms, answered_at) " +
+                "values (?, ?, ?, 'ERROR', 'a', 'b', '{}'::jsonb, ?, ?, 1000, ?)",
+            UUID.randomUUID(),
+            testId,
+            position,
+            state,
+            grade,
+            grade?.let { Timestamp.from(this.reviewedAt) },
+        )
+    }
+
+    @Test
+    fun givenTwoReviewsEndedAtTheSameInstant_thenThePagesNeitherRepeatNorMissThem() {
+        val ended = this.reviewedAt.plusSeconds(60)
+        val ids =
+            (1..2).map {
+                practiceTest(answered = 2, endedAt = ended).also { test ->
+                    question(test, 1, "CORRECT")
+                    question(test, 2, "WRONG")
+                    question(test, 3, null)
+                }
+            }
+
+        val pages = (0..1).flatMap { this.repository.findPastTests(this.owner, it, 1).items }
+
+        assertThat(pages.map { it.id.value }).containsExactlyInAnyOrderElementsOf(ids)
+        assertThat(pages.map { listOf(it.questions, it.answered, it.wrong) }).containsOnly(listOf(2, 2, 1))
+        assertThat(pages.map { it.elapsed }).containsOnly(Duration.ofSeconds(2))
+    }
+
+    @Test
+    fun givenEntriesInEveryState_thenTheLevelsAndListsSplitThem() {
+        fun state(
+            entry: Entry,
+            level: Int,
+            lapses: Int,
+        ) = this.jdbcTemplate.update(
+            "insert into lessoner.review_item (entry_id, owner_id, level, mastered, reviewed_at, due_at, lapses) " +
+                "values (?, ?, ?, false, ?, ?, ?)",
+            entry.id.value,
+            entry.ownerId.value,
+            level,
+            Timestamp.from(this.reviewedAt),
+            Timestamp.from(this.endOfToday),
+            lapses,
+        )
+        entry()
+        val tied = listOf(entry(), entry()).onEach { state(it, 3, 2) }
+        state(entry(), 4, 8)
+        state(entry(), 1, 1)
+        state(entry(this.otherOwner), 1, 9)
+        val deleted = entry().also { state(it, 1, 5) }
+        this.jdbcTemplate.update("update lessoner.entry set deleted_at = now() where id = ?", deleted.id.value)
+
+        val struggling = this.repository.findStrugglingEntries(this.owner, 0, 20)
+        val counts = this.repository.countByLevel(this.owner)
+
+        assertThat(struggling.items.map { it.entryId.value.toString() })
+            .containsExactlyElementsOf(tied.map { it.id.value.toString() }.sorted())
+        assertThat(struggling.totalElements).isEqualTo(2)
+        assertThat(counts.newEntries + counts.levels.values.sum() + counts.masteredEntries).isEqualTo(5)
     }
 }

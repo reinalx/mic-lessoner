@@ -57,11 +57,7 @@ data class Question(
     fun correction(): Correction =
         Correction(
             sentence = this.snapshot.correctedText,
-            changes =
-                SentenceDiff
-                    .of(this.snapshot.originalText, this.snapshot.correctedText)
-                    .parts
-                    .mapNotNull { it.addedRange },
+            changes = SentenceDiff.of(this.snapshot.originalText, this.snapshot.correctedText).addedRanges,
             answer =
                 when (val exercise = this.exercise) {
                     is Exercise.ChooseCorrect -> listOf(exercise.sentences[exercise.correctIndex])
