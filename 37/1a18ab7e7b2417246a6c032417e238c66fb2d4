@@ -1,0 +1,39 @@
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/practice/MemoryState.kt
+  s_68c7fc3595193d::t_b287ea62dd77d0 15-16,34-39,42,47,49,69-76
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/practice/PracticeEntry.kt
+  s_68c7fc3595193d::t_81d664187368d1 1-22
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/practice/PracticeResults.kt
+  s_68c7fc3595193d::t_f4404dfcf80da5 1-26
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/practice/PracticeTestOverview.kt
+  s_68c7fc3595193d::t_c044fdf40b833c 1-22
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/practice/PracticeTestResult.kt
+  s_68c7fc3595193d::t_4b85fcd5ecd7cf 39
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/practice/Question.kt
+  s_68c7fc3595193d::t_49d3d163498e62 60
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/practice/ReviewLevel.kt
+  s_68c7fc3595193d::t_566074b5832b50 23
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/practice/Struggling.kt
+  s_68c7fc3595193d::t_0172c53c6910fd 1-6
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/practice/exercise/SentenceDiff.kt
+  s_68c7fc3595193d::t_aba16ecb95cc87 24-25
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/practice/MemoryStateAnswerTest.kt
+  s_68c7fc3595193d::t_b0b610b4159616 90-123
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/practice/PracticeResultsTest.kt
+  s_68c7fc3595193d::t_ec0cf0c6c9c083 1-51
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "371a18ab7e7b2417246a6c032417e238c66fb2d4",
+  "prompts": {},
+  "sessions": {
+    "s_68c7fc3595193d": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_68c7fc3595193d",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
