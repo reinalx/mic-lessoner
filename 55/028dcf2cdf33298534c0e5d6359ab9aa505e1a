@@ -1,0 +1,19 @@
+openspec/specs/practice/spec.md
+  s_5febd379696be3::t_e3a4f554828bb1 1-713
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "55028dcf2cdf33298534c0e5d6359ab9aa505e1a",
+  "prompts": {},
+  "sessions": {
+    "s_5febd379696be3": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_5febd379696be3",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
