@@ -7,7 +7,6 @@ import com.proactivedevs.lessoner.domain.exceptions.ErrorCode
 import com.proactivedevs.lessoner.domain.exceptions.FunctionalException
 import java.time.Duration
 import java.time.Instant
-import kotlin.math.roundToInt
 
 data class AnsweredQuestion(
     val questionId: PracticeQuestionId,
@@ -37,7 +36,7 @@ data class PracticeTestResult(
 
     val wrong: Int get() = count(Grade.WRONG)
 
-    val scorePercentage: Int get() = (100.0 * (this.answered - this.wrong) / this.answered).roundToInt()
+    val scorePercentage: Int get() = scorePercentage(this.answered, this.wrong)
 
     val perfect: Boolean get() = this.status == PracticeTestStatus.COMPLETED && this.correct == this.answered
 

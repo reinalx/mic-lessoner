@@ -21,6 +21,8 @@ data class SentenceDiff(
     val originalWords: Int,
     val correctedWords: Int,
 ) {
+    val addedRanges: List<TextRange> get() = this.parts.mapNotNull { it.addedRange }
+
     companion object {
         private val TOKEN = Regex("\\S+")
 
