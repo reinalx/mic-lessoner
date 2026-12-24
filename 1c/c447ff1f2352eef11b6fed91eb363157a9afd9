@@ -1,0 +1,47 @@
+README.md
+  s_682bf300844c38::t_db95db821d7fcb 30,39-41,43,45-46,49,52-79,81-84
+boot/src/main/kotlin/com/proactivedevs/lessoner/MainApplication.kt
+  s_682bf300844c38::t_b0439e16082443 3,6,12-14
+boot/src/main/kotlin/com/proactivedevs/lessoner/users/PasswordPrompt.kt
+  s_682bf300844c38::t_271870d71007a1 1-60
+boot/src/main/kotlin/com/proactivedevs/lessoner/users/UsersCommand.kt
+  s_682bf300844c38::t_c59b5fc0429520 1-49
+boot/src/main/kotlin/com/proactivedevs/lessoner/users/UsersCommandLine.kt
+  s_682bf300844c38::t_b62cb32cd2191b 1-111
+boot/src/main/kotlin/com/proactivedevs/lessoner/users/UsersCommandMode.kt
+  s_682bf300844c38::t_79caab4acd544b 1-41
+boot/src/main/kotlin/com/proactivedevs/lessoner/users/UsersMessages.kt
+  s_682bf300844c38::t_7586daa848fdf9 1-36
+boot/src/main/resources/logback-users.xml
+  s_682bf300844c38::t_4a46519a49437f 1-14
+boot/src/test/kotlin/com/proactivedevs/lessoner/users/PasswordPromptTest.kt
+  s_682bf300844c38::t_f0afbb52dcaf3b 1-30
+boot/src/test/kotlin/com/proactivedevs/lessoner/users/UsersCommandLineTest.kt
+  s_682bf300844c38::t_dfe3a60ba5b0e8 1-141
+boot/src/test/kotlin/com/proactivedevs/lessoner/users/UsersCommandTest.kt
+  s_682bf300844c38::t_24d945ed61927e 1-23
+boot/src/test/kotlin/com/proactivedevs/lessoner/users/UsersIT.kt
+  s_682bf300844c38::t_db3eb66ef3a073 1-195
+openspec/changes/176-varios-usuarios/tasks.md
+  s_682bf300844c38::t_8ac11d3b16d808 3,5,7,11-12,14,18,20,22-23,27,29,31,37,39,45-46,49,54,57
+openspec/config.yaml
+  s_682bf300844c38::t_1f0a74645afde6 9-10
+openspec/specs/auth/spec.md
+  s_682bf300844c38::t_9cc939c1f59eab 4-5
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "1cc447ff1f2352eef11b6fed91eb363157a9afd9",
+  "prompts": {},
+  "sessions": {
+    "s_682bf300844c38": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_682bf300844c38",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
