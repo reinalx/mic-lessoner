@@ -66,4 +66,11 @@ class ErrorCodeTest {
         assertThat(ErrorCode.TAG_NAME_IN_USE.status).isEqualTo(409)
         assertThat(ErrorCode.TAG_NAME_DELETED.status).isEqualTo(409)
     }
+
+    @Test
+    fun userErrorCodes_haveTheirStatus() {
+        assertThat(ErrorCode.USER_NOT_FOUND.status).isEqualTo(404)
+        assertThat(ErrorCode.USERNAME_IN_USE.status).isEqualTo(409)
+        assertThat(ErrorCode.INVALID_NEW_PASSWORD.status).isEqualTo(400)
+    }
 }

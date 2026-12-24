@@ -17,6 +17,8 @@ class TagPostgresqlAdapter(
     private val jpaRepository: TagJpaRepository,
     private val mapper: TagMapper,
 ) : TagRepository {
+    override fun hasAnyInitialCatalog(): Boolean = this.jpaRepository.hasAnyInitialCatalog()
+
     override fun claimInitialCatalog(
         ownerId: OwnerId,
         now: Instant,

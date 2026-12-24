@@ -64,4 +64,17 @@ class DatabaseMigrationIT {
         // Then
         assertThat(constraint).contains("ERROR").contains("IMPROVEMENT")
     }
+
+    @Test
+    fun startup_replacesThePasswordFingerprintWithTheUserTable() {
+        // When
+        val tables =
+            this.jdbcTemplate.queryForList(
+                "select table_name from information_schema.tables where table_schema = 'lessoner'",
+                String::class.java,
+            )
+
+        // Then
+        assertThat(tables).contains("app_user").doesNotContain("password_fingerprint")
+    }
 }
