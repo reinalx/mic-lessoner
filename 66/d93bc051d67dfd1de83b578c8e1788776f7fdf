@@ -1,0 +1,21 @@
+boot/src/main/kotlin/com/proactivedevs/lessoner/users/PasswordPrompt.kt
+  s_211a8ee2debc5f::t_f91da98d1fd0cb 24,30
+boot/src/test/kotlin/com/proactivedevs/lessoner/users/UpgradeIT.kt
+  s_211a8ee2debc5f::t_f45d8648e17b5d 13,16-17,33,122-144,176,192,210-239,249,256
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "66d93bc051d67dfd1de83b578c8e1788776f7fdf",
+  "prompts": {},
+  "sessions": {
+    "s_211a8ee2debc5f": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_211a8ee2debc5f",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
