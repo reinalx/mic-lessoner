@@ -121,6 +121,7 @@ class UsersIsolationIT {
         val anaSession = session(this.ana)
         val luisSession = session(this.luis)
         val luisBefore = views(luisSession, LISTINGS)
+        assertThat(luisBefore.map { it.first }).containsOnly(200)
 
         val entryId = entry(this.ana)
         val tagId = created(this.client.post("/api/tags", anaSession, """{"name": "Phrases"}"""))
@@ -137,6 +138,7 @@ class UsersIsolationIT {
                     "/api/practice/tests/$testId",
                 )
         val anaBefore = views(anaSession, anaPaths)
+        assertThat(anaBefore.map { it.first }).containsOnly(200)
 
         assertThat(views(luisSession, LISTINGS)).isEqualTo(luisBefore)
 
@@ -171,7 +173,7 @@ class UsersIsolationIT {
         attempts.forEach { attempt ->
             val onAnother = outcome(attempt(entryId.toString(), tagId, classId, testId))
             assertThat(onAnother).isEqualTo(outcome(attempt(unknown, unknown, unknown, unknown)))
-            assertThat(onAnother.first() as Int).isGreaterThanOrEqualTo(400)
+            assertThat(onAnother.first()).isEqualTo(404)
         }
 
         assertThat(views(anaSession, anaPaths)).isEqualTo(anaBefore)
@@ -225,7 +227,8 @@ class UsersIsolationIT {
                 "/api/metrics/evolution?from=2026-01-01&to=2027-12-31&granularity=MONTH&timeZone=Europe/Madrid",
                 "/api/practice/summary?timeZone=Europe/Madrid",
                 "/api/practice/progress",
-                "/api/practice/entries?filter=ALL",
+                "/api/practice/entries?filter=STRUGGLING",
+                "/api/practice/entries?filter=MASTERED",
                 "/api/practice/tests?timeZone=Europe/Madrid",
             )
     }
