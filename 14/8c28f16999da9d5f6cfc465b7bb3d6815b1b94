@@ -1,0 +1,29 @@
+openspec/changes/176-varios-usuarios/design.md
+  s_6d42c890d350dc::t_bda873c188eff8 1-141
+openspec/changes/176-varios-usuarios/proposal.md
+  s_6d42c890d350dc::t_4e8bc2130e3e4a 1-58
+openspec/changes/176-varios-usuarios/specs/auth/spec.md
+  s_6d42c890d350dc::t_94e9e8b4d83135 1-112
+openspec/changes/176-varios-usuarios/specs/tags/spec.md
+  s_6d42c890d350dc::t_d0dcb8e3bd14ac 1-25
+openspec/changes/176-varios-usuarios/specs/users/spec.md
+  s_6d42c890d350dc::t_b5336404e4c321 1-139
+openspec/changes/176-varios-usuarios/tasks.md
+  s_6d42c890d350dc::t_d09e87db3319e1 1-57
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "148c28f16999da9d5f6cfc465b7bb3d6815b1b94",
+  "prompts": {},
+  "sessions": {
+    "s_6d42c890d350dc": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_6d42c890d350dc",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
