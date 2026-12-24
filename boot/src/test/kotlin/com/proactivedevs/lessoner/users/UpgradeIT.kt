@@ -10,8 +10,11 @@ import org.assertj.core.api.Assertions.assertThat
 import org.assertj.core.api.Assertions.assertThatThrownBy
 import org.flywaydb.core.Flyway
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.extension.ExtendWith
 import org.springframework.beans.factory.annotation.Autowired
 import org.springframework.boot.builder.SpringApplicationBuilder
+import org.springframework.boot.test.system.CapturedOutput
+import org.springframework.boot.test.system.OutputCaptureExtension
 import org.springframework.context.ConfigurableApplicationContext
 import org.springframework.jdbc.core.JdbcTemplate
 import org.springframework.jdbc.datasource.DriverManagerDataSource
@@ -27,6 +30,7 @@ import kotlin.collections.Map
 
 /** Starts whole applications against their own databases, as an installation being updated would. */
 @IntegrationTest
+@ExtendWith(OutputCaptureExtension::class)
 class UpgradeIT {
     @Autowired
     private lateinit var container: PostgreSQLContainer<*>
@@ -115,6 +119,29 @@ class UpgradeIT {
                 "--lessoner.auth.owner-id=$ownerId",
             )
 
+    private fun runCommand(
+        url: String,
+        args: List<String>,
+        authentication: Map<String, String> = emptyMap(),
+    ): Int {
+        val properties =
+            authentication +
+                mapOf(
+                    "spring.datasource.url" to "$url&currentSchema=lessoner",
+                    "spring.datasource.username" to this.container.username,
+                    "spring.datasource.password" to this.container.password,
+                )
+        properties.forEach(System::setProperty)
+        try {
+            return UsersCommandMode.run(args)
+        } finally {
+            properties.keys.forEach(System::clearProperty)
+        }
+    }
+
+    private fun usernames(url: String) =
+        query(url).queryForList("select username from lessoner.app_user", String::class.java)
+
     private fun ConfigurableApplicationContext.request(
         path: String,
         cookies: String = "",
@@ -146,7 +173,7 @@ class UpgradeIT {
     }
 
     @Test
-    fun update_keepsRecordsTagsAndOpenSessions() {
+    fun update_keepsRecordsTagsAndOpenSessions(output: CapturedOutput) {
         val url = newDatabase("upgrade")
         previousVersion(url)
         val database = query(url)
@@ -162,6 +189,7 @@ class UpgradeIT {
         start(url, passwordHash = OTHER_HASH).use { application ->
             assertThat(application.logIn().statusCode()).isEqualTo(204)
         }
+        assertThat(output).contains("LESSONER_AUTH_* variables are no longer used")
 
         assertThat(database.queryForList("select owner_id from lessoner.app_user", UUID::class.java))
             .containsExactly(UUID.fromString(TestAuth.OWNER_ID))
@@ -180,6 +208,36 @@ class UpgradeIT {
     }
 
     @Test
+    fun usersCommand_withRecordsButNoUsers_failsWithoutCreatingTheUser() {
+        val url = newDatabase("orphaned_command")
+        previousVersion(url)
+        records(query(url))
+
+        assertThat(runCommand(url, listOf("add", "ana"))).isEqualTo(1)
+
+        assertThat(usernames(url)).isEmpty()
+    }
+
+    @Test
+    fun usersCommand_startsWithoutAWebServerAndImportsTheConfiguredUserFirst() {
+        val url = newDatabase("command")
+
+        val exitCode =
+            runCommand(
+                url,
+                listOf("deactivate", "nobody"),
+                mapOf(
+                    "lessoner.auth.username" to TestAuth.USERNAME,
+                    "lessoner.auth.password-hash" to TestAuth.PASSWORD_HASH,
+                    "lessoner.auth.owner-id" to TestAuth.OWNER_ID,
+                ),
+            )
+
+        assertThat(exitCode).isEqualTo(1)
+        assertThat(usernames(url)).containsExactly(TestAuth.USERNAME)
+    }
+
+    @Test
     fun start_withOnlySomeVariables_failsNamingTheMissingOnes() {
         val url = newDatabase("incomplete")
 
@@ -188,13 +246,14 @@ class UpgradeIT {
     }
 
     @Test
-    fun start_onAnEmptyDatabaseWithoutVariables_runsWithoutUsers() {
+    fun start_onAnEmptyDatabaseWithoutVariables_runsWithoutUsers(output: CapturedOutput) {
         start(newDatabase("fresh"), "", "", "").use { application ->
             assertThat(application.request("/actuator/health").statusCode()).isEqualTo(200)
             val rejected = application.logIn()
             assertThat(rejected.statusCode()).isEqualTo(401)
             assertThat(rejected.body()).contains("INVALID_CREDENTIALS")
         }
+        assertThat(output).contains("There are no users yet")
     }
 
     private companion object {

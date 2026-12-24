@@ -20,14 +20,14 @@ class PasswordPrompt(
             val console = System.console()
             val hiddenInput: ((String) -> String?)? =
                 when {
-                    console != null -> { prompt -> console.readPassword(prompt)?.concatToString() }
                     stty("echo") -> { prompt -> readWithoutEcho(prompt, standardInput::readLine) }
+                    console != null -> { prompt -> console.readPassword(prompt)?.concatToString() }
                     else -> null
                 }
             return PasswordPrompt(hiddenInput, standardInput::readLine)
         }
 
-        // Java offers no console when the output is redirected, although the input may still be a terminal.
+        // Preferred to the Java console, which garbles accents in a POSIX locale and is missing if the output is redirected.
         private fun readWithoutEcho(
             prompt: String,
             answer: () -> String?,
