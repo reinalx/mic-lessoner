@@ -1,8 +1,8 @@
 # auth Specification
 
 ## Purpose
-Controlar quién accede a la API de Lessoner. Cubre el acceso del único usuario configurado, el bloqueo por intentos
-fallidos, la sesión persistente del dispositivo, el cierre de sesión, la rotación de la contraseña y la
+Controlar quién accede a la API de Lessoner. Cubre el acceso de los usuarios guardados, el bloqueo por intentos
+fallidos, la sesión persistente del dispositivo, el cierre de sesión y la
 identificación del propietario autenticado.
 
 ## Requirements
