@@ -7,7 +7,8 @@ class DomainInstancioServiceProvider : InstancioServiceProvider {
     private val generators: Map<Class<*>, Generator<*>> =
         listOf<DomainGenerator<*>>(
             UsernameGenerator(),
-            PasswordFingerprintGenerator(),
+            PasswordHashGenerator(),
+            NewPasswordGenerator(),
             EntryTextGenerator(),
             ExplanationGenerator(),
             RequestFingerprintGenerator(),

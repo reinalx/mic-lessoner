@@ -1,6 +1,5 @@
 package com.proactivedevs.lessoner.infrastructure.postgresql.mappers
 
-import com.proactivedevs.lessoner.domain.auth.PasswordFingerprint
 import com.proactivedevs.lessoner.domain.auth.Username
 import com.proactivedevs.lessoner.domain.classsession.ClassSessionId
 import com.proactivedevs.lessoner.domain.classsession.ClassSessionNote
@@ -13,6 +12,7 @@ import com.proactivedevs.lessoner.domain.idempotency.RequestFingerprint
 import com.proactivedevs.lessoner.domain.owner.OwnerId
 import com.proactivedevs.lessoner.domain.tag.TagId
 import com.proactivedevs.lessoner.domain.tag.TagName
+import com.proactivedevs.lessoner.domain.user.PasswordHash
 import org.springframework.stereotype.Component
 import java.util.UUID
 
@@ -26,9 +26,9 @@ class ValueObjectMapper {
 
     fun toValue(ownerId: OwnerId): UUID = ownerId.value
 
-    fun toPasswordFingerprint(value: String): PasswordFingerprint = PasswordFingerprint.restore(value)
+    fun toPasswordHash(value: String): PasswordHash = PasswordHash.of(value)
 
-    fun toValue(fingerprint: PasswordFingerprint): String = fingerprint.value
+    fun toValue(hash: PasswordHash): String = hash.value
 
     fun toEntryId(value: UUID): EntryId = EntryId(value)
 

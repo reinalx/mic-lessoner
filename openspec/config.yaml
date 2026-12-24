@@ -6,8 +6,8 @@ context: |
   Keep OpenSpec structural headings and SHALL/MUST keywords in English.
 
   Proyecto: Lessoner, app personal para aprender inglés a partir de los errores (registro de errores y
-  mejoras con etiquetas, sesiones de clase y métricas de evolución). Un único usuario en el MVP, pero
-  todos los datos pertenecen a un propietario para poder pasar a multiusuario sin migrar datos.
+  mejoras con etiquetas, sesiones de clase y métricas de evolución). Varios usuarios por instalación, y
+  todos los datos pertenecen a un propietario.
   Este repo (mic-lessoner) es el backend: Kotlin + Spring Boot, Maven multi-módulo, arquitectura
   hexagonal con DDD (domain, application con CQRS, infrastructure, api-rest), API-first con OpenAPI
   en apis/openapi/<recurso>/ y PostgreSQL con Flyway. La SPA vive en reinalx/spa-lessoner.

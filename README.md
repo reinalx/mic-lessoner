@@ -26,10 +26,8 @@ Central (`.mvn/settings.xml`), aunque tengas un mirror corporativo en `~/.m2/set
 ```bash
 docker compose -f boot/src/test/resources/compose/docker-compose.yml up -d   # PostgreSQL en localhost:5432
 ./mvnw install -DskipTests
-export LESSONER_AUTH_USERNAME=lessoner
-export LESSONER_AUTH_PASSWORD_HASH='<hash bcrypt>'
-export LESSONER_AUTH_OWNER_ID=$(uuidgen | tr 'A-Z' 'a-z')
 export LESSONER_SECURE_COOKIES=false   # solo en local, ver «Acceso y sesión»
+java -jar boot/target/lessoner-boot-1.0-SNAPSHOT.jar users add lessoner   # pide la contraseña
 java -jar boot/target/lessoner-boot-1.0-SNAPSHOT.jar
 ```
 
@@ -38,29 +36,52 @@ La base de datos se configura con `DB_URL`, `DB_USERNAME` y `DB_PASSWORD`.
 
 ## Acceso y sesión
 
-Lessoner tiene un único usuario, definido por variables de entorno. Sin las tres obligatorias la aplicación no
-arranca y el error indica cuál falta o no es válida.
+Cada persona entra con su usuario y ve solo sus registros. Los usuarios se guardan en la base de datos y los
+gestiona, desde la línea de comandos, quien administra la instalación. No hay registro abierto ni endpoints para
+ello.
+
+### Usuarios
+
+Con el mismo jar y las mismas variables de base de datos que el servidor, que puede estar en marcha (los cambios se
+aplican sin reiniciar):
+
+```bash
+java -jar boot/target/lessoner-boot-1.0-SNAPSHOT.jar users add ana
+```
+
+| Comando | Qué hace |
+|---|---|
+| `users list` | Nombre, estado y fecha de alta de cada usuario, separados por tabuladores. |
+| `users add <usuario>` | Crea un usuario con su catálogo de etiquetas. |
+| `users set-password <usuario>` | Cambia la contraseña, cierra sus sesiones y quita su bloqueo. |
+| `users deactivate <usuario>` | Le impide entrar y cierra sus sesiones. Sus registros se conservan. |
+| `users reactivate <usuario>` | Le permite entrar de nuevo y quita su bloqueo. |
+
+El nombre se compara sin distinguir mayúsculas ni espacios al principio o al final. La contraseña tiene al menos 8
+caracteres y como mucho 72 bytes, y nunca se pasa como argumento: en una terminal se pide dos veces sin mostrarla y,
+sin terminal, se lee una línea de la entrada estándar (`users add ana < fichero-con-la-contraseña`; con Docker,
+`docker exec -i`).
+
+Terminan con `0` si se han completado, `1` si no se han podido completar y `2` si el uso es incorrecto.
+
+### Actualizar desde la versión con un único usuario
+
+1. Haz una copia de seguridad de la base de datos: la versión anterior no arranca con la base ya migrada.
+2. Arranca la versión nueva con las variables `LESSONER_AUTH_*` de siempre, sin cambiar la contraseña a la vez. Si no
+   hay usuarios, se crea el tuyo con el mismo identificador: conservas registros, etiquetas y sesiones abiertas.
+3. Comprueba que entras y ves tus registros. Las tres variables ya se pueden quitar.
 
 | Variable | Contenido |
 |---|---|
-| `LESSONER_AUTH_USERNAME` | Usuario. Se compara sin distinguir mayúsculas ni espacios al principio o al final. |
-| `LESSONER_AUTH_PASSWORD_HASH` | Hash bcrypt de la contraseña (de hasta 72 bytes). |
-| `LESSONER_AUTH_OWNER_ID` | UUID del propietario. Es estable: los datos futuros guardan este `ownerId`. No lo cambies. |
+| `LESSONER_AUTH_USERNAME` | Solo para importar: nombre del usuario. |
+| `LESSONER_AUTH_PASSWORD_HASH` | Solo para importar: hash bcrypt de su contraseña. |
+| `LESSONER_AUTH_OWNER_ID` | Solo para importar: UUID con el que están guardados sus registros. No lo cambies. |
 | `LESSONER_SECURE_COOKIES` | `true` por defecto. Pon `false` solo en desarrollo local sin HTTPS: Safari no acepta cookies `Secure` en `http://localhost`. |
 
-Generar el hash y el identificador:
-
-```bash
-htpasswd -bnBC 10 "" 'mi-contraseña' | tr -d ':\n'   # hash bcrypt (también sirve cualquier otro generador de bcrypt)
-uuidgen | tr 'A-Z' 'a-z'                              # LESSONER_AUTH_OWNER_ID
-```
-
-El hash lleva `$`: entre comillas simples en el shell y duplicado (`$$`) en un fichero `.env` o de Docker Compose.
-
-**Rotar la contraseña**: genera un hash nuevo, cambia `LESSONER_AUTH_PASSWORD_HASH` y reinicia. Al arrancar con un hash
-distinto del anterior se cierran todas las sesiones de todos los dispositivos, y hay que volver a entrar. Cualquier
-hash distinto cuenta, aunque sea de la misma contraseña. Cambiar solo el usuario no cierra sesiones. No hay endpoint
-para cambiar la contraseña.
+- Sin usuarios importados, las variables incompletas o no válidas impiden arrancar, y el error indica cuáles.
+- Sin usuarios ni variables, pero con registros anteriores, no arranca: defínelas una vez para recuperarlos.
+- Con usuarios ya creados se ignoran: cambiar `LESSONER_AUTH_PASSWORD_HASH` no tiene efecto, usa
+  `users set-password`.
 
 Cómo funciona, para quien consuma la API:
 

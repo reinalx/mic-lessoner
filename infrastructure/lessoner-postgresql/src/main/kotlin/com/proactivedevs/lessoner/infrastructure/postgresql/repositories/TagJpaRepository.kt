@@ -9,6 +9,9 @@ import java.time.Instant
 import java.util.UUID
 
 interface TagJpaRepository : JpaRepository<TagDb, UUID> {
+    @Query(value = "SELECT EXISTS (SELECT 1 FROM lessoner.tag_catalog_seed)", nativeQuery = true)
+    fun hasAnyInitialCatalog(): Boolean
+
     @Modifying
     @Query(
         value =

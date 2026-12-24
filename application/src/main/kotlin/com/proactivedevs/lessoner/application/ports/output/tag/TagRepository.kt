@@ -8,6 +8,8 @@ import com.proactivedevs.lessoner.domain.tag.TagUsage
 import java.time.Instant
 
 interface TagRepository {
+    fun hasAnyInitialCatalog(): Boolean
+
     fun claimInitialCatalog(
         ownerId: OwnerId,
         now: Instant,
