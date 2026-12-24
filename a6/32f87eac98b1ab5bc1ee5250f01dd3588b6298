@@ -1,0 +1,19 @@
+boot/src/test/kotlin/com/proactivedevs/lessoner/users/UsersIsolationIT.kt
+  s_adba8ae31ea514::t_8f5be9e7e5de31 124,141,176,230-231
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "a632f87eac98b1ab5bc1ee5250f01dd3588b6298",
+  "prompts": {},
+  "sessions": {
+    "s_adba8ae31ea514": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_adba8ae31ea514",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
