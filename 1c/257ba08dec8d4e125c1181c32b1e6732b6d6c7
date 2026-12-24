@@ -1,0 +1,139 @@
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/changepassword/ChangePasswordCommand.kt
+  s_7ece07239d8d17::t_faba701d829d1a 1-8
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/changepassword/ChangePasswordHandler.kt
+  s_7ece07239d8d17::t_a33192b929e0b5 1-32
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/changepassword/ChangePasswordUseCase.kt
+  s_7ece07239d8d17::t_5a4a79c0246313 1,3-4
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/createuser/CreateUserCommand.kt
+  s_7ece07239d8d17::t_dac777eab1e344 1-8
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/createuser/CreateUserHandler.kt
+  s_7ece07239d8d17::t_b7a35403592ac2 1,5-14,16-20,22-32
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/createuser/CreateUserUseCase.kt
+  s_7ece07239d8d17::t_c1f8765c4884ce 1-5
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/deactivateuser/DeactivateUserCommand.kt
+  s_7ece07239d8d17::t_22650923591257 1,3-4
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/deactivateuser/DeactivateUserHandler.kt
+  s_7ece07239d8d17::t_f761c93d2c91a0 1,3,5-8,13-15,17,19-22,24-25
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/deactivateuser/DeactivateUserUseCase.kt
+  s_7ece07239d8d17::t_4a52ba872e0028 1-5
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/importconfigureduser/ConfiguredUserImportException.kt
+  s_7ece07239d8d17::t_3e5c071b88aaa1 1-25
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/importconfigureduser/ImportConfiguredUserCommand.kt
+  s_7ece07239d8d17::t_2e6bbd747de53e 1-9
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/importconfigureduser/ImportConfiguredUserHandler.kt
+  s_7ece07239d8d17::t_63ec6001730dff 1-76
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/importconfigureduser/ImportConfiguredUserUseCase.kt
+  s_7ece07239d8d17::t_d352876b9e2abe 1-5
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/reactivateuser/ReactivateUserCommand.kt
+  s_7ece07239d8d17::t_4c367e4ed41a4b 1-5
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/reactivateuser/ReactivateUserHandler.kt
+  s_7ece07239d8d17::t_cf7ab79b0faecb 1-25
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/reactivateuser/ReactivateUserUseCase.kt
+  s_7ece07239d8d17::t_1330ade5fa9b3f 1-5
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listusers/ListUsersHandler.kt
+  s_7ece07239d8d17::t_e05f08497c0acb 1-14
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listusers/ListUsersQuery.kt
+  s_7ece07239d8d17::t_83ce77f662dde1 1-3
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listusers/ListUsersUseCase.kt
+  s_7ece07239d8d17::t_ae91b7f2fbd528 1-7
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/output/auth/SessionStore.kt
+  s_7ece07239d8d17::t_f36d6ce53b1b05 3-4,6
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/output/tag/TagRepository.kt
+  s_7ece07239d8d17::t_b98d2535ef9dc8 11-12
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/output/user/PasswordHasher.kt
+  s_7ece07239d8d17::t_04e99f872796e8 1-8
+application/src/main/kotlin/com/proactivedevs/lessoner/application/ports/output/user/UserRepository.kt
+  s_7ece07239d8d17::t_b04be2dfed79da 1-18
+application/src/main/kotlin/com/proactivedevs/lessoner/application/readmodels/user/UserSummary.kt
+  s_7ece07239d8d17::t_e4537938d3f00a 1-10
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/changepassword/ChangePasswordHandlerTest.kt
+  s_7ece07239d8d17::t_79901a3f7b268b 1-63
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/createuser/CreateUserHandlerTest.kt
+  s_7ece07239d8d17::t_8a3f59e39cb92f 1-84
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/deactivateuser/DeactivateUserHandlerTest.kt
+  s_7ece07239d8d17::t_16bd7a7de7314c 1,3,5-8,12-13,15,18-22,24-25,27-30,34-35,37,39-44,48-49,51-54
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/importconfigureduser/ImportConfiguredUserHandlerTest.kt
+  s_7ece07239d8d17::t_49f3f3bfbd5ca9 1-85
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/commands/reactivateuser/ReactivateUserHandlerTest.kt
+  s_7ece07239d8d17::t_e194d80cd616c5 1-49
+application/src/test/kotlin/com/proactivedevs/lessoner/application/ports/input/queries/listusers/ListUsersHandlerTest.kt
+  s_7ece07239d8d17::t_58fa731aa6475c 1-25
+boot/src/main/kotlin/com/proactivedevs/lessoner/auth/AuthProperties.kt
+  s_7ece07239d8d17::t_1e931e36334d78 5,10
+boot/src/main/kotlin/com/proactivedevs/lessoner/auth/BcryptPasswordHasher.kt
+  s_7ece07239d8d17::t_52bc18e41c3c57 1-15
+boot/src/main/kotlin/com/proactivedevs/lessoner/auth/JdbcSessionStore.kt
+  s_7ece07239d8d17::t_c29c62bcb95d31 4,14-18
+boot/src/main/kotlin/com/proactivedevs/lessoner/auth/StoredCredentialsVerifier.kt
+  s_7ece07239d8d17::t_fa1ed3298d5b88 4,9,12-13,16-17,23-25,28-31,33
+boot/src/main/kotlin/com/proactivedevs/lessoner/users/ConfiguredUserImport.kt
+  s_7ece07239d8d17::t_5a7bf130db506b 1,3-5,10-11,14-24,27
+boot/src/test/kotlin/com/proactivedevs/lessoner/DatabaseMigrationIT.kt
+  s_7ece07239d8d17::t_0f314aca895f30 67-79
+boot/src/test/kotlin/com/proactivedevs/lessoner/auth/AuthPropertiesTest.kt
+  s_7ece07239d8d17::t_2fb97a46f8c29c 29,34,37-38,45,51-56
+boot/src/test/kotlin/com/proactivedevs/lessoner/auth/JdbcSessionStoreTest.kt
+  s_7ece07239d8d17::t_4026162add058e 3,9,16-23,25
+boot/src/test/kotlin/com/proactivedevs/lessoner/auth/StoredCredentialsVerifierTest.kt
+  s_7ece07239d8d17::t_889c4dbd747eb4 3,6-7,10,17-20,22-24,27-28,33,37-38,42-43,46-54,56-57
+boot/src/test/kotlin/com/proactivedevs/lessoner/persistence/UserRepositoryIT.kt
+  s_7ece07239d8d17::t_5d42620609c1ff 1,3-4,6-7,9,11,15-16,18-21,24,26,29,32,35,37,39-40,42-47,49-54,58-93,97-105
+boot/src/test/kotlin/com/proactivedevs/lessoner/users/UpgradeIT.kt
+  s_7ece07239d8d17::t_fcc34c0931d29b 1-204
+boot/src/test/kotlin/com/proactivedevs/lessoner/users/UsersIsolationIT.kt
+  s_7ece07239d8d17::t_e56f22baddce3c 1-232
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/exceptions/ErrorCode.kt
+  s_7ece07239d8d17::t_89a72603f069e6 10-12
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/user/NewPassword.kt
+  s_7ece07239d8d17::t_38591c7f23ab6a 1,3-4,6,9-10,12,14-15,17-22
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/user/PasswordHash.kt
+  s_7ece07239d8d17::t_42ab3da963a70f 1-15
+domain/src/main/kotlin/com/proactivedevs/lessoner/domain/user/User.kt
+  s_7ece07239d8d17::t_495e821c1e1383 1,3,6-12,14-16
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/exceptions/ErrorCodeTest.kt
+  s_7ece07239d8d17::t_4a057a1f6578f4 69-75
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/user/NewPasswordTest.kt
+  s_7ece07239d8d17::t_ad890053b146bf 1,3-4,8-16,19-20,24-25,29-30,34-35,38-42
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/user/PasswordHashTest.kt
+  s_7ece07239d8d17::t_3f37a81af37475 1-26
+domain/src/test/kotlin/com/proactivedevs/lessoner/domain/user/UserTest.kt
+  s_7ece07239d8d17::t_f348e44b653d01 1,4,7-8,11-12,14,16,20-22,24-31
+domain/src/test/kotlin/com/proactivedevs/lessoner/generator/DomainInstancioServiceProvider.kt
+  s_7ece07239d8d17::t_243d48a6b3fdb3 10-11
+domain/src/test/kotlin/com/proactivedevs/lessoner/generator/NewPasswordGenerator.kt
+  s_7ece07239d8d17::t_f30b1a7cee31e4 1-11
+domain/src/test/kotlin/com/proactivedevs/lessoner/generator/PasswordHashGenerator.kt
+  s_7ece07239d8d17::t_06984e2e6b232c 3,6-7,9
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/adapters/TagPostgresqlAdapter.kt
+  s_7ece07239d8d17::t_6686e37f696e41 20-21
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/adapters/UserPostgresqlAdapter.kt
+  s_7ece07239d8d17::t_c234fcb4416d53 3-11,16-18,20-22,24-44,46-47
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/entities/UserDb.kt
+  s_7ece07239d8d17::t_fd6a67ca2da3d9 10-11,14-17
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/mappers/UserMapper.kt
+  s_7ece07239d8d17::t_526492bc9d5454 3-5,9-10,12
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/mappers/ValueObjectMapper.kt
+  s_7ece07239d8d17::t_16e0b263d67714 15,29,31
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/repositories/TagJpaRepository.kt
+  s_7ece07239d8d17::t_d582e74a4754f8 12-14
+infrastructure/lessoner-postgresql/src/main/kotlin/com/proactivedevs/lessoner/infrastructure/postgresql/repositories/UserJpaRepository.kt
+  s_7ece07239d8d17::t_60ae79cc3ced8e 3,5-8,11-31
+infrastructure/lessoner-postgresql/src/main/resources/db/migration/V202612241000__create_app_user.sql
+  s_7ece07239d8d17::t_d31d44894d80e7 1-10
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "1c257ba08dec8d4e125c1181c32b1e6732b6d6c7",
+  "prompts": {},
+  "sessions": {
+    "s_7ece07239d8d17": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_7ece07239d8d17",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
