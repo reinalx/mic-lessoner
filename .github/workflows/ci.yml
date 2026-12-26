@@ -109,8 +109,12 @@ jobs:
 
       - name: Build and push both architectures
         run: |
+          image="ghcr.io/$GITHUB_REPOSITORY"
+          tags=(-t "$image:$GITHUB_SHA")
+          # Re-running an old commit's workflow must not move `latest` back.
+          main_sha=$(git ls-remote origin refs/heads/main | cut -f1)
+          if [ "$GITHUB_RUN_ATTEMPT" = 1 ] || [ "$main_sha" = "$GITHUB_SHA" ]; then
+            tags+=(-t "$image:latest")
+          fi
           docker buildx create --use
-          docker buildx build --platform linux/amd64,linux/arm64 \
-            -t "ghcr.io/${{ github.repository }}:latest" \
-            -t "ghcr.io/${{ github.repository }}:${{ github.sha }}" \
-            --push .
+          docker buildx build --platform linux/amd64,linux/arm64 "${tags[@]}" --push .
