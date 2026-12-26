@@ -34,6 +34,46 @@ java -jar boot/target/lessoner-boot-1.0-SNAPSHOT.jar
 La API queda en `http://localhost:8080` (cámbialo con `SERVER_PORT`) y el health check en `/actuator/health`.
 La base de datos se configura con `DB_URL`, `DB_USERNAME` y `DB_PASSWORD`.
 
+## Imagen Docker
+
+Para ejecutar el backend sin instalar Java ni compilar hay una imagen para Intel (`amd64`) y ARM (`arm64`) en
+`ghcr.io/reinalx/mic-lessoner`. Cada merge a `main` con la CI en verde publica dos etiquetas: `latest` y el SHA
+completo del commit.
+
+Necesita un PostgreSQL, que puede estar vacío: al arrancar crea o actualiza el esquema.
+
+```bash
+docker run -d --name lessoner -p 8080:8080 \
+  -e DB_URL='jdbc:postgresql://<host>:5432/lessoner?currentSchema=lessoner' \
+  -e DB_USERNAME=lessoner -e DB_PASSWORD=<contraseña> \
+  ghcr.io/reinalx/mic-lessoner:latest
+docker exec -it lessoner java -jar lessoner.jar users add ana   # pide la contraseña
+```
+
+| Variable | Por defecto | Contenido |
+|---|---|---|
+| `DB_URL` | `jdbc:postgresql://localhost:5432/lessoner?currentSchema=lessoner` | URL JDBC. Dentro del contenedor, `localhost` es el propio contenedor. |
+| `DB_USERNAME` | `lessoner` | Usuario de la base de datos. |
+| `DB_PASSWORD` | `lessoner` | Su contraseña. |
+| `SERVER_PORT` | `8080` | Puerto del backend. La comprobación de salud de la imagen usa el `8080`: no lo cambies en Docker. |
+| `LESSONER_SECURE_COOKIES` | `true` | `false` solo sin HTTPS en local. |
+| `JAVA_TOOL_OPTIONS` | | Opciones de la JVM, por ejemplo de memoria. |
+
+Las variables `LESSONER_AUTH_*` solo sirven para [actualizar desde la versión con un único
+usuario](#actualizar-desde-la-versión-con-un-único-usuario).
+
+El proceso no se ejecuta como root y Docker marca el contenedor como `healthy` mientras `/actuator/health` responda
+bien, incluido el acceso a la base de datos. Detrás de un proxy, el backend usa `X-Forwarded-*` solo si la petición
+llega de una red privada.
+
+Para construirla en local:
+
+```bash
+./mvnw verify
+docker build -t lessoner .
+.github/scripts/smoke-test.sh lessoner   # la arranca con un PostgreSQL vacío y la comprueba
+```
+
 ## Acceso y sesión
 
 Cada persona entra con su usuario y ve solo sus registros. Los usuarios se guardan en la base de datos y los

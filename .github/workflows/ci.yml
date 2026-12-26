@@ -10,7 +10,7 @@ permissions:
 
 concurrency:
   group: ci-${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   verify:
@@ -37,6 +37,14 @@ jobs:
       - name: Verify
         run: ./mvnw -B -ntp verify
 
+      - name: Upload jar
+        uses: actions/upload-artifact@v4
+        with:
+          name: jar
+          path: boot/target/lessoner-boot-*.jar
+          if-no-files-found: error
+          retention-days: 1
+
       - name: Upload coverage report
         if: always()
         uses: actions/upload-artifact@v4
@@ -55,3 +63,54 @@ jobs:
             **/target/surefire-reports/
             **/target/failsafe-reports/
           retention-days: 14
+
+  image:
+    name: Image smoke test (${{ matrix.runner }})
+    needs: verify
+    strategy:
+      fail-fast: false
+      matrix:
+        runner: [ubuntu-latest, ubuntu-24.04-arm]
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: jar
+          path: boot/target
+
+      - name: Build image
+        run: docker build -t lessoner:ci .
+
+      - name: Smoke test
+        run: .github/scripts/smoke-test.sh lessoner:ci
+
+  publish:
+    name: Publish image
+    needs: [verify, image]
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: jar
+          path: boot/target
+
+      - name: Log in to GitHub Container Registry
+        run: docker login ghcr.io -u "${{ github.actor }}" --password-stdin <<<"${{ secrets.GITHUB_TOKEN }}"
+
+      - name: Build and push both architectures
+        run: |
+          docker buildx create --use
+          docker buildx build --platform linux/amd64,linux/arm64 \
+            -t "ghcr.io/${{ github.repository }}:latest" \
+            -t "ghcr.io/${{ github.repository }}:${{ github.sha }}" \
+            --push .
