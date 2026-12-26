@@ -1,0 +1,25 @@
+openspec/changes/80-imagen-backend/design.md
+  s_d5dd8ec610e4cf::t_538d5f9bbeded1 1-109
+openspec/changes/80-imagen-backend/proposal.md
+  s_d5dd8ec610e4cf::t_c0969455f62ff5 1-41
+openspec/changes/80-imagen-backend/specs/container-image/spec.md
+  s_d5dd8ec610e4cf::t_1749f8bbc2d55c 1-78
+openspec/changes/80-imagen-backend/tasks.md
+  s_d5dd8ec610e4cf::t_c0ddd4689cfc93 1-31
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "9605f308b8859ce3d0b24c7c3179bb71f56f5ac3",
+  "prompts": {},
+  "sessions": {
+    "s_d5dd8ec610e4cf": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_d5dd8ec610e4cf",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
