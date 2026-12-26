@@ -21,7 +21,7 @@
 
 ## 4. Comprobaciones
 
-- [ ] 4.1 `./mvnw verify` en verde y los jobs `image` en verde en las dos arquitecturas.
+- [x] 4.1 `./mvnw verify` en verde y los jobs `image` en verde en las dos arquitecturas.
 - [x] 4.2 Arrancar la imagen con una copia de datos de una versión anterior: migra y los conserva.
 - [x] 4.3 Parar PostgreSQL y comprobar que el contenedor pasa a `unhealthy`, y que se recupera al volver.
 
