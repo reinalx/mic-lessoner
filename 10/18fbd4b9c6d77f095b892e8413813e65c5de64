@@ -1,0 +1,19 @@
+openspec/changes/80-imagen-backend/tasks.md
+  s_f7c2b0fcb706d0::t_3ea08bb1a793e0 24
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "1018fbd4b9c6d77f095b892e8413813e65c5de64",
+  "prompts": {},
+  "sessions": {
+    "s_f7c2b0fcb706d0": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_f7c2b0fcb706d0",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
