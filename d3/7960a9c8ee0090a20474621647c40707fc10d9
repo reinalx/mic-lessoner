@@ -1,0 +1,31 @@
+.dockerignore
+  s_20a7960a604629::t_a3b898fcc488d6 1-2
+.github/scripts/smoke-test.sh
+  s_20a7960a604629::t_7adb139d3175da 1-55
+.github/workflows/ci.yml
+  s_20a7960a604629::t_e762b9103d937f 13,40-47,66-116
+Dockerfile
+  s_20a7960a604629::t_baffdad30b052c 1-15
+README.md
+  s_20a7960a604629::t_ee7c63f3594d8d 37-76
+boot/src/main/resources/application.yml
+  s_20a7960a604629::t_d71fbdcbbb9b7f 3
+openspec/changes/80-imagen-backend/tasks.md
+  s_20a7960a604629::t_dbd28df6306976 3-5,8,12-14,16,20,25-26
+---
+{
+  "schema_version": "authorship/3.0.0",
+  "git_ai_version": "1.7.6",
+  "base_commit_sha": "d37960a9c8ee0090a20474621647c40707fc10d9",
+  "prompts": {},
+  "sessions": {
+    "s_20a7960a604629": {
+      "agent_id": {
+        "tool": "claude",
+        "id": "s_20a7960a604629",
+        "model": "unknown"
+      },
+      "human_author": "reinalx <a.reicid345@gmail.com>"
+    }
+  }
+}
